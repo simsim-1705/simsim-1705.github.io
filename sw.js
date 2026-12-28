@@ -1,6 +1,6 @@
 // Ne gère que les fichiers du menu : les jeux gardent leur propre service worker.
-const PREFIX = 'menu-', CACHE = PREFIX + 'shell-1';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
+const PREFIX = 'menu-', CACHE = PREFIX + 'shell-2';
+const SHELL = ['/', '/icon-codenames.png', '/icon-orapa.png', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
 });
