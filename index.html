@@ -30,6 +30,9 @@ h1{font-size:26px;margin:0;overflow-wrap:anywhere}
 p{color:var(--muted)}
 a.game{display:block;border-radius:22px;overflow:hidden;margin-bottom:16px;color:#fff;text-decoration:none;box-shadow:0 8px 24px rgba(2,6,23,.18);background:linear-gradient(145deg,#1e293b,#334155)}
 a.game.orapa{background:linear-gradient(145deg,#0b1830,#17305c 55%,#0c5f8d)}
+a.game.skyjo{background:linear-gradient(145deg,#0b2a4a,#155e75 55%,#3f7d4f)}
+.minis{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:0 18px 16px}
+.minis i{height:26px;border-radius:6px}
 a.game.codenames{background:linear-gradient(145deg,#3b1d1a,#7c3a2a 55%,#8a5f1f)}
 .art{display:flex;align-items:center;gap:14px;padding:18px}
 .art img{width:72px;height:72px;border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.35);flex:none}
@@ -57,6 +60,8 @@ a.game.codenames{background:linear-gradient(145deg,#3b1d1a,#7c3a2a 55%,#8a5f1f)}
   <p>Coopératif, à deux. Sur une grille de 25 mots, trouvez ensemble les 15 mots verts grâce à des indices d'un mot et d'un nombre, sans désigner d'assassin. En ligne en différé ou en direct.</p>
   <h2>Orapa Mine</h2>
   <p>Déduction, l'un contre l'autre ou seul. Chacun cache 5 gemmes dans une mine ; envoyez des rayons et posez des questions pour retrouver celles de l'autre. En ligne, en direct, en solo ou énigme du jour.</p>
+  <h2>Skyjo</h2>
+  <p>Jeu de cartes, l'un contre l'autre. Échangez vos 12 cartes pour avoir le total le plus bas. En ligne en différé ou en direct.</p>
   <button id="helpClose">Fermer</button>
 </div></div>
 <script>
@@ -64,6 +69,7 @@ a.game.codenames{background:linear-gradient(145deg,#3b1d1a,#7c3a2a 55%,#8a5f1f)}
 const GAMES=[
   {id:'orapa',name:'Orapa Mine',text:'Déduction, à deux ou seul',path:'/orapa-mine/',icon:'icon-orapa.png'},
   {id:'codenames',name:'Codenames Duo',text:'Mots, en coopération',path:'/codenames-duo/',icon:'icon-codenames.png'},
+  {id:'skyjo',name:'Skyjo',text:'Cartes, le moins de points',path:'/skyjo/',icon:'icon-skyjo.png'},
 ];
 const THEMES=[['auto','Auto'],['light','Clair'],['dark','Foncé']];
 let theme='auto'; try{ theme=localStorage.getItem('menu-theme')||'auto'; }catch(e){}
@@ -84,6 +90,7 @@ for(const g of GAMES){
   const t=el('div'); t.append(el('b','',g.name),el('span','',g.text)); art.append(img,t); a.append(art);
   const chips=el('div','chips'); chips.id='chips-'+g.id; a.append(chips);
   if(g.id==='codenames'){ const w=el('div','words'); w.setAttribute('aria-hidden','true'); for(let i=0;i<12;i++) w.append(el('i',[1,6,8].includes(i)?'g':i===10?'k':'')); a.append(w); }
+  if(g.id==='skyjo'){ const w=el('div','minis'); w.setAttribute('aria-hidden','true'); ['#3730a3','#7dd3fc','#86efac','#fde047','#b91c1c','rgba(255,255,255,.22)'].forEach(c=>{ const i=el('i'); i.style.background=c; w.append(i); }); a.append(w); }
   a.append(el('span','go','Jouer')); document.getElementById('list').appendChild(a);
 }
 

@@ -8,4 +8,4 @@ Le menu a un bouton de thème (Auto, Clair, Foncé), propre au menu, et un bouto
 
 ## Accueil
 
-Une carte par jeu. La carte Orapa Mine affiche l’énigme du jour, la série et les parties « à vous » : ces informations sont lues dans les données du jeu (même adresse) et dans sa boîte aux lettres, sans rien modifier ni consommer. Actualisation toutes les 15 secondes.
+Une carte par jeu (Orapa Mine, Codenames Duo, Skyjo). La carte Orapa Mine affiche l’énigme du jour, la série et les parties « à vous » : ces informations sont lues dans les données du jeu (même adresse) et dans sa boîte aux lettres, sans rien modifier ni consommer. Actualisation toutes les 15 secondes.
