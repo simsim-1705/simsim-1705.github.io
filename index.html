@@ -186,29 +186,37 @@ async function peekOther(g){
   const s=json(g.prefix+'save'), G=s&&s.G;
   if(!G||!G.box||!G.box.code||G.box.gone) return null;
   const E=await engine(g); if(!E.canAct) return null;
-  const id=g.id+G.box.code, them=s.role==='host'?'guest':'host';
+  const id=g.id+G.box.code, table=G.seats===3, them=table?['host','guest','third'].filter(r=>r!==s.role):[s.role==='host'?'guest':'host'];
   if(!keys[id]){
     const base=await crypto.subtle.importKey('raw',te.encode(G.box.code),'PBKDF2',false,['deriveBits']);
     const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode(g.prefix+'box-v1'),iterations:100000},base,512));
     keys[id]={key:await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['decrypt']),rh:[...bits.slice(32,48)].map(x=>x.toString(16).padStart(2,'0')).join('')};
   }
   const d=keys[id];
-  const data=await get(`/g/${d.rh}/${them}`,`?orderBy=%22%24key%22&startAt=%22${pad6(G.lastRecv+1)}%22&limitToFirst=50`);
   let deal=G.deal, events=(G.events||[]).slice(), round=G.round, rematch=G.rem&&G.rem.opp, got=0;
-  for(const k of Object.keys(data||{}).sort()){
-    if(parseInt(k,10)<=G.lastRecv) continue;
-    const raw=unb64(data[k]);
-    const msg=JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12),additionalData:te.encode(`${d.rh}|${them}|${k}`)},d.key,raw.slice(12)))).p;
-    got++;
-    if(msg.t==='setup'&&msg.r>=round){ round=msg.r; deal=msg.deal; events=[]; rematch=false; }
-    else if(msg.t==='ev'&&msg.r===round){ if(!events.some(x=>x.by===msg.e.by&&x.n===msg.e.n)) events.push(msg.e); }
-    else if(msg.t==='rematch'&&msg.r===round) rematch=true;
+  const msgs=[];
+  for(const src of them){
+    const last=table?((G.recv||{})[src]||0):G.lastRecv;
+    const data=await get(`/g/${d.rh}/${src}`,`?orderBy=%22%24key%22&startAt=%22${pad6(last+1)}%22&limitToFirst=50`);
+    for(const k of Object.keys(data||{}).sort()){
+      if(parseInt(k,10)<=last) continue;
+      const raw=unb64(data[k]);
+      msgs.push(JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12),additionalData:te.encode(`${d.rh}|${src}|${k}`)},d.key,raw.slice(12)))).p);
+      got++;
+    }
   }
+  // Les donnes d'abord : à trois, les journaux arrivent séparément.
+  msgs.forEach(msg=>{ if(msg.t==='setup'&&msg.r>=round){ round=msg.r; deal=msg.deal; events=[]; rematch=false; } });
+  (G.early||[]).filter(x=>x.r===round).forEach(x=>msgs.push({t:'ev',r:x.r,e:x.e}));
+  msgs.forEach(msg=>{
+    if(msg.t==='ev'&&msg.r===round){ if(!events.some(x=>x.by===msg.e.by&&x.n===msg.e.n)) events.push(msg.e); }
+    else if(msg.t==='rematch'&&msg.r===round) rematch=true;
+  });
   if(!got&&G.seqOut>=1&&!(G.outbox||[]).some(x=>x.q===1)&&(await get(`/g/${d.rh}/${s.role}/${pad6(1)}`))===null) return null;
   if(!deal) return null;
   const st=E.replay(deal,events);
   if(st.phase==='end') return rematch&&!(G.rem&&G.rem.me)?'Revanche proposée':null;
-  const who=cleanName(G.oppName);
+  const who=table?'':cleanName(G.oppName);
   return E.canAct(st,s.role)?(who?who+' : à vous':'À vous de jouer'):null;
 }
 function renderOthers(){
