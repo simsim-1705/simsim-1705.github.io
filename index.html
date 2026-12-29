@@ -169,12 +169,65 @@ async function peek(rec){
   if(!msgs.length&&g.seqOut>=1&&!(g.outbox||[]).some(x=>x.q===1)) gone=(await get(`/g/${d.rh}/${rec.role}/${pad6(1)}`))===null;
   return {msgs,gone,at:g.lastRecv};
 }
+// Codenames Duo et Skyjo : une partie enregistrée par jeu. Le menu reprend le moteur de règles du jeu
+// pour savoir à qui c'est, et lit la boîte aux lettres sans rien consommer.
+const OTHERS=[{id:'codenames',prefix:'indices2-',path:'/codenames-duo/'},{id:'skyjo',prefix:'skyjo-',path:'/skyjo/'}];
+const engines={}, turns={}, keys={};
+async function engine(g){
+  if(!engines[g.id]){
+    const html=await (await fetch(g.path+'index.html',{cache:'no-store'})).text();
+    const a=html.indexOf('// ==== LOGIC START'), b=html.indexOf('// ==== LOGIC END');
+    if(a<0||b<0) throw new Error('moteur introuvable');
+    engines[g.id]=new Function(html.slice(a,b)+'\nreturn {replay,canAct:typeof canAct==="function"?canAct:null};')();
+  }
+  return engines[g.id];
+}
+async function peekOther(g){
+  const s=json(g.prefix+'save'), G=s&&s.G;
+  if(!G||!G.box||!G.box.code||G.box.gone) return null;
+  const E=await engine(g); if(!E.canAct) return null;
+  const id=g.id+G.box.code, them=s.role==='host'?'guest':'host';
+  if(!keys[id]){
+    const base=await crypto.subtle.importKey('raw',te.encode(G.box.code),'PBKDF2',false,['deriveBits']);
+    const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode(g.prefix+'box-v1'),iterations:100000},base,512));
+    keys[id]={key:await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['decrypt']),rh:[...bits.slice(32,48)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+  }
+  const d=keys[id];
+  const data=await get(`/g/${d.rh}/${them}`,`?orderBy=%22%24key%22&startAt=%22${pad6(G.lastRecv+1)}%22&limitToFirst=50`);
+  let deal=G.deal, events=(G.events||[]).slice(), round=G.round, rematch=G.rem&&G.rem.opp, got=0;
+  for(const k of Object.keys(data||{}).sort()){
+    if(parseInt(k,10)<=G.lastRecv) continue;
+    const raw=unb64(data[k]);
+    const msg=JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12),additionalData:te.encode(`${d.rh}|${them}|${k}`)},d.key,raw.slice(12)))).p;
+    got++;
+    if(msg.t==='setup'&&msg.r>=round){ round=msg.r; deal=msg.deal; events=[]; rematch=false; }
+    else if(msg.t==='ev'&&msg.r===round){ if(!events.some(x=>x.by===msg.e.by&&x.n===msg.e.n)) events.push(msg.e); }
+    else if(msg.t==='rematch'&&msg.r===round) rematch=true;
+  }
+  if(!got&&G.seqOut>=1&&!(G.outbox||[]).some(x=>x.q===1)&&(await get(`/g/${d.rh}/${s.role}/${pad6(1)}`))===null) return null;
+  if(!deal) return null;
+  const st=E.replay(deal,events);
+  if(st.phase==='end') return rematch&&!(G.rem&&G.rem.me)?'Revanche proposée':null;
+  return E.canAct(st,s.role)?'À vous de jouer':null;
+}
+function renderOthers(){
+  for(const g of OTHERS){
+    const box=document.getElementById('chips-'+g.id); if(!box) continue;
+    box.textContent='';
+    const s=json(g.prefix+'save');
+    if(turns[g.id]&&s&&s.G&&s.G.box&&!s.G.box.gone) box.append(el('span','chip hot',turns[g.id]));
+  }
+}
 let busy=false;
 async function refresh(){
+  renderOthers();
   header(); renderOrapa();
   if(busy||!BOX||document.hidden) return;
   busy=true;
-  try{ for(const rec of games()){ try{ news[rec.gid]=await peek(rec); }catch(e){} renderOrapa(); } }
+  try{
+    for(const rec of games()){ try{ news[rec.gid]=await peek(rec); }catch(e){} renderOrapa(); }
+    for(const g of OTHERS){ try{ turns[g.id]=await peekOther(g); }catch(e){} renderOthers(); }
+  }
   finally{ busy=false; }
 }
 refresh(); setInterval(refresh,15000);
