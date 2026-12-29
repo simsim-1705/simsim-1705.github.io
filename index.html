@@ -208,7 +208,8 @@ async function peekOther(g){
   if(!deal) return null;
   const st=E.replay(deal,events);
   if(st.phase==='end') return rematch&&!(G.rem&&G.rem.me)?'Revanche proposée':null;
-  return E.canAct(st,s.role)?'À vous de jouer':null;
+  const who=cleanName(G.oppName);
+  return E.canAct(st,s.role)?(who?who+' : à vous':'À vous de jouer'):null;
 }
 function renderOthers(){
   for(const g of OTHERS){
