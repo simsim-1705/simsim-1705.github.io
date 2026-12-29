@@ -69,7 +69,7 @@ a.game.codenames{background:linear-gradient(145deg,#3b1d1a,#7c3a2a 55%,#8a5f1f)}
 const GAMES=[
   {id:'orapa',name:'Orapa Mine',text:'Déduction, à deux ou seul',path:'/orapa-mine/',icon:'icon-orapa.png'},
   {id:'codenames',name:'Codenames Duo',text:'Mots, en coopération',path:'/codenames-duo/',icon:'icon-codenames.png'},
-  {id:'skyjo',name:'Skyjo',text:'Cartes, le moins de points',path:'/skyjo/',icon:'icon-skyjo.png'},
+  {id:'skyjo',name:'Skyjo',text:'Cartes, le moins de points',path:'/skyjo-duo/',icon:'icon-skyjo.png'},
 ];
 const THEMES=[['auto','Auto'],['light','Clair'],['dark','Foncé']];
 let theme='auto'; try{ theme=localStorage.getItem('menu-theme')||'auto'; }catch(e){}
@@ -171,7 +171,7 @@ async function peek(rec){
 }
 // Codenames Duo et Skyjo : une partie enregistrée par jeu. Le menu reprend le moteur de règles du jeu
 // pour savoir à qui c'est, et lit la boîte aux lettres sans rien consommer.
-const OTHERS=[{id:'codenames',prefix:'indices2-',path:'/codenames-duo/'},{id:'skyjo',prefix:'skyjo-',path:'/skyjo/'}];
+const OTHERS=[{id:'codenames',prefix:'indices2-',path:'/codenames-duo/'},{id:'skyjo',prefix:'skyjo-',path:'/skyjo-duo/'}];
 const engines={}, turns={}, keys={};
 async function engine(g){
   if(!engines[g.id]){
