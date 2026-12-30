@@ -18,9 +18,15 @@
 :root[data-theme=light]{--bg:#eef2f7;--panel:#fff;--line:#cbd5e1;--text:#0f172a;--muted:#475569}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:18px;height:36px;min-width:36px;padding:0 10px;cursor:pointer}
-#help,#set{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
-#help>div,#set>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:480px;max-height:85vh;overflow:auto}
-#set>div{width:100%;box-sizing:border-box}
+#help,#set,#prop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+#help>div,#set>div,#prop>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:480px;max-height:85vh;overflow:auto}
+#set>div,#prop>div{width:100%;box-sizing:border-box}
+#prop h2{font-size:17px;margin:12px 0 4px}
+.picks{display:flex;flex-wrap:wrap;gap:8px}
+.picks button[aria-pressed=true]{outline:2px solid var(--text);font-weight:700}
+.wide{display:block;width:100%;margin:0 0 16px;height:44px;border-radius:14px;font-weight:700}
+.check{display:flex;gap:10px;align-items:center;margin:8px 0}
+.check input{width:20px;height:20px;flex:none}
 #set textarea{width:100%;box-sizing:border-box;height:64px;margin:8px 0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;font:13px monospace}
 #set input[type=file]{max-width:100%;color:var(--text)}
 #set .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
@@ -58,7 +64,9 @@ a.game.codenames{background:linear-gradient(145deg,#3b1d1a,#7c3a2a 55%,#8a5f1f)}
 <body>
 <main>
 <div class="top"><div><h1 id="hello">Nos jeux</h1><p id="date"></p></div><div class="tools"><button id="btnTheme"></button> <button id="btnSet" aria-label="Réglages" title="Réglages"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:block;margin:auto" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></button> <button id="btnHelp" aria-label="Quel jeu fait quoi">?</button></div></div>
+<div id="invits" class="invits"></div>
 <div id="list"></div>
+<button id="btnProp" class="wide">Proposer une partie</button>
 <p id="install" hidden>Sur iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p>
 </main>
 <div id="help" hidden role="dialog" aria-modal="true"><div>
@@ -73,6 +81,11 @@ a.game.codenames{background:linear-gradient(145deg,#3b1d1a,#7c3a2a 55%,#8a5f1f)}
   <button id="helpClose">Fermer</button>
 </div></div>
 <div id="set" hidden role="dialog" aria-modal="true" aria-label="Réglages"><div>
+  <h2>Notifications</h2>
+  <p>Être prévenu quand c'est à vous, même application fermée.</p>
+  <div id="notifList"></div>
+  <div class="row"><button id="notifAll">Tout activer</button><button id="notifNone">Tout couper</button></div>
+  <p id="notifMsg" role="status"></p>
   <h2>Couleur de fond</h2>
   <p>Pour le menu et les jeux réglés sur « Comme le menu ». Chaque jeu peut avoir la sienne dans ses réglages.</p>
   <div id="colorPick"></div>
@@ -86,6 +99,14 @@ a.game.codenames{background:linear-gradient(145deg,#3b1d1a,#7c3a2a 55%,#8a5f1f)}
   <div id="bkConfirm" hidden><p>Les données de ce téléphone seront remplacées par celles de la sauvegarde.</p><div class="row"><button id="bkOk">Remplacer</button><button id="bkCancel">Annuler</button></div></div>
   <p id="bkMsg" role="status"></p>
   <button id="setClose">Fermer</button>
+</div></div>
+<div id="prop" hidden role="dialog" aria-modal="true" aria-label="Proposer une partie"><div>
+  <h2>À qui ?</h2>
+  <div id="propWho" class="picks"></div>
+  <p id="propNone" hidden>Aucun contact pour le moment. Les joueurs de vos parties en ligne apparaîtront ici, à condition qu'ils aient un pseudo.</p>
+  <h2 id="propGameTitle" hidden>Quel jeu ?</h2>
+  <div id="propGame" class="picks"></div>
+  <p><button id="propClose">Fermer</button></p>
 </div></div>
 <script>
 // Ajouter un jeu : une ligne ici (path = /nom-du-dépôt/).
@@ -156,7 +177,7 @@ applyTheme();
 matchMedia('(prefers-color-scheme: light)').addEventListener('change',applyTheme);
 const byId=id=>document.getElementById(id);
 const paintPick=()=>colorPicker(byId('colorPick'),'menu-',applyTheme);
-byId('btnSet').onclick=()=>{ paintPick(); byId('bkMsg').textContent=''; byId('bkConfirm').hidden=true; byId('set').hidden=false; };
+byId('btnSet').onclick=()=>{ paintPick(); notifPrepare(); byId('bkMsg').textContent=''; byId('bkConfirm').hidden=true; byId('set').hidden=false; };
 byId('setClose').onclick=()=>{ byId('set').hidden=true; };
 
 // ---------- Sauvegarde de tous les jeux ----------
@@ -205,6 +226,260 @@ function bkImport(txt){
 }
 byId('bkImport').onclick=()=>bkImport(byId('bkText').value);
 byId('bkFile').onchange=async()=>{ const f=byId('bkFile').files[0]; if(f){ const t=await f.text(); byId('bkFile').value=''; bkImport(t); } };
+// ---------- Contacts et invitations (commun au menu et aux jeux) ----------
+// Contacts : les joueurs des parties en ligne, notés sur ce téléphone. Une invitation est chiffrée avec
+// le code de la partie jouée ensemble, puis déposée sur le serveur d'envoi pour 24 heures.
+const Amis=(()=>{
+  const GAMES={
+    orapa:{p:'orapamine-',path:'/orapa-mine/',name:'Orapa Mine',un:'une partie d\'Orapa Mine'},
+    codenames:{p:'indices2-',path:'/codenames-duo/',name:'Codenames Duo',un:'une partie de Codenames Duo'},
+    skyjo:{p:'skyjo-',path:'/skyjo-duo/',name:'Skyjo',un:'un Skyjo'},
+    yams:{p:'yams-',path:'/yams-duo/',name:'Yams',un:'un Yams'},
+  };
+  const KEY='menu-contacts', IGNORED='menu-invit-ignorees', DAY=86400000, te=new TextEncoder(), td=new TextDecoder();
+  const read=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } };
+  const write=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,20);
+  const validEp=e=>typeof e==='string'&&e.length<1000&&e.startsWith('https://')?e:'';
+  const validKeys=k=>k&&/^[A-Za-z0-9_-]{80,100}$/.test(k.p256dh||'')&&/^[A-Za-z0-9_-]{16,30}$/.test(k.auth||'')?{p256dh:k.p256dh,auth:k.auth}:null;
+  const norm=c=>String(c||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+
+  // Note les autres joueurs d'une partie en ligne enregistrée.
+  function note(game,rec){
+    const g=rec&&rec.G; if(!g||!g.box||!g.box.code) return;
+    const table=g.seats===3, all=read(KEY,{}); let changed=false;
+    for(const them of table?['host','guest','third']:['host','guest']){
+      if(them===rec.role) continue;
+      const name=clean(table?(g.names||{})[them]:g.oppName); if(!name) continue;
+      const ep=validEp(table?(g.eps||{})[them]:g.oppPush), keys=validKeys(table?(g.epKeys||{})[them]:g.oppKeys);
+      const id=game+':'+norm(g.box.code)+':'+them, old=all[id]||{};
+      const next={id,game,code:norm(g.box.code),me:rec.role,them,name,ep:ep||old.ep||'',keys:ep&&ep!==old.ep?keys:(keys||old.keys||null),t:g.box.last||rec.t||old.t||0};
+      if(JSON.stringify(next)!==JSON.stringify(old)){ all[id]=next; changed=true; }
+    }
+    if(!changed) return;
+    const keep=Object.values(all).sort((a,b)=>b.t-a.t).slice(0,60);
+    write(KEY,Object.fromEntries(keep.map(c=>[c.id,c])));
+  }
+  function harvest(){
+    for(const [game,g] of Object.entries(GAMES)) for(const rec of Object.values(read(g.p+'games',{}))) note(game,rec);
+    for(const [code,f] of Object.entries(read('orapamine-friends',{}))) if(f&&f.role) note('orapa',{role:f.role,G:{box:{code},oppName:f.name}});
+  }
+  // Une personne par pseudo, ses parties les plus récentes d'abord.
+  function people(){
+    const by={};
+    for(const c of Object.values(read(KEY,{})).sort((a,b)=>b.t-a.t)){ const k=c.name.toLocaleLowerCase('fr'); (by[k]||(by[k]={name:c.name,list:[]})).list.push(c); }
+    return Object.values(by);
+  }
+
+  const b64=u=>{ let s=''; u.forEach(x=>s+=String.fromCharCode(x)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+  const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const derived={};
+  async function derive(code,to){
+    const k=code+':'+to; if(derived[k]) return derived[k];
+    const base=await crypto.subtle.importKey('raw',te.encode(code),'PBKDF2',false,['deriveBits']);
+    const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('invite-v1-'+to),iterations:100000},base,512));
+    return derived[k]={key:await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']),id:[...bits.slice(32,48)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+  }
+  async function post(url,body){
+    const r=await fetch(url,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    return r.json();
+  }
+  async function listOf(url,code,to){
+    const d=await derive(code,to), o=await post(url,{action:'moveGet',id:d.id});
+    if(!o.ok) throw new Error(o.error||'serveur');
+    if(!o.data) return [];
+    try{
+      const raw=unb64(o.data), pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12),additionalData:te.encode(d.id)},d.key,raw.slice(12));
+      const l=JSON.parse(td.decode(pt));
+      return (Array.isArray(l)?l:[]).filter(x=>x&&GAMES[x.game]&&/^[A-Z0-9]{12,20}$/.test(x.code)&&x.t>Date.now()-DAY&&x.t<Date.now()+DAY);
+    }catch(e){ return []; }
+  }
+  // Dépose l'invitation puis prévient. Renvoie true si une notification a été acceptée.
+  async function send(url,person,game,code,from){
+    const last=person.list[0], d=await derive(last.code,last.them);
+    const list=(await listOf(url,last.code,last.them)).filter(x=>x.code!==norm(code)).slice(-3);
+    list.push({game,code:norm(code),from:clean(from),t:Date.now()});
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:te.encode(d.id)},d.key,te.encode(JSON.stringify(list))));
+    const blob=new Uint8Array(12+ct.length); blob.set(iv); blob.set(ct,12);
+    const o=await post(url,{action:'movePut',id:d.id,data:b64(blob)});
+    if(!o.ok) throw new Error(o.error||'serveur');
+    // D'abord l'adresse du même jeu, puis les autres ; avec clés de préférence (texte personnalisé).
+    const score=c=>(c.game===game?2:0)+(c.keys?1:0);
+    for(const c of person.list.filter(c=>c.ep).sort((a,b)=>score(b)-score(a)||b.t-a.t).slice(0,4)){
+      try{ const r=await post(url,c.keys?{endpoint:c.ep,keys:c.keys,invite:{game,name:clean(from)}}:{endpoint:c.ep}); if(r.ok) return true; }catch(e){}
+    }
+    return false;
+  }
+  const known=code=>Object.values(GAMES).some(g=>Object.values(read(g.p+'games',{})).some(r=>r.G&&r.G.box&&norm(r.G.box.code)===code));
+  async function incoming(url){
+    const seen=new Set(), out=[], ignored=read(IGNORED,[]);
+    const mine=Object.values(read(KEY,{})).sort((a,b)=>b.t-a.t).filter(c=>{ const k=c.code+':'+c.me; if(seen.has(k)) return false; seen.add(k); return true; }).slice(0,20);
+    for(const c of mine){
+      try{ for(const x of await listOf(url,c.code,c.me)) if(!ignored.includes(x.code)&&!known(x.code)&&!out.some(y=>y.code===x.code)) out.push({game:x.game,code:x.code,from:clean(x.from)||c.name,t:x.t}); }catch(e){}
+    }
+    return out.sort((a,b)=>b.t-a.t);
+  }
+  const ignore=code=>write(IGNORED,read(IGNORED,[]).filter(c=>c!==code).concat(code).slice(-50));
+
+  function style(){
+    if(document.getElementById('amisCss')) return;
+    const s=document.createElement('style'); s.id='amisCss';
+    s.textContent='.invits{max-width:520px;margin:0 auto}.invit{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--panel);color:var(--text);border:2px solid var(--accent,#38bdf8);border-radius:14px;padding:12px;margin:0 0 12px}.invit b{flex:1 1 100%}';
+    document.head.appendChild(s);
+  }
+  let showing=false;
+  async function show(box,url){
+    if(!url||showing) return; showing=true;
+    try{
+      const list=await incoming(url), sig=list.map(x=>x.code).join();
+      if(box.dataset.sig===sig) return;
+      box.dataset.sig=sig; box.textContent=''; if(list.length) style();
+      for(const x of list){
+        const d=document.createElement('div'), t=document.createElement('b'), go=document.createElement('button'), no=document.createElement('button');
+        d.className='invit'; t.textContent=`${x.from} vous propose ${GAMES[x.game].un}.`;
+        go.textContent='Rejoindre'; go.className='main join';
+        go.onclick=()=>{ location.href=GAMES[x.game].path+location.search+'#rejoindre='+x.code; };
+        no.textContent='Ignorer'; no.onclick=()=>{ ignore(x.code); d.remove(); box.dataset.sig=''; };
+        d.append(t,go,no); box.appendChild(d);
+      }
+    } finally { showing=false; }
+  }
+  // Branchement dans un jeu : arrivée depuis le menu ou une invitation, et invitations à l'accueil.
+  function glue(o){
+    const el=id=>document.getElementById(id);
+    let pending=null;
+    function readHash(){
+      let m=/^#inviter=(.+)$/.exec(location.hash);
+      if(m){
+        let id=''; try{ id=decodeURIComponent(m[1]); }catch(e){}
+        history.replaceState(null,'',location.pathname+location.search);
+        pending=people().find(p=>p.list.some(c=>c.id===id))||null;
+        if(pending){ showPage('play'); showTab('online'); o.msg(`Invitation pour ${pending.name} : choisissez les options, puis touchez « Créer une partie ».`); }
+        return;
+      }
+      m=/^#rejoindre=([A-Z0-9]{12,20})$/.exec(location.hash);
+      if(m){
+        history.replaceState(null,'',location.pathname+location.search);
+        showPage('play'); showTab('online');
+        el('boxCodeIn').value=m[1].replace(/(.{4})(?=.)/g,'$1-');
+        el('btnBoxJoin').click();
+      }
+    }
+    async function created(code){
+      if(!pending) return;
+      const p=pending; pending=null;
+      try{
+        const told=await send(o.url,p,o.game,code,o.pseudo());
+        o.toast(told?`Invitation envoyée à ${p.name}.`:`Invitation déposée, mais ${p.name} n'a pas de notification connue : prévenez de vive voix.`);
+      }catch(e){ o.toast("L'invitation n'a pas pu être déposée : partagez le code."); }
+    }
+    const box=document.createElement('div'); box.className='invits'; el('lobby').prepend(box);
+    const refresh=()=>{ if(!document.hidden&&box.offsetParent!==undefined) show(box,o.url); };
+    addEventListener('hashchange',readHash);
+    document.addEventListener('visibilitychange',refresh);
+    setInterval(refresh,60000);
+    readHash(); refresh();
+    return {created};
+  }
+  return {GAMES,note,harvest,people,send,incoming,show,ignore,glue};
+})();
+
+// ---------- Notifications de tous les jeux ----------
+// Chaque jeu a son propre service worker : l'abonnement se fait sur le sien, depuis ici.
+const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const PUSH_URL=LOCAL?(new URLSearchParams(location.search).get('push')||''):'https://orapa-push.simon-bignon.workers.dev/';
+const PUSH_KEY='BFXc_9bJ-4isNgnjYH6_DKGcokCrDDeua888altp0yPom-RI77qDKeYWpEoYHl2VcA0ZyuxpDlINQxT4yqvaNxU';
+const NOTIFS=[...Object.entries(Amis.GAMES).map(([id,g])=>({key:g.p+'push',path:g.path,label:g.name})),
+  {key:'orapamine-remind',path:Amis.GAMES.orapa.path,label:'Rappel à 20 h : énigme du jour d\'Orapa',remind:true}];
+const pushAble=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const granted=()=>pushAble()&&Notification.permission==='granted';
+const isOn=n=>{ try{ return granted()&&localStorage.getItem(n.key)==='1'; }catch(e){ return false; } };
+const regs={};
+// Préparés à l'ouverture du panneau : sur iPhone, l'abonnement doit suivre de près le toucher.
+function regOf(path){
+  return regs[path]||(regs[path]=(async()=>{
+    const reg=await navigator.serviceWorker.register(path+'sw.js',{scope:path});
+    const w=reg.installing||reg.waiting;
+    if(!reg.active&&w) await new Promise((res,rej)=>{ const t=setTimeout(()=>rej(new Error('jeu injoignable')),10000); w.addEventListener('statechange',()=>{ if(w.state==='activated'){ clearTimeout(t); res(); } }); if(w.state==='activated'){ clearTimeout(t); res(); } });
+    return reg;
+  })().catch(e=>{ delete regs[path]; throw e; }));
+}
+async function subscribe(reg){
+  const raw=Uint8Array.from(atob(PUSH_KEY.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  return await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});
+}
+function remindBody(sub){
+  let daily={}; try{ daily=JSON.parse(localStorage.getItem('orapamine-stats')).daily||{}; }catch(e){}
+  const days=Object.keys(daily).filter(k=>daily[k].solved).sort(), today=dayKey(new Date()), d=new Date(), ok=k=>daily[k]&&daily[k].solved;
+  if(!ok(dayKey(d))) d.setDate(d.getDate()-1);
+  let streak=0; while(ok(dayKey(d))){ streak++; d.setDate(d.getDate()-1); }
+  return {action:'remind',endpoint:sub.endpoint,keys:sub.toJSON().keys,done:daily[today]?today:'',last:days[days.length-1]||'',streak};
+}
+async function setNotif(n,on){
+  const reg=await regOf(n.path);
+  if(on){
+    const sub=await subscribe(reg);
+    if(n.remind){ const o=await (await fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(remindBody(sub))})).json(); if(!o.ok) throw new Error(o.error||'rappel refusé'); }
+    localStorage.setItem(n.key,'1');
+  } else {
+    localStorage.setItem(n.key,'0');
+    const sub=await reg.pushManager.getSubscription(); if(!sub) return;
+    if(n.remind){ try{ await fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'unremind',endpoint:sub.endpoint})}); }catch(e){} }
+    // L'abonnement d'Orapa sert aux deux cases : il ne tombe que si les deux sont coupées.
+    if(!NOTIFS.some(x=>x.path===n.path&&localStorage.getItem(x.key)==='1')) await sub.unsubscribe();
+  }
+}
+function notifRender(){
+  const box=document.getElementById('notifList'); box.textContent='';
+  for(const n of NOTIFS){
+    const l=document.createElement('label'), c=document.createElement('input'); l.className='check'; c.type='checkbox'; c.checked=isOn(n); c.dataset.key=n.key;
+    c.onchange=()=>notifChange([n],c.checked);
+    l.append(c,document.createTextNode(n.label)); box.appendChild(l);
+  }
+}
+async function notifChange(list,on){
+  const say=t=>{ document.getElementById('notifMsg').textContent=t; };
+  if(!pushAble()||!PUSH_URL){ say('Notifications indisponibles ici. Sur iPhone, ouvrez le menu depuis l\'icône de l\'écran d\'accueil.'); notifRender(); return; }
+  if(on&&await Notification.requestPermission()!=='granted'){ say('Autorisation refusée : vérifiez les réglages de notification du téléphone.'); notifRender(); return; }
+  say('Un instant…');
+  const failed=[];
+  for(const n of list){ try{ await setNotif(n,on); }catch(e){ failed.push(n.label); } }
+  notifRender();
+  say(failed.length?'Échec pour : '+failed.join(', ')+'. Ouvrez ce jeu une fois, puis réessayez.':on?'Activé. Les parties déjà en cours en tiennent compte à leur prochaine ouverture.':'Coupé.');
+}
+document.getElementById('notifAll').onclick=()=>notifChange(NOTIFS,true);
+document.getElementById('notifNone').onclick=()=>notifChange(NOTIFS,false);
+function notifPrepare(){ notifRender(); document.getElementById('notifMsg').textContent=''; if(pushAble()) for(const n of NOTIFS) regOf(n.path).catch(()=>{}); }
+
+// ---------- Invitations ----------
+function propOpen(){
+  Amis.harvest();
+  const who=document.getElementById('propWho'), game=document.getElementById('propGame'), people=Amis.people();
+  who.textContent=''; game.textContent='';
+  document.getElementById('propNone').hidden=people.length>0;
+  document.getElementById('propGameTitle').hidden=true;
+  for(const p of people){
+    const b=document.createElement('button'); b.textContent=p.name; b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{
+      [...who.children].forEach(x=>x.setAttribute('aria-pressed',x===b));
+      document.getElementById('propGameTitle').hidden=false; game.textContent='';
+      for(const g of Object.values(Amis.GAMES)){
+        const a=document.createElement('button'); a.textContent=g.name;
+        a.onclick=()=>{ location.href=g.path+location.search+'#inviter='+encodeURIComponent(p.list[0].id); };
+        game.appendChild(a);
+      }
+    };
+    who.appendChild(b);
+  }
+  document.getElementById('prop').hidden=false;
+}
+document.getElementById('btnProp').onclick=propOpen;
+document.getElementById('propClose').onclick=()=>{ document.getElementById('prop').hidden=true; };
+const invites=()=>{ if(!document.hidden) Amis.show(document.getElementById('invits'),PUSH_URL); };
+Amis.harvest(); invites(); setInterval(invites,60000);
+document.addEventListener('visibilitychange',invites);
+addEventListener('pageshow',e=>{ if(e.persisted){ document.getElementById('prop').hidden=true; invites(); } });
 const el=(tag,cls,text)=>{ const n=document.createElement(tag); if(cls) n.className=cls; if(text!==undefined) n.textContent=text; return n; };
 for(const g of GAMES){
   if(!g.path) continue;

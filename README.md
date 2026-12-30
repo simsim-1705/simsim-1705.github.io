@@ -19,3 +19,13 @@ L'icône à curseurs, en haut, ouvre les réglages du menu.
 - Le fichier contient vos mines et vos cartes cachées : ne l'envoyez pas à l'autre joueur.
 - Ne continuez pas une même partie en ligne sur les deux installations.
 - Les mises à jour du site n'effacent rien ; la sauvegarde sert à changer de téléphone ou à réinstaller l'icône.
+
+## Notifications
+Réglages du menu (icône à curseurs) : une case par jeu, le rappel de 20 h pour l'énigme d'Orapa, « Tout activer » et « Tout couper ». Les parties déjà en cours tiennent compte du changement à leur prochaine ouverture.
+
+## Proposer une partie
+Les contacts sont les joueurs de vos parties en ligne qui ont un pseudo. Choisissez une personne et un jeu, puis « Créer une partie » dans le jeu. L'invitation apparaît chez l'autre dans le menu et dans les jeux, avec « Rejoindre », pendant 24 h. Elle est chiffrée avec le code d'une partie jouée ensemble.
+
+La notification nomme le jeu et l'expéditeur si : le script du serveur d'envoi est à jour dans Cloudflare, et le contact a ouvert depuis la mise à jour une partie avec vous, notifications activées. Sinon elle reste générique.
+
+Mise à jour du serveur d'envoi : Cloudflare > Workers > orapa-push > modifier le code, remplacer tout par le contenu de script-cloudflare.txt, déployer. Le secret VAPID_KEY et le stockage KV ne changent pas.
