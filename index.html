@@ -31,6 +31,7 @@ p{color:var(--muted)}
 a.game{display:block;border-radius:22px;overflow:hidden;margin-bottom:16px;color:#fff;text-decoration:none;box-shadow:0 8px 24px rgba(2,6,23,.18);background:linear-gradient(145deg,#1e293b,#334155)}
 a.game.orapa{background:linear-gradient(145deg,#0b1830,#17305c 55%,#0c5f8d)}
 a.game.skyjo{background:linear-gradient(145deg,#0b2a4a,#155e75 55%,#3f7d4f)}
+a.game.yams{background:linear-gradient(145deg,#4a0f1d,#7a1f33 55%,#a3485a)}
 .minis{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:0 18px 16px}
 .minis i{height:26px;border-radius:6px}
 a.game.codenames{background:linear-gradient(145deg,#3b1d1a,#7c3a2a 55%,#8a5f1f)}
@@ -62,6 +63,8 @@ a.game.codenames{background:linear-gradient(145deg,#3b1d1a,#7c3a2a 55%,#8a5f1f)}
   <p>Déduction, l'un contre l'autre ou seul. Chacun cache 5 gemmes dans une mine ; envoyez des rayons et posez des questions pour retrouver celles de l'autre. En ligne, en direct, en solo ou énigme du jour.</p>
   <h2>Skyjo</h2>
   <p>Jeu de cartes, l'un contre l'autre. Échangez vos 12 cartes pour avoir le total le plus bas. En ligne en différé ou en direct.</p>
+  <h2>Yams</h2>
+  <p>Cinq dés, trois lancers, une grille à remplir. Seul, à deux ou à trois, avec un mode complet à trois colonnes.</p>
   <button id="helpClose">Fermer</button>
 </div></div>
 <script>
@@ -70,6 +73,7 @@ const GAMES=[
   {id:'orapa',name:'Orapa Mine',text:'Déduction, à deux ou seul',path:'/orapa-mine/',icon:'icon-orapa.png'},
   {id:'codenames',name:'Codenames Duo',text:'Mots, en coopération',path:'/codenames-duo/',icon:'icon-codenames.png'},
   {id:'skyjo',name:'Skyjo',text:'Cartes, le moins de points',path:'/skyjo-duo/',icon:'icon-skyjo.png'},
+  {id:'yams',name:'Yams',text:'Dés, seul, à deux ou à trois',path:'/yams-duo/',icon:'icon-yams.png'},
 ];
 const THEMES=[['auto','Auto'],['light','Clair'],['dark','Foncé']];
 let theme='auto'; try{ theme=localStorage.getItem('menu-theme')||'auto'; }catch(e){}
@@ -91,6 +95,7 @@ for(const g of GAMES){
   const chips=el('div','chips'); chips.id='chips-'+g.id; a.append(chips);
   if(g.id==='codenames'){ const w=el('div','words'); w.setAttribute('aria-hidden','true'); for(let i=0;i<12;i++) w.append(el('i',[1,6,8].includes(i)?'g':i===10?'k':'')); a.append(w); }
   if(g.id==='skyjo'){ const w=el('div','minis'); w.setAttribute('aria-hidden','true'); ['#3730a3','#7dd3fc','#86efac','#fde047','#b91c1c','rgba(255,255,255,.22)'].forEach(c=>{ const i=el('i'); i.style.background=c; w.append(i); }); a.append(w); }
+  if(g.id==='yams'){ const w=el('div','minis'); w.setAttribute('aria-hidden','true'); ['#fff','#fff','#f5c542','#fff','#f5c542','rgba(255,255,255,.22)'].forEach(c=>{ const i=el('i'); i.style.background=c; w.append(i); }); a.append(w); }
   a.append(el('span','go','Jouer')); document.getElementById('list').appendChild(a);
 }
 
@@ -169,9 +174,9 @@ async function peek(rec){
   if(!msgs.length&&g.seqOut>=1&&!(g.outbox||[]).some(x=>x.q===1)) gone=(await get(`/g/${d.rh}/${rec.role}/${pad6(1)}`))===null;
   return {msgs,gone,at:g.lastRecv};
 }
-// Codenames Duo et Skyjo : une partie enregistrée par jeu. Le menu reprend le moteur de règles du jeu
+// Codenames Duo, Skyjo et Yams : une partie enregistrée par jeu. Le menu reprend le moteur de règles du jeu
 // pour savoir à qui c'est, et lit la boîte aux lettres sans rien consommer.
-const OTHERS=[{id:'codenames',prefix:'indices2-',path:'/codenames-duo/'},{id:'skyjo',prefix:'skyjo-',path:'/skyjo-duo/'}];
+const OTHERS=[{id:'codenames',prefix:'indices2-',path:'/codenames-duo/'},{id:'skyjo',prefix:'skyjo-',path:'/skyjo-duo/'},{id:'yams',prefix:'yams-',path:'/yams-duo/'}];
 const engines={}, turns={}, keys={};
 async function engine(g){
   if(!engines[g.id]){
