@@ -182,8 +182,13 @@ async function engine(g){
   }
   return engines[g.id];
 }
-async function peekOther(g){
-  const s=json(g.prefix+'save'), G=s&&s.G;
+function otherGames(g){
+  const all=Object.assign({},json(g.prefix+'games')||{}), s=json(g.prefix+'save');
+  if(s&&s.G&&s.G.box&&!all[s.G.gid]) all[s.G.gid]=s;
+  return Object.values(all).filter(r=>r&&r.G&&r.G.box&&r.G.box.code&&!r.G.box.gone);
+}
+async function peekOther(g,s){
+  const G=s.G;
   if(!G||!G.box||!G.box.code||G.box.gone) return null;
   const E=await engine(g); if(!E.canAct) return null;
   const id=g.id+G.box.code, table=G.seats===3, them=table?['host','guest','third'].filter(r=>r!==s.role):[s.role==='host'?'guest':'host'];
@@ -223,8 +228,7 @@ function renderOthers(){
   for(const g of OTHERS){
     const box=document.getElementById('chips-'+g.id); if(!box) continue;
     box.textContent='';
-    const s=json(g.prefix+'save');
-    if(turns[g.id]&&s&&s.G&&s.G.box&&!s.G.box.gone) box.append(el('span','chip hot',turns[g.id]));
+    for(const rec of otherGames(g)){ const t=turns[g.id+rec.G.box.code]; if(t) box.append(el('span','chip hot',t)); }
   }
 }
 let busy=false;
@@ -235,7 +239,7 @@ async function refresh(){
   busy=true;
   try{
     for(const rec of games()){ try{ news[rec.gid]=await peek(rec); }catch(e){} renderOrapa(); }
-    for(const g of OTHERS){ try{ turns[g.id]=await peekOther(g); }catch(e){} renderOthers(); }
+    for(const g of OTHERS) for(const rec of otherGames(g)){ try{ turns[g.id+rec.G.box.code]=await peekOther(g,rec); }catch(e){} renderOthers(); }
   }
   finally{ busy=false; }
 }

@@ -10,4 +10,4 @@ Le menu a un bouton de thème (Auto, Clair, Foncé), propre au menu, et un bouto
 
 Une carte par jeu (Orapa Mine, Codenames Duo, Skyjo). La carte Orapa Mine affiche l’énigme du jour, la série et les parties « à vous » : ces informations sont lues dans les données du jeu (même adresse) et dans sa boîte aux lettres, sans rien modifier ni consommer. Actualisation toutes les 15 secondes.
 
-Les cartes Codenames Duo et Skyjo affichent « À vous de jouer » ou « Revanche proposée » pour la partie en ligne enregistrée. Le menu lit pour cela le moteur de règles dans la page du jeu.
+Les cartes Codenames Duo et Skyjo affichent « À vous de jouer » ou « Revanche proposée » pour chaque partie en ligne enregistrée. Le menu lit pour cela le moteur de règles dans la page du jeu.
