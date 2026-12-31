@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="build" content="71ab851a">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,10 +19,22 @@
 :root[data-theme=light]{--bg:#eef2f7;--panel:#fff;--line:#cbd5e1;--text:#0f172a;--muted:#475569}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:18px;height:36px;min-width:36px;padding:0 10px;cursor:pointer}
-#help,#set,#prop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
-#help>div,#set>div,#prop>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:480px;max-height:85vh;overflow:auto}
-#set>div,#prop>div{width:100%;box-sizing:border-box}
-#prop h2{font-size:17px;margin:12px 0 4px}
+#help,#set,#prop,#bilan{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+#help>div,#set>div,#prop>div,#bilan>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:480px;max-height:85vh;overflow:auto}
+#set>div,#prop>div,#bilan>div{width:100%;box-sizing:border-box}
+#prop h2,#bilan h2{font-size:17px;margin:12px 0 4px}
+#bilan p{margin:2px 0;color:var(--text)}
+#bilan .muted{color:var(--muted)}
+.two{display:flex;gap:10px}
+.two .wide{white-space:nowrap}
+.two .wide:first-child{flex:2}
+.two .wide:last-child{flex:1}
+#bilanClose{margin-top:12px}
+.chip[role=link]{cursor:pointer;padding:8px 13px}
+.chip[role=link]::after{content:"›";font-size:16px;line-height:1}
+#mvCode{font:700 22px ui-monospace,monospace;letter-spacing:1px;color:var(--text);user-select:text;-webkit-user-select:text;text-align:center}
+#mvIn{flex:1;min-width:0;font:16px monospace;height:36px;box-sizing:border-box;padding:0 10px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px}
+#appQr svg{display:block;width:200px;margin:8px auto;border-radius:10px}
 .picks{display:flex;flex-wrap:wrap;gap:8px}
 .picks button[aria-pressed=true]{outline:2px solid var(--text);font-weight:700}
 .wide{display:block;width:100%;margin:0 0 16px;height:44px;border-radius:14px;font-weight:700}
@@ -66,7 +79,7 @@ a.game.codenames{background:linear-gradient(145deg,#3b1d1a,#7c3a2a 55%,#8a5f1f)}
 <div class="top"><div><h1 id="hello">Nos jeux</h1><p id="date"></p></div><div class="tools"><button id="btnTheme"></button> <button id="btnSet" aria-label="Réglages" title="Réglages"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:block;margin:auto" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></button> <button id="btnHelp" aria-label="Quel jeu fait quoi">?</button></div></div>
 <div id="invits" class="invits"></div>
 <div id="list"></div>
-<button id="btnProp" class="wide">Proposer une partie</button>
+<div class="two"><button id="btnProp" class="wide">Proposer une partie</button><button id="btnBilan" class="wide">Bilan</button></div>
 <p id="install" hidden>Sur iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p>
 </main>
 <div id="help" hidden role="dialog" aria-modal="true"><div>
@@ -89,6 +102,12 @@ a.game.codenames{background:linear-gradient(145deg,#3b1d1a,#7c3a2a 55%,#8a5f1f)}
   <h2>Couleur de fond</h2>
   <p>Pour le menu et les jeux réglés sur « Comme le menu ». Chaque jeu peut avoir la sienne dans ses réglages.</p>
   <div id="colorPick"></div>
+  <h2>Changer de téléphone</h2>
+  <p>Un code transfère parties, statistiques, pseudo et réglages de tous les jeux. Il sert une fois, pendant 24 heures.</p>
+  <div class="row"><button id="mvOut">Créer un code</button></div>
+  <p id="mvCode" hidden></p>
+  <div class="row"><input id="mvIn" placeholder="Code reçu" aria-label="Code de l'ancien téléphone" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="mvGet">Récupérer</button></div>
+  <p id="mvMsg" role="status"></p>
   <h2>Sauvegarde de tous les jeux</h2>
   <p>Parties, statistiques, pseudo et réglages, en un seul fichier. Il contient vos mines et vos cartes cachées : ne l'envoyez pas à l'autre joueur.</p>
   <div class="row"><button id="bkExport">Exporter</button><button id="bkCopy">Copier le texte</button></div>
@@ -98,10 +117,21 @@ a.game.codenames{background:linear-gradient(145deg,#3b1d1a,#7c3a2a 55%,#8a5f1f)}
   <button id="bkImport">Importer le texte collé</button>
   <div id="bkConfirm" hidden><p>Les données de ce téléphone seront remplacées par celles de la sauvegarde.</p><div class="row"><button id="bkOk">Remplacer</button><button id="bkCancel">Annuler</button></div></div>
   <p id="bkMsg" role="status"></p>
+  <h2>Partager l'application</h2>
+  <p>À scanner avec l'appareil photo de l'autre téléphone, ou lien à envoyer.</p>
+  <div id="appQr"></div>
+  <div class="row"><button id="appShare" hidden>Partager</button><button id="appCopy">Copier le lien</button></div>
+  <p><b>iPhone</b> : ouvrir le lien dans Safari, bouton Partager, puis « Sur l'écran d'accueil ». À faire avant de commencer à jouer.<br><b>Android</b> : ouvrir le lien dans Chrome, menu ⋮, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</p>
+  <p id="appMsg" role="status"></p>
   <button id="setClose">Fermer</button>
+</div></div>
+<div id="bilan" hidden role="dialog" aria-modal="true" aria-label="Bilan par adversaire"><div>
+  <div id="bilanList"></div>
+  <p><button id="bilanClose">Fermer</button></p>
 </div></div>
 <div id="prop" hidden role="dialog" aria-modal="true" aria-label="Proposer une partie"><div>
   <h2>À qui ?</h2>
+  <p>Une personne, ou deux pour une partie à trois.</p>
   <div id="propWho" class="picks"></div>
   <p id="propNone" hidden>Aucun contact pour le moment. Les joueurs de vos parties en ligne apparaîtront ici, à condition qu'ils aient un pseudo.</p>
   <h2 id="propGameTitle" hidden>Quel jeu ?</h2>
@@ -177,7 +207,7 @@ applyTheme();
 matchMedia('(prefers-color-scheme: light)').addEventListener('change',applyTheme);
 const byId=id=>document.getElementById(id);
 const paintPick=()=>colorPicker(byId('colorPick'),'menu-',applyTheme);
-byId('btnSet').onclick=()=>{ paintPick(); notifPrepare(); byId('bkMsg').textContent=''; byId('bkConfirm').hidden=true; byId('set').hidden=false; };
+byId('btnSet').onclick=()=>{ paintPick(); notifPrepare(); appQr(); byId('bkMsg').textContent=''; byId('bkConfirm').hidden=true; byId('set').hidden=false; };
 byId('setClose').onclick=()=>{ byId('set').hidden=true; };
 
 // ---------- Sauvegarde de tous les jeux ----------
@@ -198,7 +228,7 @@ byId('bkCopy').onclick=async()=>{
   try{ await navigator.clipboard.writeText(t); bkSay('Sauvegarde copiée. Collez-la dans la zone de texte de l\'autre installation.'); }
   catch(e){ byId('bkText').value=t; byId('bkText').select(); bkSay('Copie automatique impossible : le texte est dans la zone, copiez-le.'); }
 };
-function bkImport(txt){
+function bkImport(txt,done){
   let o; try{ o=JSON.parse(txt); }catch(e){}
   if(o&&o.app&&o.app!=='nos-jeux'){ bkSay("C'est la sauvegarde d'un seul jeu : importez-la dans ce jeu."); return; }
   const list=o&&o.app==='nos-jeux'&&o.format===1&&o.data?Object.entries(o.data).filter(([k,v])=>bkKey(k)&&typeof v==='string'):[];
@@ -218,6 +248,7 @@ function bkImport(txt){
     }
     theme=localStorage.getItem('menu-theme')||'auto'; applyTheme(); paintPick(); byId('bkText').value=''; refresh();
     bkSay('Sauvegarde importée. Réactivez les notifications dans chaque jeu si besoin.');
+    if(done) done();
   };
   if(!Object.keys(bkData()).some(k=>/-(save|games|direct|stats)$/.test(k))) return apply();
   byId('bkConfirm').hidden=false; bkSay('');
@@ -345,6 +376,7 @@ const Amis=(()=>{
       }
     } finally { showing=false; }
   }
+  const names=l=>l.map(p=>p.name).join(' et ');
   // Branchement dans un jeu : arrivée depuis le menu ou une invitation, et invitations à l'accueil.
   function glue(o){
     const el=id=>document.getElementById(id);
@@ -352,10 +384,15 @@ const Amis=(()=>{
     function readHash(){
       let m=/^#inviter=(.+)$/.exec(location.hash);
       if(m){
-        let id=''; try{ id=decodeURIComponent(m[1]); }catch(e){}
+        let ids=[]; try{ ids=decodeURIComponent(m[1]).split(',').slice(0,2); }catch(e){}
         history.replaceState(null,'',location.pathname+location.search);
-        pending=people().find(p=>p.list.some(c=>c.id===id))||null;
-        if(pending){ showPage('play'); showTab('online'); o.msg(`Invitation pour ${pending.name} : choisissez les options, puis touchez « Créer une partie ».`); }
+        const all=people(), found=ids.map(id=>all.find(p=>p.list.some(c=>c.id===id))).filter(Boolean);
+        pending=found.length?found:null;
+        if(pending){
+          showPage('play'); showTab('online');
+          const seats=document.querySelector(`input[name=seats][value="${found.length+1}"]`); if(seats) seats.checked=true;
+          o.msg(`Invitation pour ${names(pending)} : choisissez les options, puis touchez « Créer une partie ».`);
+        }
         return;
       }
       m=/^#rejoindre=([A-Z0-9]{12,20})$/.exec(location.hash);
@@ -368,11 +405,11 @@ const Amis=(()=>{
     }
     async function created(code){
       if(!pending) return;
-      const p=pending; pending=null;
-      try{
-        const told=await send(o.url,p,o.game,code,o.pseudo());
-        o.toast(told?`Invitation envoyée à ${p.name}.`:`Invitation déposée, mais ${p.name} n'a pas de notification connue : prévenez de vive voix.`);
-      }catch(e){ o.toast("L'invitation n'a pas pu être déposée : partagez le code."); }
+      const list=pending, told=[], mute=[], failed=[]; pending=null;
+      for(const p of list){ try{ (await send(o.url,p,o.game,code,o.pseudo())?told:mute).push(p); }catch(e){ failed.push(p); } }
+      o.toast([told.length&&`Invitation envoyée à ${names(told)}.`,
+        mute.length&&`Invitation déposée, mais pas de notification connue pour ${names(mute)} : prévenez de vive voix.`,
+        failed.length&&`Invitation non déposée pour ${names(failed)} : partagez le code.`].filter(Boolean).join(' '));
     }
     const box=document.createElement('div'); box.className='invits'; el('lobby').prepend(box);
     const refresh=()=>{ if(!document.hidden&&box.offsetParent!==undefined) show(box,o.url); };
@@ -384,6 +421,207 @@ const Amis=(()=>{
   }
   return {GAMES,note,harvest,people,send,incoming,show,ignore,glue};
 })();
+// ---------- Suivi des parties à distance (commun aux jeux) ----------
+// Notification qui nomme le joueur et le jeu, ouverture directe d'une partie, relance, pastille, nouvelle version.
+const KEEP_DAYS=30;   // une partie en ligne sans activité est gardée 30 jours
+// Repère d'une partie pour les notifications : dérivé de son identifiant, il ne permet pas de retrouver la salle.
+const partieTags={};
+async function partieTag(gid){
+  if(!partieTags[gid]){
+    const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('partie:'+gid)));
+    partieTags[gid]=[...h.slice(0,6)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  }
+  return partieTags[gid];
+}
+// Pastille sur l'icône : la liste des parties où c'est à moi, partagée entre le menu, les jeux et leurs service workers.
+const Pastille=(()=>{
+  const KEY='/pastille.json';
+  let queue=Promise.resolve();
+  const run=fn=>queue=queue.then(async()=>{
+    if(!('caches' in window)) return;
+    const c=await caches.open('jeux-pastille'), r=await c.match(KEY);
+    let old=[]; try{ old=r?await r.json():[]; }catch(e){}
+    const next=[...new Set(fn(Array.isArray(old)?old:[]))];
+    if(next.join()===old.join()) return;
+    await c.put(KEY,new Response(JSON.stringify(next)));
+    if(navigator.setAppBadge) await (next.length?navigator.setAppBadge(next.length):navigator.clearAppBadge());
+  }).catch(()=>{});
+  return {
+    mark:(tag,on)=>run(l=>on?[...l,tag]:l.filter(x=>x!==tag)),
+    replace:tags=>run(()=>tags),
+  };
+})();
+// Compare le numéro de construction de la page à celui du site ; ne recharge jamais sans un toucher.
+const MiseAJour=(()=>{
+  const RE=/<meta name="build" content="([0-9a-f]{8})">/;
+  let last=0, refused='';
+  const mine=()=>{ const m=document.querySelector('meta[name=build]'); return m?m.content:''; };
+  async function check(before){
+    if(document.hidden||!/^[0-9a-f]{8}$/.test(mine())||Date.now()-last<60000) return;
+    last=Date.now();
+    try{
+      const r=await fetch(location.pathname.replace(/[^/]*$/,'')+'index.html',{headers:{Range:'bytes=0-1023'},cache:'no-store'});
+      const m=r.ok&&RE.exec(await r.text());
+      if(m&&m[1]!==mine()&&m[1]!==refused) show(m[1],before);
+    }catch(e){}
+  }
+  function show(build,before){
+    if(document.getElementById('maj')) return;
+    const d=document.createElement('div'); d.id='maj'; d.setAttribute('role','status');
+    d.style.cssText='position:fixed;left:8px;right:8px;top:max(8px,env(safe-area-inset-top));z-index:85;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:var(--panel);color:var(--text);border:2px solid var(--accent,#38bdf8);box-shadow:0 6px 20px rgba(0,0,0,.35)';
+    const t=document.createElement('span'), go=document.createElement('button'), no=document.createElement('button');
+    t.textContent='Nouvelle version disponible'; t.style.flex='1'; go.textContent='Recharger'; go.className='main'; no.textContent='Plus tard';
+    no.onclick=()=>{ refused=build; d.remove(); };
+    go.onclick=async()=>{ go.disabled=true; try{ await fetch(location.pathname,{cache:'reload'}); }catch(e){} if(before) before(); location.reload(); };
+    d.append(t,go,no); document.body.appendChild(d);
+  }
+  function init(before){
+    check(before); setInterval(()=>check(before),600000);
+    document.addEventListener('visibilitychange',()=>check(before));
+  }
+  return {init,check:b=>{ last=0; return check(b); }};
+})();
+const Suivi=(()=>{
+  const H=3600000;
+  let o=null, btn=null, marked='';
+  // Envoi par le serveur ; sans les clés du téléphone d'en face, la notification reste générique.
+  async function send(ep,keys,kind){
+    const body=keys?{endpoint:ep,keys,turn:{game:o.game,kind,name:o.pseudo(),id:await partieTag(G.gid)}}:{endpoint:ep};
+    return (await fetch(o.url,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
+  }
+  async function find(id){
+    for(const rec of Object.values(o.games())){ const gid=rec.G.gid; if(gid===id||await partieTag(gid)===id) return rec; }
+    return null;
+  }
+  async function open(id,chat){
+    const rec=await find(id);
+    if(!rec){ o.toast("Cette partie n'est plus sur ce téléphone."); return; }
+    if(o.inGame()){
+      if(G.gid===rec.G.gid){ if(chat) Chat.open(); return; }
+      if(!G.box&&o.live()){ o.toast('Une partie en ligne vous attend.'); return; }
+      history.replaceState(null,'',location.pathname+location.search+'#ouvrir='+id+(chat?'&chat':'')); location.reload(); return;
+    }
+    o.resume(rec); if(chat&&o.inGame()) Chat.open();
+  }
+  function readHash(){
+    const m=/^#ouvrir=([a-z0-9-]{8,40})(&chat)?$/.exec(location.hash); if(!m) return;
+    history.replaceState(null,'',location.pathname+location.search);
+    open(m[1],!!m[2]);
+  }
+  // Au-delà de 12 h sans coup, une relance par jour.
+  function tick(){
+    if(!btn) return;
+    const w=o.inGame()&&G.box&&!G.box.gone&&!G.lost?o.waiting():null, now=Date.now();
+    const to=w&&w.to.filter(x=>x.ep)||[], show=to.length>0&&now-w.since>12*H&&now-(G.nudged||0)>24*H;
+    btn.hidden=!show; if(show) btn.textContent='Relancer '+to.map(x=>x.name).join(' et ');
+    btn.onclick=async()=>{
+      btn.disabled=true; let ok=0;
+      for(const x of to){ try{ if((await send(x.ep,x.keys,'nudge')).ok) ok++; }catch(e){} }
+      btn.disabled=false;
+      if(ok){ G.nudged=Date.now(); save(); btn.hidden=true; o.toast('Relance envoyée.'); }
+      else o.toast("La relance n'est pas partie : notification refusée ou réseau absent.");
+    };
+    if(o.inGame()&&G.box&&G.gid){
+      const mine=!G.box.gone&&o.mine(), sig=G.gid+mine;
+      if(sig!==marked){ marked=sig; partieTag(G.gid).then(t=>Pastille.mark(t,mine)); }
+    }
+  }
+  function init(x){
+    o=x;
+    btn=document.createElement('button'); btn.id='btnNudge'; btn.type='button'; btn.hidden=true; btn.style.cssText='display:block;width:100%;margin:0 0 12px';
+    document.getElementById('statusCard').after(btn);
+    setInterval(tick,1000); tick();
+    addEventListener('hashchange',readHash); readHash();
+    if(navigator.serviceWorker) navigator.serviceWorker.addEventListener('message',e=>{ if(e.data&&e.data.ouvrir) open(String(e.data.ouvrir),!!e.data.chat); });
+    const close=()=>{ if(!document.hidden&&navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r&&r.getNotifications&&r.getNotifications()).then(l=>(l||[]).forEach(n=>{ if(/turn|message/.test(n.tag)) n.close(); })).catch(()=>{}); };
+    document.addEventListener('visibilitychange',close); close();
+    // Après un rechargement, on revient dans la partie en ligne affichée.
+    MiseAJour.init(()=>{ save(); if(o.inGame()&&G.box&&!G.box.gone) history.replaceState(null,'',location.pathname+location.search+'#ouvrir='+G.gid); });
+  }
+  return {init,send,open,tick};
+})();
+// Générateur de QR code (mode octet, correction M, versions 1 à 10). Renvoie une matrice de booléens.
+function qrMatrix(text){
+  const data=[...new TextEncoder().encode(text)];
+  // [codets de correction par bloc, tailles des blocs de données]
+  const T=[[10,[16]],[16,[28]],[26,[44]],[18,[32,32]],[24,[43,43]],[16,[27,27,27,27]],[18,[31,31,31,31]],[22,[38,38,39,39]],[22,[36,36,36,37,37]],[26,[43,43,43,43,44]]];
+  const AL=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  let v=0, cap=0;
+  for(;v<10;v++){ cap=T[v][1].reduce((a,b)=>a+b,0); if(data.length+(v<9?2:3)<=cap) break; }
+  if(v===10) throw new Error('texte trop long pour le QR code');
+  const bits=[], put=(val,n)=>{ for(let i=n-1;i>=0;i--) bits.push((val>>>i)&1); };
+  put(4,4); put(data.length,v<9?8:16); data.forEach(b=>put(b,8));
+  put(0,Math.min(4,cap*8-bits.length)); while(bits.length%8) bits.push(0);
+  const cw=[]; for(let i=0;i<bits.length;i+=8) cw.push(parseInt(bits.slice(i,i+8).join(''),2));
+  for(let p=0;cw.length<cap;p^=1) cw.push(p?0x11:0xEC);
+  // Reed-Solomon sur GF(256)
+  const EXP=[], LOG=[]; for(let i=0,x=1;i<255;i++){ EXP[i]=x; LOG[x]=i; x<<=1; if(x&256) x^=0x11D; }
+  const mul=(a,b)=>a&&b?EXP[(LOG[a]+LOG[b])%255]:0;
+  const [ne,sizes]=T[v];
+  let gen=[1]; for(let i=0;i<ne;i++){ const n=gen.concat(0); for(let j=0;j<gen.length;j++) n[j+1]^=mul(gen[j],EXP[i]); gen=n; }
+  const blocks=[]; let pos=0;
+  for(const n of sizes){
+    const d=cw.slice(pos,pos+n); pos+=n; const r=d.concat(Array(ne).fill(0));
+    for(let i=0;i<n;i++){ const f=r[i]; if(f) for(let j=0;j<gen.length;j++) r[i+j]^=mul(gen[j],f); }
+    blocks.push({d,e:r.slice(n)});
+  }
+  const out=[];
+  for(let i=0;i<Math.max(...sizes);i++) blocks.forEach(b=>{ if(i<b.d.length) out.push(b.d[i]); });
+  for(let i=0;i<ne;i++) blocks.forEach(b=>out.push(b.e[i]));
+  // Motifs fixes
+  const size=17+4*(v+1), M=[], F=[];
+  for(let y=0;y<size;y++){ M.push(Array(size).fill(false)); F.push(Array(size).fill(false)); }
+  const set=(x,y,d)=>{ if(x>=0&&y>=0&&x<size&&y<size){ M[y][x]=d; F[y][x]=true; } };
+  for(const [cx,cy] of [[3,3],[size-4,3],[3,size-4]]) for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ const d=Math.max(Math.abs(dx),Math.abs(dy)); set(cx+dx,cy+dy,d!==2&&d!==4); }
+  for(let i=8;i<size-8;i++){ set(6,i,i%2===0); set(i,6,i%2===0); }
+  const al=AL[v];
+  al.forEach((cy,a)=>al.forEach((cx,b)=>{
+    if((a===0&&b===0)||(a===0&&b===al.length-1)||(a===al.length-1&&b===0)) return;
+    for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) set(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+  }));
+  const format=mask=>{
+    let rem=mask; for(let i=0;i<10;i++) rem=(rem<<1)^((rem>>>9)*0x537);   // niveau M = 00
+    const f=((mask<<10)|rem)^0x5412, bit=i=>!!((f>>>i)&1);
+    for(let i=0;i<=5;i++) set(8,i,bit(i));
+    set(8,7,bit(6)); set(8,8,bit(7)); set(7,8,bit(8));
+    for(let i=9;i<15;i++) set(14-i,8,bit(i));
+    for(let i=0;i<8;i++) set(size-1-i,8,bit(i));
+    for(let i=8;i<15;i++) set(8,size-15+i,bit(i));
+    set(8,size-8,true);
+  };
+  format(0);
+  if(v>=6){
+    let rem=v+1; for(let i=0;i<12;i++) rem=(rem<<1)^((rem>>>11)*0x1F25);
+    const f=((v+1)<<12)|rem;
+    for(let i=0;i<18;i++){ const d=!!((f>>>i)&1), a=size-11+i%3, b=Math.floor(i/3); set(a,b,d); set(b,a,d); }
+  }
+  let i=0;
+  for(let right=size-1;right>=1;right-=2){
+    if(right===6) right=5;
+    for(let k=0;k<size;k++) for(let j=0;j<2;j++){
+      const x=right-j, y=((right+1)&2)===0?size-1-k:k;
+      if(!F[y][x]&&i<out.length*8){ M[y][x]=!!((out[i>>>3]>>>(7-(i&7)))&1); i++; }
+    }
+  }
+  const MASKS=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(y/2)+Math.floor(x/3))%2===0,
+    (x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const flip=m=>{ for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(!F[y][x]&&MASKS[m](x,y)) M[y][x]=!M[y][x]; };
+  const penalty=()=>{
+    let p=0, dark=0;
+    for(let dir=0;dir<2;dir++) for(let a=0;a<size;a++){
+      let run=0, last=null, s='';
+      for(let b=0;b<size;b++){ const c=dir?M[b][a]:M[a][b]; s+=c?'1':'0'; if(c===last) run++; else { if(run>=5) p+=run-2; run=1; last=c; } }
+      if(run>=5) p+=run-2;
+      p+=40*((s.match(/(?=10111010000|00001011101)/g)||[]).length);
+    }
+    for(let y=0;y<size;y++) for(let x=0;x<size;x++){ if(M[y][x]) dark++; if(x&&y&&M[y][x]===M[y-1][x]&&M[y][x]===M[y][x-1]&&M[y][x]===M[y-1][x-1]) p+=3; }
+    return p+10*Math.floor(Math.abs(dark*20/(size*size)-10));
+  };
+  let best=0, low=Infinity;
+  for(let m=0;m<8;m++){ flip(m); format(m); const p=penalty(); if(p<low){ low=p; best=m; } flip(m); }
+  flip(best); format(best);
+  return M;
+}
 
 // ---------- Notifications de tous les jeux ----------
 // Chaque jeu a son propre service worker : l'abonnement se fait sur le sien, depuis ici.
@@ -459,22 +697,116 @@ function propOpen(){
   who.textContent=''; game.textContent='';
   document.getElementById('propNone').hidden=people.length>0;
   document.getElementById('propGameTitle').hidden=true;
+  const picked=[];
+  const games=()=>{
+    document.getElementById('propGameTitle').hidden=!picked.length; game.textContent='';
+    if(!picked.length) return;
+    for(const [id,g] of Object.entries(Amis.GAMES)){
+      if(picked.length===2&&!['skyjo','yams'].includes(id)) continue;   // seuls jeux à trois
+      const a=document.createElement('button'); a.textContent=g.name;
+      a.onclick=()=>{ location.href=g.path+location.search+'#inviter='+encodeURIComponent(picked.map(p=>p.list[0].id).join(',')); };
+      game.appendChild(a);
+    }
+  };
   for(const p of people){
     const b=document.createElement('button'); b.textContent=p.name; b.setAttribute('aria-pressed','false');
     b.onclick=()=>{
-      [...who.children].forEach(x=>x.setAttribute('aria-pressed',x===b));
-      document.getElementById('propGameTitle').hidden=false; game.textContent='';
-      for(const g of Object.values(Amis.GAMES)){
-        const a=document.createElement('button'); a.textContent=g.name;
-        a.onclick=()=>{ location.href=g.path+location.search+'#inviter='+encodeURIComponent(p.list[0].id); };
-        game.appendChild(a);
-      }
+      const i=picked.indexOf(p); if(i>=0) picked.splice(i,1); else { picked.push(p); if(picked.length>2) picked.shift(); }
+      [...who.children].forEach((x,k)=>{ const on=picked.includes(people[k]); x.setAttribute('aria-pressed',on); x.textContent=(on?'✓ ':'')+people[k].name; });
+      games();
     };
     who.appendChild(b);
   }
   document.getElementById('prop').hidden=false;
 }
 document.getElementById('btnProp').onclick=propOpen;
+
+// ---------- Bilan par adversaire : somme des statistiques de chaque jeu ----------
+function bilanData(){
+  const by={}, read=k=>{ try{ return JSON.parse(localStorage.getItem(k))||{}; }catch(e){ return {}; } };
+  for(const [id,g] of Object.entries(Amis.GAMES)) for(const [k,v] of Object.entries(read(g.p+'stats').vs||{})){
+    const name=k.slice(2), key=name.toLocaleLowerCase('fr'), p=by[key]||(by[key]={name,played:0,me:0,them:0,games:{}});
+    const won=v.won|0, played=v.played|0, draw=v.draw|0, lost=v.lost===undefined?played-won:v.lost|0;
+    const x=p.games[id]||(p.games[id]={won:0,lost:0,draw:0}); x.won+=won; x.lost+=lost; x.draw+=draw; p.played+=played;
+    if(id!=='codenames'){ p.me+=won; p.them+=lost; }
+  }
+  return Object.values(by).sort((a,b)=>b.played-a.played);
+}
+function bilanOpen(){
+  const box=document.getElementById('bilanList'), add=(tag,t,c)=>{ const n=document.createElement(tag); n.textContent=t; if(c) n.className=c; box.appendChild(n); };
+  box.textContent='';
+  const list=bilanData();
+  if(!list.length){ add('h2','Bilan'); add('p','Aucune partie terminée avec un adversaire qui a un pseudo.','muted'); }
+  for(const p of list){
+    add('h2',p.me+p.them?`Vous ${p.me}, ${p.name} ${p.them}`:p.name);
+    for(const [id,x] of Object.entries(p.games)){
+      const g=Amis.GAMES[id].name, d=x.draw?`, ${x.draw} égalité${x.draw>1?'s':''}`:'';
+      add('p',id==='codenames'?`${g}, ensemble : ${x.won} gagnée${x.won>1?'s':''} sur ${x.won+x.lost}`:`${g} : ${x.won} à ${x.lost}${d}`);
+    }
+  }
+  if(list.length) add('p','Une partie à trois compte séparément contre chacun. Les parties terminées et supprimées avant cette version ne sont pas comptées.','muted');
+  document.getElementById('bilan').hidden=false;
+}
+document.getElementById('btnBilan').onclick=bilanOpen;
+document.getElementById('bilanClose').onclick=()=>{ document.getElementById('bilan').hidden=true; };
+
+// ---------- Changer de téléphone : la sauvegarde complète, chiffrée avec un code, déposée 24 h ----------
+const MV_ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789', mvSay=t=>{ byId('mvMsg').textContent=t; };
+async function mvKey(code){
+  const e=new TextEncoder(), base=await crypto.subtle.importKey('raw',e.encode(code),'PBKDF2',false,['deriveBits']);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('menu-move-v1'),iterations:100000},base,512));
+  return {key:await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']),id:[...bits.slice(32,48)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+}
+const mvPipe=async(u,s)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(s)).arrayBuffer());
+const mvPost=async b=>(await fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})).json();
+// Un octet d'en-tête : 1 si le contenu est compressé.
+async function mvSeal(k,text){
+  let u=new TextEncoder().encode(text), z=0;
+  if('CompressionStream' in window){ u=await mvPipe(u,new CompressionStream('gzip')); z=1; }
+  const plain=new Uint8Array(1+u.length); plain[0]=z; plain.set(u,1);
+  const iv=crypto.getRandomValues(new Uint8Array(12)), ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k.key,plain));
+  let s=''; for(const part of [iv,ct]) for(let i=0;i<part.length;i+=8192) s+=String.fromCharCode(...part.subarray(i,i+8192));
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function mvOpen(k,data){
+  const raw=Uint8Array.from(atob(data.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const p=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},k.key,raw.slice(12)));
+  return new TextDecoder().decode(p[0]?await mvPipe(p.slice(1),new DecompressionStream('gzip')):p.slice(1));
+}
+byId('mvOut').onclick=async()=>{
+  byId('mvCode').hidden=true; mvSay('Envoi…');
+  try{
+    let code=''; while(code.length<12){ const v=crypto.getRandomValues(new Uint8Array(1))[0]; if(v<MV_ALPHA.length*8) code+=MV_ALPHA[v%MV_ALPHA.length]; }
+    const k=await mvKey(code), r=await mvPost({action:'movePut',id:k.id,data:await mvSeal(k,bkJson())});
+    if(!r.ok){ mvSay('Échec : '+(r.error||'envoi refusé')+'.'); return; }
+    byId('mvCode').textContent=code.replace(/(.{4})(?=.)/g,'$1-'); byId('mvCode').hidden=false;
+    mvSay('Saisissez ce code dans le menu du nouveau téléphone. Il donne accès à vos cartes et mines cachées : ne le partagez pas. Ne jouez plus ensuite les mêmes parties sur ce téléphone.');
+  }catch(e){ mvSay('Échec : serveur injoignable.'); }
+};
+byId('mvGet').onclick=async()=>{
+  const code=byId('mvIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==12){ mvSay('Code incomplet : 12 caractères attendus.'); return; }
+  mvSay('Récupération…');
+  let text, k;
+  try{
+    k=await mvKey(code); const r=await mvPost({action:'moveGet',id:k.id});
+    if(!r.data){ mvSay('Rien trouvé pour ce code. Il a pu expirer ; après sa création, patientez une minute.'); return; }
+    text=await mvOpen(k,r.data);
+  }catch(e){ mvSay('Échec : code ou réseau incorrect.'); return; }
+  mvSay('Données reçues.'); byId('mvIn').value='';
+  bkImport(text,()=>{ mvPost({action:'moveDel',id:k.id}).catch(()=>{}); mvSay('Transfert terminé.'); });
+  if(!byId('bkConfirm').hidden) byId('bkConfirm').scrollIntoView({block:'center'});
+};
+
+// ---------- Partager l'application ----------
+const APP_URL=location.origin+'/', appSay=t=>{ byId('appMsg').textContent=t; };
+function appQr(){
+  const box=byId('appQr'); if(box.firstChild) return;
+  const m=qrMatrix(APP_URL), n=m.length+8; let d=''; m.forEach((r,y)=>r.forEach((v,x)=>{ if(v) d+=`M${x+4} ${y+4}h1v1h-1z`; }));
+  box.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" role="img" aria-label="QR code de l'application" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+if(navigator.share){ byId('appShare').hidden=false; byId('appShare').onclick=()=>navigator.share({title:'Nos jeux',url:APP_URL}).catch(()=>{}); }
+byId('appCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(APP_URL); appSay('Lien copié.'); }catch(e){ appSay(APP_URL); } };
 document.getElementById('propClose').onclick=()=>{ document.getElementById('prop').hidden=true; };
 const invites=()=>{ if(!document.hidden) Amis.show(document.getElementById('invits'),PUSH_URL); };
 Amis.harvest(); invites(); setInterval(invites,60000);
@@ -529,6 +861,12 @@ function yourTurn(rec){
   const mine=over?rematch:phase==='rules'?!rulesOk:phase==='setup'?(!ready||start):(turn===me&&!waiting);
   return mine?{name:cleanName(name)||'Partie en ligne',rematch:over}:null;
 }
+// Étiquette d'une partie où c'est à moi : la toucher ouvre directement cette partie.
+function turnChip(text,path,gid,cls){
+  const c=el('span','chip'+(cls||''),text), go=e=>{ e.preventDefault(); e.stopPropagation(); location.href=path+location.search+'#ouvrir='+gid; };
+  c.setAttribute('role','link'); c.tabIndex=0; c.onclick=go; c.onkeydown=e=>{ if(e.key==='Enter') go(e); };
+  return c;
+}
 function renderOrapa(){
   const box=document.getElementById('chips-orapa'); if(!box) return;
   box.textContent='';
@@ -537,7 +875,7 @@ function renderOrapa(){
   if(!today) chip('Énigme du jour à faire',true);
   else chip(today.solved?`Énigme résolue en ${today.actions|0}`:'Énigme non résolue',false);
   const n=streak(daily); if(n) chip(`${n} jour${n>1?'s':''}`,false,FLAME);
-  games().map(yourTurn).filter(Boolean).forEach(x=>chip(`${x.name} : ${x.rematch?'revanche proposée':'à vous'}`,false));
+  for(const rec of games()){ const x=yourTurn(rec); if(x) box.append(turnChip(`${x.name} : ${x.rematch?'revanche proposée':'à vous'}`,'/orapa-mine/',rec.G.gid||rec.gid)); }
 }
 // Boîte aux lettres d'Orapa : même dérivation de clé que le jeu, lecture seule.
 let BOX='https://orapa-mine-0502-default-rtdb.europe-west1.firebasedatabase.app';
@@ -623,11 +961,19 @@ async function peekOther(g,s){
   const who=table?'':cleanName(G.oppName);
   return E.canAct(st,s.role)?(who?who+' : à vous':'À vous de jouer'):null;
 }
+function yamsDaily(box){
+  const daily=(json('yams-stats')||{}).daily||{}, d=new Date(), r=daily[dayKey(d)];
+  box.append(el('span','chip'+(r?'':' hot'),r?`Défi : ${r.score} points`:'Défi du jour à faire'));
+  if(!r) d.setDate(d.getDate()-1);
+  let n=0; while(daily[dayKey(d)]){ n++; d.setDate(d.getDate()-1); }
+  if(n){ const c=el('span','chip'); c.innerHTML=FLAME; c.append(`${n} jour${n>1?'s':''}`); box.append(c); }
+}
 function renderOthers(){
   for(const g of OTHERS){
     const box=document.getElementById('chips-'+g.id); if(!box) continue;
     box.textContent='';
-    for(const rec of otherGames(g)){ const t=turns[g.id+rec.G.box.code]; if(t) box.append(el('span','chip hot',t)); }
+    for(const rec of otherGames(g)){ const t=turns[g.id+rec.G.box.code]; if(t) box.append(turnChip(t,g.path,rec.G.gid,' hot')); }
+    if(g.id==='yams') yamsDaily(box);
   }
 }
 let busy=false;
@@ -639,10 +985,12 @@ async function refresh(){
   try{
     for(const rec of games()){ try{ news[rec.gid]=await peek(rec); }catch(e){} renderOrapa(); }
     for(const g of OTHERS) for(const rec of otherGames(g)){ try{ turns[g.id+rec.G.box.code]=await peekOther(g,rec); }catch(e){} renderOthers(); }
+    const mine=[...games().filter(yourTurn),...OTHERS.flatMap(g=>otherGames(g).filter(rec=>turns[g.id+rec.G.box.code]))];
+    Pastille.replace(await Promise.all(mine.map(rec=>partieTag(rec.G.gid||rec.gid))));
   }
   finally{ busy=false; }
 }
-refresh(); setInterval(refresh,15000);
+refresh(); setInterval(refresh,15000); MiseAJour.init();
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refresh(); });
 addEventListener('pageshow',e=>{ if(e.persisted){ applyTheme(); refresh(); } });
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone) document.getElementById('install').hidden=false;

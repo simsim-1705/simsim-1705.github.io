@@ -31,3 +31,11 @@ La notification nomme le jeu et l'expéditeur si : le script du serveur d'envoi 
 La notification « X vous a écrit » (chat) passe aussi par ce script.
 
 Mise à jour du serveur d'envoi : Cloudflare > Workers > orapa-push > modifier le code, remplacer tout par le contenu de script-cloudflare.txt, déployer. Le secret VAPID_KEY et le stockage KV ne changent pas.
+
+## Raccourcis, bilan, transfert, partage
+- L'étiquette « Marie : à vous » ouvre directement la partie.
+- « Bilan » additionne les résultats par adversaire des quatre jeux. Codenames Duo, coopératif, est compté à part.
+- « Proposer une partie » accepte deux personnes pour le Skyjo et le Yams.
+- Réglages, « Changer de téléphone » : un code à 12 caractères transfère les données de tous les jeux. Elles sont chiffrées sur le téléphone, gardées 24 h au plus et effacées après récupération.
+- Réglages, « Partager l'application » : QR code, lien et mode d'emploi d'installation.
+- Bandeau « Nouvelle version disponible » et pastille sur l'icône, comme dans les jeux.
