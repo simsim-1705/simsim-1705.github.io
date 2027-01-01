@@ -1,8 +1,16 @@
 # Nos jeux
 
-Page menu vers les jeux. À publier dans un dépôt public nommé `simsim-1705.github.io`, puis Settings, Pages, branche `main`, `/ (root)`.
+Menu et jeux, tous publiés depuis ce dépôt (`simsim-1705.github.io`). Le menu est à la racine, chaque jeu a son dossier : `orapa-mine`, `codenames-duo`, `skyjo-duo`, `yams-duo`. L'adresse des jeux se règle dans la liste `GAMES` de `index.html`.
 
-Les jeux restent dans leurs propres dépôts. Leur adresse se règle dans la liste `GAMES` de `index.html`.
+## Mettre à jour
+
+1. « Add file », « Upload files », déposer `maj.zip` à la racine, sans l'ouvrir, puis « Commit changes ».
+2. Le fichier `.github/workflows/publier.yml` range les fichiers du zip, supprime le zip et publie le site, en une à deux minutes. L'avancement est dans l'onglet « Actions ».
+3. Coche verte : en ligne. Croix rouge : envoi refusé (zip illisible, fichier vide ou page incomplète), le site ne change pas.
+
+Réglage nécessaire : Settings, Pages, Source « GitHub Actions ». Les anciens dépôts des jeux ne doivent plus être publiés (Settings, Pages, « Unpublish site »), sinon leur ancienne version passe devant les dossiers d'ici.
+
+Le fichier `origine.txt` de chaque dossier sert à vérifier que l'adresse du jeu vient bien de ce dépôt. Le serveur d'envoi des notifications reste dans le dépôt `orapa-push`.
 
 Le menu a un bouton de thème (Auto, Clair, Foncé), propre au menu, et un bouton « ? » qui décrit chaque jeu.
 
