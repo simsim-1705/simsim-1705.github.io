@@ -1,0 +1,43 @@
+name: Publier
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: publier
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Ouvrir le zip
+        run: |
+          shopt -s nullglob
+          for z in *.zip; do
+            t=$(mktemp -d); pb=
+            unzip -q "$z" -d "$t" || pb="zip illisible"
+            [ -z "$(find "$t" -type f -empty ! -name .gitkeep)" ] || pb="fichier vide"
+            while read -r h; do tail -c 100 "$h" | grep -q "</html>" || pb="page incomplete"; done < <(find "$t" -name index.html)
+            if [ -n "$pb" ]; then echo "$z : $pb" >> "$RUNNER_TEMP/refus"; else cp -r "$t"/. .; fi
+            git rm -q --cached "$z"; rm "$z"
+          done
+          git add -A
+          git config user.name "publication"
+          git config user.email "actions@users.noreply.github.com"
+          git diff --cached --quiet || { git commit -qm "Mise a jour"; git push -q; }
+          if [ -f "$RUNNER_TEMP/refus" ]; then echo "::error::Envoi refuse, site inchange. $(cat "$RUNNER_TEMP/refus")"; exit 1; fi
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: site
+        uses: actions/deploy-pages@v5
