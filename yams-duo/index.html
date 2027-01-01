@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="3dee3e24">
+<meta name="build" content="0bf5ea3f">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f172a" id="themeColor">
 <meta name="mobile-web-app-capable" content="yes">
@@ -719,10 +719,43 @@ const COLORS=[
   {id:'violet',name:'Violet',light:'#e3d4fb',dark:'#25124a',die:['#6d3cc4','#fff'],   back:['#6b41b5','#58329a','#a686e6'],mine:['#2d1a52','#180d30','#3d2869','#8266c0']},
   {id:'rose',  name:'Rose',  light:'#fbd3e8',dark:'#3a0d2b',die:['#f06aa8','#35061f'],back:['#c4447f','#a7346a','#ee85b7'],mine:['#4d1438','#2d0b21','#62204a','#c0609a']},
 ];
+// Couleurs gagnées avec un trophée : gardées avec lui sur ce téléphone, absentes de la liste sinon.
+function colorExtra(){
+  let l=[]; try{ l=JSON.parse(localStorage.getItem('menu-trophees')).x.colors||[]; }catch(e){}
+  const hex=v=>typeof v==='string'&&/^#[0-9a-f]{3,8}$/i.test(v), set=o=>!o||Object.entries(o).every(([k,v])=>/^--[a-z]+$/.test(k)&&hex(v));
+  const ok=c=>{ try{ return /^[a-z0-9]{1,12}$/.test(c.id)&&typeof c.name==='string'&&[c.light,c.dark,...c.die,...c.back,...c.mine].every(hex)&&set(c.vl)&&set(c.vd); }catch(e){ return false; } };
+  for(let i=COLORS.length-1;i>=0;i--) if(COLORS[i].own) COLORS.splice(i,1);
+  COLORS.unshift(...l.filter(ok).map(c=>Object.assign({},c,{name:c.name.slice(0,20),own:1})));
+}
+colorExtra();
 const colorGet=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
 const colorSet=(k,v)=>{ try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} };
 const colorOf=prefix=>{ let v=colorGet(prefix+'color'); if(v===null) v=colorGet('menu-color'); return COLORS.find(c=>c.id===v)||null; };
 const colorDark=()=>{ const t=document.documentElement.getAttribute('data-theme'); return t==='dark'||(t!=='light'&&!matchMedia('(prefers-color-scheme: light)').matches); };
+// Reflets nacrés d'une couleur qui a « fx » : cartes, dés, boutons, titres et bords.
+const NACRE='linear-gradient(120deg,#ff8a2b 0%,#ffa04d 9%,#ffb3d9 16%,#ffa04d 24%,#ffe9a0 30%,#b0ffdc 35%,#ffbe6b 42%,#ff8f33 49%,#a5dcff 56%,#c9b3ff 61%,#ffae80 67%,#ff8a2b 74%,#ffb3e0 82%,#ffb655 90%,#ff8a2b 100%)';
+const NACRE2='linear-gradient(120deg,#b84300 0%,#a8326b 18%,#b84300 32%,#1f6f63 46%,#a84a00 58%,#3b5fb0 72%,#7a3fb0 84%,#b84300 100%)';
+const FX_OBJ=['[data-fx] .cd.down','[data-fx] .die','[data-fx=page] button.main','[data-fx=page] .go'];
+// Une carte redessinée reprend le reflet où il en était.
+function fxPhase(nodes){
+  const now=performance.now()/1000, all=FX_OBJ.join(), l=[];
+  for(const n of nodes) if(n.nodeType===1){ if(n.matches(all)) l.push(n); l.push(...n.querySelectorAll(all)); }
+  for(const e of l){
+    let i=0; for(let p=(e.matches('.go')?e.parentNode:e).previousElementSibling;p;p=p.previousElementSibling) i++;
+    e.style.animationDelay=(-((now+i*1.3)%10)).toFixed(2)+'s';
+  }
+}
+let fxWatch=null;
+function paintFx(c,page){
+  const r=document.documentElement; if(!c||!c.fx){ r.removeAttribute('data-fx'); r.removeAttribute('data-fxl'); if(fxWatch){ fxWatch.disconnect(); fxWatch=null; } return; }
+  r.setAttribute('data-fx',page?'page':'objets'); r.toggleAttribute('data-fxl',!colorDark()); colorStyles();
+  if(!document.getElementById('fxMine')){
+    const d=document.createElement('div'); d.setAttribute('aria-hidden','true'); d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+    d.innerHTML='<svg width="0" height="0"><linearGradient id="fxMine" x1="0" y1="0" x2="1" y2="1">'+['#8f3a08','#8a2f5c','#8f3a08','#246b52','#8f4a08','#1a5f80','#4f3f96','#8f3a08'].map((c,i)=>`<stop offset="${(i/7).toFixed(2)}" stop-color="${c}"/>`).join('')+'</linearGradient></svg>';
+    document.body.appendChild(d);
+  }
+  if(!fxWatch){ fxPhase([document.body]); fxWatch=new MutationObserver(l=>fxPhase(l.flatMap(m=>[...m.addedNodes]))); fxWatch.observe(document.body,{childList:true,subtree:true}); }
+}
 // bgOk=false : le fond est laissé tel quel (apparences Carnet et Tapis du Yams).
 function paintColors(prefix,bgOk){
   const c=colorOf(prefix), s=document.documentElement.style, bg=c&&bgOk!==false?(colorDark()?c.dark:c.light):'';
@@ -730,24 +763,35 @@ function paintColors(prefix,bgOk){
   set('--bg',bg);
   set('--die',c?c.die[0]:''); set('--pip',c?c.die[1]:'');
   set('--back1',c?c.back[0]:''); set('--back2',c?c.back[1]:''); set('--backb',c?c.back[2]:'');
+  const own=c&&bgOk!==false?(colorDark()?c.vd:c.vl)||{}:{};
+  for(const k of ['--panel','--line','--text','--muted','--accent','--onaccent','--tabon','--tabonb','--field']) set(k,own[k]);
+  paintFx(c,bgOk!==false);
   const m=document.querySelector('meta[name=theme-color]'); if(m&&bg) m.setAttribute('content',bg);
 }
 function colorStyles(){
-  if(document.getElementById('colorCss')) return;
-  const st=document.createElement('style'); st.id='colorCss';
+  let st=document.getElementById('colorCss'); const ids=COLORS.map(c=>c.id).join(); if(st&&st.dataset.ids===ids) return;
+  if(!st){ st=document.createElement('style'); st.id='colorCss'; } st.dataset.ids=ids;
   st.textContent='.swatches{display:flex;flex-wrap:wrap;gap:8px}.swatches button{display:inline-flex;align-items:center;gap:6px;font-size:14px}.swatches i{width:16px;height:16px;border-radius:50%;border:1px solid var(--line);flex:none}.swatches button[aria-pressed=true]{outline:2px solid var(--text);outline-offset:1px;font-weight:700}'+
-    COLORS.map(c=>`svg.bo-mine-${c.id}{--bf:${c.mine[0]};--bi:${c.mine[1]};--bl:${c.mine[2]};--bs:${c.mine[3]}}`).join('');
+    COLORS.map(c=>`svg.bo-mine-${c.id}{--bf:${c.mine[0]};--bi:${c.mine[1]};--bl:${c.mine[2]};--bs:${c.mine[3]}}`).join('')+
+    (COLORS.some(c=>c.fx)?'@keyframes fx{0%{background-position:-220px 0,0 0,0% 50%}40%{background-position:460px 0,0 0,80% 50%}50%{background-position:460px 0,0 0,100% 50%}100%{background-position:460px 0,0 0,0% 50%}}@keyframes fxt{50%{background-position:100% 50%}}'+
+    FX_OBJ.join()+'{background:linear-gradient(105deg,transparent 38%,#ffffff99 50%,transparent 62%) -220px 0/220px 100% no-repeat,radial-gradient(120% 90% at 20% 10%,#ffffffa6,transparent 55%) 0 0/auto no-repeat,'+NACRE+' 0 50%/300% 300%,#ff9a4d;color:#3a1500;animation:fx 10s linear infinite}'+
+    '[data-fx] .cd.down{border-color:#ffffffcc;text-shadow:0 0 4px #ffffffd0}[data-fx] #dice .die{border-color:#ffffffcc}[data-fx=page] button.main{border-color:#ffffffcc;font-weight:700}'+
+    '[data-fx=page] h1{background:'+NACRE+' 0 50%/300% 300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxt 10s ease-in-out infinite}[data-fxl][data-fx=page] h1{background-image:'+NACRE2+'}'+
+    '[data-fx=page] .card:not(.hero){position:relative}[data-fx=page] .card:not(.hero)::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;background:'+NACRE+' 50% 50%/200% 200%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}'+
+    '.swatches i.nacre{background:'+NACRE+' 50% 50%/250% 250%!important}'+
+    COLORS.filter(c=>c.fx).map(c=>`svg.bo-mine-${c.id}{--bf:url(#fxMine) ${c.mine[0]}}`).join('')+
+    '@media (prefers-reduced-motion:reduce){'+[...FX_OBJ,'[data-fx=page] h1'].join()+'{animation:none}}':'');
   document.head.appendChild(st);
 }
 function colorPicker(box,prefix,onChange){
   colorStyles();
   const general=prefix==='menu-', cur=colorGet(prefix+'color'), now=cur===null?(general?'def':''):cur;
   const menu=COLORS.find(c=>c.id===colorGet('menu-color')), plain='linear-gradient(135deg,#e2e8f0 50%,#1e293b 50%)';
-  const opts=[...(general?[]:[['','Comme le menu',menu?menu.die[0]:plain]]),['def','Par défaut',plain],...COLORS.map(c=>[c.id,c.name,c.die[0]])];
+  const opts=[...(general?[]:[['','Comme le menu',menu?menu.die[0]:plain]]),['def','Par défaut',plain],...COLORS.map(c=>[c.id,c.name,c.die[0],c.fx])];
   box.className='swatches'; box.setAttribute('role','group'); box.setAttribute('aria-label','Couleur'); box.textContent='';
-  for(const [id,name,dot] of opts){
+  for(const [id,name,dot,fx] of opts){
     const b=document.createElement('button'), i=document.createElement('i'), on=id===now;
-    b.type='button'; b.dataset.color=id; b.setAttribute('aria-pressed',on); i.style.background=dot;
+    b.type='button'; b.dataset.color=id; b.setAttribute('aria-pressed',on); i.style.background=dot; if(fx) i.className='nacre';
     b.append(i,document.createTextNode((on?'✓ ':'')+name));
     b.onclick=()=>{ colorSet(prefix+'color',id===''?null:id); colorPicker(box,prefix,onChange); onChange(); };
     box.appendChild(b);
@@ -1333,9 +1377,11 @@ const Trophees=(()=>{
     const d=read(KEY,null); if(d&&d.got&&d.since) return d;
     const n={v:1,since:jour(new Date()),got:{},wins:0,day:'',games:[]}; write(KEY,n); return n;
   }
-  const queue=[]; let showing=false;
+  const queue=[]; let showing=false, held=false;
+  // Retient les bandeaux, puis les laisse passer.
+  const hold=on=>{ held=on; next(); };
   function next(){
-    if(showing||!queue.length||document.hidden) return;
+    if(held||showing||!queue.length||document.hidden) return;
     const t=queue.shift(); showing=true;
     const d=document.createElement('button'); d.type='button'; d.id='trophee'; d.setAttribute('role','status');
     d.style.cssText='position:fixed;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));z-index:90;max-width:420px;height:auto;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;text-align:left;background:linear-gradient(135deg,#3a2a05,#7a5a12);color:#fff;border:2px solid #fbbf24;box-shadow:0 8px 24px rgba(0,0,0,.45);font-weight:400';
@@ -1389,7 +1435,7 @@ const Trophees=(()=>{
     },2000);
   }
   const friends=()=>Object.values(read(AMIS,{})).sort((a,b)=>(b.l.length+b.h)-(a.l.length+a.h));
-  return {LIST,GAMES,byId,load,win,played,ended,victory,streak,mine,receive,share,friends};
+  return {LIST,GAMES,byId,load,win,hold,played,ended,victory,streak,mine,receive,share,friends};
 })();
 // ==== INVITE END
 // ==== INTERFACE ET RÉSEAU
