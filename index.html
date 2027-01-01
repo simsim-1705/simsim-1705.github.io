@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="257cdf6c">
+<meta name="build" content="8ed43323">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -31,6 +31,8 @@ button{font:inherit;color:var(--text);background:var(--panel);border:1px solid v
 .tr0{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);color:var(--text)}
 .tr0>span:first-child{width:24px;flex:none;text-align:center;font-size:18px}
 .tr0 small{display:block;color:var(--muted);font-size:14px}
+.tr0 .para{margin-top:8px;color:var(--text);line-height:1.45}
+.tr0>span.ask{font-weight:800;font-size:20px;line-height:1.2}
 .tr0.off b{font-weight:600;color:var(--muted)}
 #tro details{border-top:1px solid var(--line);padding:8px 0;color:var(--text)}
 #tro summary{cursor:pointer}#tro details p{margin:4px 0 0}
@@ -868,11 +870,16 @@ function troOpen(){
   box.textContent='';
   add('h2',`Trophées : ${n} sur ${Trophees.LIST.length}`);
   add('p','Comptés depuis l\'arrivée des trophées. Vos adversaires voient les visibles, et seulement le nombre des cachés.');
+  const p=Trophees.load().x;
+  if(p){
+    add('h2',p.label); const d=add('div',undefined,'tr0'); add('span','🏆','',d).setAttribute('aria-hidden','true');
+    const x=add('span',undefined,'',d); add('b',p.name,'',x); for(const l of p.text.split('\n')) add('small',l,'para',x);
+  }
   for(const [g,label] of Object.entries(Trophees.GAMES)){
     const l=Trophees.LIST.filter(t=>t.game===g); add('h2',`${label} : ${l.filter(t=>got[t.id]).length} sur ${l.length}`);
     for(const t of l){
       const on=!!got[t.id], secret=t.hidden&&!on, d=add('div',undefined,'tr0'+(on?'':' off'));
-      add('span',on?'🏆':secret?'❔':'🔒','',d).setAttribute('aria-hidden','true');
+      add('span',on?'🏆':secret?'?':'🔒',secret?'ask':'',d).setAttribute('aria-hidden','true');
       const x=add('span',undefined,'',d); add('b',secret?'???':t.name,'',x);
       add('small',(secret?'Trophée caché':t.text)+(on?`. Gagné le ${new Date(got[t.id]).toLocaleDateString('fr-FR')}`:secret?'':'. À gagner'),'',x);
     }
