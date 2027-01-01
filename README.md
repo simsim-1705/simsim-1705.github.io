@@ -39,3 +39,6 @@ Mise à jour du serveur d'envoi : Cloudflare > Workers > orapa-push > modifier l
 - Réglages, « Changer de téléphone » : un code à 12 caractères transfère les données de tous les jeux. Elles sont chiffrées sur le téléphone, gardées 24 h au plus et effacées après récupération.
 - Réglages, « Partager l'application » : QR code, lien et mode d'emploi d'installation.
 - Bandeau « Nouvelle version disponible » et pastille sur l'icône, comme dans les jeux.
+
+## Trophées
+28 trophées, dont 12 cachés, affichés « ??? » tant qu'ils ne sont pas gagnés. Ils sont gardés sur le téléphone (clé menu-trophees), compris dans la sauvegarde et le transfert, et ne sont pas rétroactifs. La section « Vos adversaires » montre ceux des joueurs rencontrés en ligne, s'ils ont la même version. Définitions et conditions : common/trophees.js et la fonction recordEnd de chaque jeu.
