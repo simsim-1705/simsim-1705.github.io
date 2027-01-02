@@ -57,7 +57,17 @@ Toutes les parties en ligne sont listées à l'accueil, avec « Reprendre », «
 
 La partie en direct reste unique : seule une nouvelle partie en direct la remplace, après confirmation. Les parties en ligne ne l'écrasent pas. « Exporter » depuis l'accueil ne concerne que la partie ouverte en dernier ; pour une autre, reprenez-la d'abord. Une partie remplacée avant cette version n'est pas récupérable.
 
+## Présentation
+
+- Une couleur par jeu. Thème foncé : elle remplit la page. Thème clair : elle tient dans l'en-tête. Les feuilles et les cartes restent blanches.
+- En partie : flèche de retour, scores, messages, et bouton « ⋯ » pour le détail des coups de la manche, le code de la partie en ligne, la sauvegarde et les règles. Le code n'apparaît sur la page que tant que quelqu'un manque.
+- La flèche ramène au menu si la partie a été ouverte depuis le menu, sinon à l'accueil du jeu.
+- À chaque manche, la plus forte somme des deux cartes retournées commence (égalité : tirage). Les parties créées avant cette règle gardent l'ancienne : celui qui a terminé la manche commence la suivante.
+- Titres en Bitter (Huerta Tipográfica, licence SIL OFL 1.1), réduite aux caractères utiles et incluse dans la page. Le reste utilise la police du téléphone.
+
 ## Couleurs
+Une couleur choisie remplace celle du jeu, dans les deux thèmes.
+
 Réglages > Personnalisation : « Comme le menu » (au départ), « Par défaut » (l'aspect habituel) ou une des sept couleurs (rouge, orange, jaune, vert, bleu, violet, rose), avec une teinte claire et une teinte foncée selon le thème. Le choix reste sur ce téléphone.
 La couleur change le fond et le dos des cartes.
 

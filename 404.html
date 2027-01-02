@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nos jeux</title>
+<script>
+// Une adresse qui n'existe pas mène au jeu dont elle porte le nom, sinon au menu. Le code d'invitation (« #code= ») suit.
+(function(){
+  var p=decodeURIComponent(location.pathname).toLowerCase(), to='/';
+  [['orapa','/orapa-mine/'],['mine','/orapa-mine/'],['codename','/codenames-duo/'],['indice','/codenames-duo/'],['skyjo','/skyjo-duo/'],['yam','/yams-duo/']].some(function(x){ if(p.indexOf(x[0])>=0){ to=x[1]; return true; } });
+  if(to===location.pathname) to='/';
+  location.replace(to+location.search+location.hash);
+})();
+</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FFC21A;color:#14161F;font:18px/1.4 system-ui,sans-serif;text-align:center}a{color:inherit;font-weight:700}</style>
+</head>
+<body><p>Un instant, le jeu s'ouvre.<br><a href="/">Aller au menu</a></p></body>
+</html>

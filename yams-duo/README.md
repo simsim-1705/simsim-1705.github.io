@@ -46,7 +46,17 @@ Même base Firebase et même serveur de notifications que les autres jeux. Il fa
 
 `node tests/engine.test.js` puis `node tests/e2e.test.js`.
 
+## Présentation
+
+- Une couleur par jeu. Thème foncé : elle remplit la page. Thème clair : elle tient dans l'en-tête. Les feuilles et les cartes restent blanches.
+- En partie : flèche de retour, scores, messages, et bouton « ⋯ » pour les totaux détaillés, les coups joués, le code de la partie en ligne, la sauvegarde et les règles. Le code n'apparaît sur la page que tant que quelqu'un manque.
+- La flèche ramène au menu si la partie a été ouverte depuis le menu, sinon à l'accueil du jeu.
+- La grille tient sur deux colonnes : chiffres et bonus à gauche, figures à droite. Cases jaunes : points possibles. Cases en pointillé : à barrer.
+- Titres en Bitter (Huerta Tipográfica, licence SIL OFL 1.1), réduite aux caractères utiles et incluse dans la page. Le reste utilise la police du téléphone.
+
 ## Couleurs
+Une couleur choisie remplace celle du jeu, dans les deux thèmes.
+
 Réglages > Personnalisation : « Comme le menu » (au départ), « Par défaut » (l'aspect habituel) ou une des sept couleurs (rouge, orange, jaune, vert, bleu, violet, rose), avec une teinte claire et une teinte foncée selon le thème. Le choix reste sur ce téléphone.
 La couleur change le fond et les dés. Avec les apparences Carnet et Tapis, seuls les dés changent.
 

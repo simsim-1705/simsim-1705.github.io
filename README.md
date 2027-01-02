@@ -12,13 +12,17 @@ Réglage nécessaire : Settings, Pages, Source « GitHub Actions ». Les anciens
 
 Le fichier `origine.txt` de chaque dossier sert à vérifier que l'adresse du jeu vient bien de ce dépôt. Le serveur d'envoi des notifications reste dans le dépôt `orapa-push`.
 
-Le menu a un bouton de thème (Auto, Clair, Foncé), propre au menu, et un bouton « ? » qui décrit chaque jeu.
+Quatre pages : Accueil (parties où l'on vous attend, puis les jeux), Parties (toutes les parties en ligne et le bilan par adversaire), Trophées, Profil (thème, couleur, notifications, partage, transfert, sauvegarde, aide).
+
+Adresses inconnues : `404.html` mène au jeu dont l'adresse contient le nom (`/Yams`, `/orapa`), sinon au menu. Un code d'invitation suit.
+
+Titres en Bitter (Huerta Tipográfica, licence SIL OFL 1.1), incluse dans la page.
 
 ## Accueil
 
 Une carte par jeu (Orapa Mine, Codenames Duo, Skyjo, Yams). La carte Orapa Mine affiche l’énigme du jour, la série et les parties « à vous » : ces informations sont lues dans les données du jeu (même adresse) et dans sa boîte aux lettres, sans rien modifier ni consommer. Actualisation toutes les 15 secondes.
 
-Les cartes Codenames Duo, Skyjo et Yams affichent « À vous de jouer » ou « Revanche proposée » pour chaque partie en ligne enregistrée. Le menu lit pour cela le moteur de règles dans la page du jeu.
+L'accueil liste chaque partie en ligne enregistrée où c'est à vous, ou avec une revanche proposée. Le menu lit pour cela le moteur de règles dans la page du jeu.
 
 ## Couleur de fond et sauvegarde
 L'icône à curseurs, en haut, ouvre les réglages du menu.

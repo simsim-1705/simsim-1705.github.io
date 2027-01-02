@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="a14323fe">
+<meta name="build" content="34a8ecd0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f172a" id="themeColor">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,24 +14,16 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Skyjo</title>
-<script>try{var t=localStorage.getItem('skyjo-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<script>try{var r=document.documentElement,t=localStorage.getItem('skyjo-theme');if(t==='light'||t==='dark')r.setAttribute('data-theme',t);if(t==='light'||(t!=='dark'&&matchMedia('(prefers-color-scheme: light)').matches))r.setAttribute('data-clair','');}catch(e){}</script>
 <style>
+/* ---------- Base ---------- */
 [hidden]{display:none!important}
-:root{--bg:#0f172a;--panel:#1e293b;--line:#334155;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--onaccent:#0f172a;--field:#0b1220;--err:#fca5a5;
- --beige:#4a4234;--beigetx:#f5ecd9;--vert:#14532d;--verttx:#dcfce7;--noir:#05070c;--noirtx:#fff;--trouve:#16a34a;--trouvetx:#04170b}
-@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#eef2f7;--panel:#fff;--line:#cbd5e1;--text:#0f172a;--muted:#475569;--accent:#0369a1;--onaccent:#fff;--field:#f8fafc;--err:#b91c1c;
- --beige:#f3e8d0;--beigetx:#2b2416;--vert:#bbf7d0;--verttx:#052e16;--noir:#1f2937;--noirtx:#fff;--trouve:#15803d;--trouvetx:#fff}}
-:root[data-theme=light]{--bg:#eef2f7;--panel:#fff;--line:#cbd5e1;--text:#0f172a;--muted:#475569;--accent:#0369a1;--onaccent:#fff;--field:#f8fafc;--err:#b91c1c;
- --beige:#f3e8d0;--beigetx:#2b2416;--vert:#bbf7d0;--verttx:#052e16;--noir:#1f2937;--noirtx:#fff;--trouve:#15803d;--trouvetx:#fff}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,sans-serif;overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}
 main{max-width:640px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-h1{font-size:20px;margin:0}
-h2{font-size:13px;margin:0 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
 .topbtns{display:flex;gap:6px;margin-left:auto}
-.topbtns button{height:36px;min-width:36px;border-radius:18px;padding:0 10px}
 button,.btn{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:38px}
 button.main{background:var(--accent);color:var(--onaccent);border-color:var(--accent);font-weight:600}
 button:disabled{opacity:.4}
@@ -45,46 +37,15 @@ input[type=number]{width:72px}
 .muted{color:var(--muted)}
 details>summary{cursor:pointer;color:var(--muted)}
 #status{font-size:17px;font-weight:600}
-.sk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 auto}
-#grid{max-width:300px}
-#oppGrid,#opp2Grid{max-width:196px;gap:4px}
-.cd{position:relative;height:64px;min-width:0;padding:0;border-radius:10px;font-weight:800;font-size:24px;display:flex;align-items:center;justify-content:center;border:2px solid transparent}
-#oppGrid .cd,#opp2Grid .cd{height:30px;font-size:14px;border-radius:6px;min-height:0;border-width:1px}
-#opps.three{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
-#opps.three .sk{max-width:184px;gap:3px}
-#opps.three .sk .cd{height:auto;aspect-ratio:1/1.05}
 .seat{display:inline-flex;align-items:center;gap:6px;min-height:36px}
-#lastBanner{white-space:pre-line}
-#board.three #myLab{margin-top:8px}
-#board.three #grid .cd{height:54px;min-height:0}
-#board.three #lastBanner{font-size:13px;padding-top:4px;padding-bottom:4px}
-.cd:disabled{opacity:1;cursor:default}
-.cd.down{background:repeating-linear-gradient(45deg,var(--back1,#33486b) 0 5px,var(--back2,#2a3b59) 5px 10px);color:#cbd5e1;border-color:var(--backb,#4b6290)}
-.cd.gone{background:none;border:1px dashed var(--line);color:var(--muted);font-size:13px}
-.cd.v-neg{background:#3730a3;color:#fff}.cd.v-zero{background:#7dd3fc;color:#082f49}.cd.v-low{background:#86efac;color:#052e16}
-.cd.v-star{background:#111827;color:#fbbf24;box-shadow:inset 0 0 0 2px #fbbf24}
-.cd.v-mid{background:#fde047;color:#2b2400}.cd.v-high{background:#b91c1c;color:#fff}
-.cd.can{box-shadow:0 0 0 2px var(--accent)}
-.cd.sel{box-shadow:0 0 0 4px var(--accent)}
-.cd.last{outline:3px dashed var(--text);outline-offset:1px}
-.boardLab{display:flex;justify-content:center;gap:8px;font-size:12px;color:var(--muted);margin:2px 0 4px}
-#piles{display:flex;gap:10px;align-items:stretch;margin:8px 0}
-.stack{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted)}
-.stack .cd{width:54px;height:70px}
-#turnInfo{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:6px;font-size:13px}
-#turnInfo button{width:100%}
-#handRow{display:flex;gap:8px;align-items:center}
-#handCard{width:44px;height:56px;flex:none;font-size:20px}
-#lastBanner{padding:8px 12px;font-size:13px}
+#lastBanner{white-space:pre-line;padding:6px 12px;font-size:13px;margin-bottom:8px}
 #scoreTable{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}
 #scoreTable td,#scoreTable th{padding:3px 4px;text-align:center;border-bottom:1px solid rgba(255,255,255,.25)}
 #log{margin:0;padding-left:20px}
 #log li{margin:4px 0}
 #dlg,#help{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto}
-#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:10px 14px;width:max-content;max-width:92vw;text-align:center}
 #boxCode{font:600 20px ui-monospace,monospace;letter-spacing:1px;user-select:text;-webkit-user-select:text}
-#counts{font-size:13px}
 /* Navigation et identité, communes avec Orapa Mine */
 .ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 body[data-page=home] #lobby [data-page]:not([data-page=home]),body[data-page=play] #lobby [data-page]:not([data-page=play]),
@@ -94,52 +55,193 @@ main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border-top:1px solid var(--line);padding:4px 0 calc(6px + env(safe-area-inset-bottom))}
 #nav button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;font-size:11px;color:var(--muted);padding:6px 0}
 #nav button .ic{width:22px;height:22px}
-#nav button.on{color:var(--accent);font-weight:700}
 #btnHome{display:none!important}
-#toast{bottom:92px}
 .top{justify-content:flex-start}
-.logo{border-radius:9px;flex:none}
-.card{border-radius:18px}
-button{border-radius:12px}
-h2{font-size:11px;letter-spacing:.08em;font-weight:700}
-.tabs{display:flex;gap:8px;margin:0 0 12px}
-.tabs button{flex:1;border-radius:18px}
-.tabs button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel));font-weight:700}
-.card.hero{background:linear-gradient(145deg,#0b2a4a,#155e75 55%,#3f7d4f);color:#fff;border:0;padding:18px}
-.heroLab{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#bae6fd}
-.heroTitle{font-size:21px;font-weight:800;margin-top:4px}
-.heroText{color:#e0f2fe;font-size:13px;margin:4px 0 0}
-.heroCards{display:flex;gap:8px;margin:14px 0}
-.heroCards i{flex:1;height:52px;font-style:normal;font-size:20px}
-.heroBtn{width:100%;border:0;border-radius:14px;padding:13px;font-weight:700;background:#fff;color:#082f49}
-#endCard{text-align:center}
 #endCard img{border-radius:14px}
 #endCard .heroBtn{margin-top:12px}
-#endCard .row{justify-content:center}
-#endCard .row button{background:transparent;color:#fff;border-color:#bae6fd}
-#statusCard[data-state=over] #status,#statusCard[data-state=over] #sub{display:none}
-#splash{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0f172a;color:#fff;font-size:22px;pointer-events:none}
 #splash img{border-radius:26px}
-#statusCard[data-state=mine]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
-#statusCard[data-state=mine] #status::before,#statusCard[data-state=wait] #status::before,#statusCard[data-state=over] #status::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:8px;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
-#statusCard[data-state=mine]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 3l15 9-15 9z'/%3E%3C/svg%3E")}
-#statusCard[data-state=wait]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2h14v3l-5 7 5 7v3H5v-3l5-7-5-7z'/%3E%3C/svg%3E")}
-#statusCard[data-state=over]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 2h2v2h14l-4 5 4 5H6v8H4z'/%3E%3C/svg%3E")}
 @media (prefers-reduced-motion:no-preference){
-  #lobby>[data-page],#game,#endCard{animation:appear .22s ease-out}
+  #lobby>[data-page],#endCard{animation:appear .22s ease-out}
   @keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 }
-@media (max-height:700px){#grid .cd{height:54px;min-height:0}#opps:not(.three) .cd{height:26px}.stack .cd{height:60px}}
-#boxCard.first{border-color:var(--accent)}
-#btnPushGame{float:right;width:40px;height:40px;padding:0;border-radius:20px;margin-left:8px;display:flex;align-items:center;justify-content:center}
-#btnPushGame .ic{width:20px;height:20px}
 .game-row{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .game-row:first-child{border-top:0;padding-top:0}
 .game-info{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;overflow-wrap:anywhere}
 .game-info .muted{font-size:12px}
 .game-row button{flex:none;padding:8px;font-size:14px}
-.badge{font-size:12px;border:1px solid var(--line);border-radius:9px;padding:0 8px;color:var(--muted)}
-.badge.mine{background:var(--accent);color:var(--onaccent);border-color:var(--accent);font-weight:600}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;width:max-content;max-width:92vw;text-align:center}
+#splash{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none}
+/* ---------- Style commun ----------
+   Une couleur par jeu (--j0, --jd0), des feuilles blanches, des titres en Bitter.
+   Thème foncé : la couleur remplit la page. Thème clair (data-clair) : elle tient dans l'en-tête. */
+@font-face{font-family:Titre;src:url(data:font/woff2;base64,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) format('woff2');font-weight:800;font-display:block}
+:root{--tt:Titre,Georgia,serif;--ink:#14202B;--yel:#FFC21A;--nuit:#14161F;--act:var(--yel);--onact:var(--ink);--vif:var(--yel);
+ --j:var(--j0);--jd:var(--jd0);--onj:#fff;--onjm:color-mix(in srgb,var(--onj) 82%,var(--j));
+ --bg:var(--j);--on:var(--onj);--onm:var(--onjm);
+ --panel:#fff;--text:var(--ink);--muted:#5B6371;--line:#E4E3EA;--accent:var(--j0);--onaccent:#fff;--field:#F3F4F8;--err:#B3261E;
+ --navbg:var(--nuit);--navon:var(--yel);--navoff:#C9CCD8;--ombre:0 6px 16px rgba(0,0,0,.2)}
+:root[data-clair]{--bg:#EEF0F6;--on:var(--ink);--onm:#4C5266;--navbg:#fff;--navon:var(--accent);--navoff:#4C5266;--ombre:0 5px 16px rgba(25,30,60,.12)}
+body{background:var(--bg);color:var(--on);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1{font:800 24px/1.15 var(--tt)}
+h2,#tuto h2{font:800 19px/1.2 var(--tt);letter-spacing:0;text-transform:none;color:inherit;margin:0 0 8px}
+.card,.box,#toast,.invit,#chat>div{color:var(--text)}
+.card{background:var(--panel);border:0;border-radius:20px;padding:16px;box-shadow:var(--ombre);margin-bottom:14px}
+.card p:first-child{margin-top:0}.card p:last-child{margin-bottom:0}
+.box{border:0;border-radius:24px;padding:20px}
+#lobby>.muted{color:var(--onm)}
+button,.btn{background:var(--field);color:var(--text);border:0;border-radius:13px;min-height:44px;padding:8px 14px;font-weight:600}
+button.main{background:var(--act);color:var(--onact);border:0;font-weight:700}
+button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,select,textarea{background:var(--field);color:var(--text);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:8px 12px}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;accent-color:var(--accent);vertical-align:-4px}
+label.seat{min-height:44px}
+input[type=file]{width:100%;max-width:100%;border:0;background:none;padding:8px 0}
+details>summary{font-weight:600;color:inherit;min-height:28px;display:flex;align-items:center;gap:8px;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-3px,-3px);opacity:.6}
+details[open]>summary{margin-bottom:10px}details[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+.top{margin:0 0 14px;min-height:56px;gap:12px;flex-wrap:nowrap}.top h1{flex:1;min-width:0;font-size:clamp(19px,5.7vw,24px)}
+.top .logo{width:42px;height:42px;border-radius:12px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.topbtns button{height:44px;min-width:44px;border-radius:22px;background:var(--jd);color:var(--onj);padding:0 15px;white-space:nowrap}
+[data-clair] .topbtns button{background:#fff;color:var(--ink);box-shadow:var(--ombre)}
+.tabs{display:flex;gap:0;margin:0 0 14px;padding:4px;border-radius:17px;background:var(--jd)}
+.tabs button{flex:1;border-radius:13px;background:transparent;color:var(--onj)}
+.tabs button.on{background:#fff;color:var(--ink);border:0;font-weight:700}
+[data-clair] .tabs{background:#DDE0EA}[data-clair] .tabs button{color:#3C4356}[data-clair] .tabs button.on{background:#fff;color:var(--ink)}
+#nav{background:var(--navbg);border-top:0;padding:6px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 rgba(20,30,60,.1)}
+#nav button{background:none;color:var(--navoff);font-size:12px;font-weight:500;min-height:52px;border-radius:0;padding:4px 0}
+#nav button .ic{width:24px;height:24px}
+#nav button.on{color:var(--navon);font-weight:700}
+main{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.card.hero{background:var(--yel);color:var(--ink);padding:18px;border-radius:22px}
+.heroLab{font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:inherit}
+.heroTitle{font:800 27px/1.12 var(--tt);margin-top:4px}
+.heroText{color:inherit;font-size:15px;margin:6px 0 0}
+.heroBtn{width:100%;background:var(--nuit);color:#fff;border-radius:15px;min-height:54px;font-size:17px;font-weight:700}
+#endCard .row button{background:#fff;color:var(--ink);border:0}
+.badge{border:0;border-radius:10px;padding:2px 10px;background:var(--field);color:var(--muted);font-weight:600}
+.badge.mine{background:var(--yel);color:var(--ink);font-weight:700}
+.game-row{padding:12px 0}.game-info b{font-size:16px}
+#toast{background:var(--nuit);color:#fff;border:0;border-radius:15px;padding:12px 18px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#splash{background:var(--j);color:var(--onj);font:800 30px/1 var(--tt)}
+#boxCard.first{border:0}
+.swatches button{background:var(--field)}
+/* Cadre d'une partie : barre, scores, jeu, zone d'action en bas. */
+body.ingame #nav,body.ingame .top,body.ingame #splash{display:none}
+body.ingame main{padding-top:0;padding-bottom:0}
+#game{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+#gameTop{flex:none;padding-top:max(6px,env(safe-area-inset-top));color:var(--onj)}
+.barre{display:flex;align-items:center;height:52px;margin:0 -8px}
+.barre h1{flex:1;min-width:0;font-size:22px;margin:0 0 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barre button,html #btnChat,#game #btnPushGame{float:none;order:0;width:44px;height:44px;min-height:0;margin:0;padding:0;border-radius:12px;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;flex:none}
+.barre button[hidden]{display:none!important}
+.barre .ic,#btnChat .ic,#btnPushGame .ic{width:23px;height:23px}
+#btnChat b{top:0;right:0;background:var(--yel);color:var(--ink)}
+/* Scores : onglets en foncé, grands chiffres en clair. */
+.scores{display:flex;gap:8px}
+.scores>*{flex:1;min-width:0;height:50px;min-height:0;padding:0 14px;display:flex;align-items:center;gap:8px;border-radius:14px;background:var(--jd);color:var(--onj);font-weight:600;font-size:15px;text-align:left}
+.scores>.on{background:#fff;color:var(--ink)}
+.scores span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scores b{margin-left:auto;font:800 22px/1 var(--tt);white-space:nowrap}
+.scores b small{font-size:14px}
+.scores.trio>*{padding:0 9px;gap:5px;font-size:13px}.scores.trio b{font-size:19px}
+[data-clair] #gameTop{background:var(--j);margin:0 -14px;padding-left:14px;padding-right:14px;padding-bottom:58px;border-radius:0 0 30px 30px}
+[data-clair] .barre h1{font:700 16px/1.2 system-ui,-apple-system,sans-serif}
+[data-clair] .barre{height:46px}
+[data-clair] .scores{align-items:flex-end;padding:0 2px}
+[data-clair] .scores>*,[data-clair] .scores>.on{height:auto;flex:0 1 auto;margin-left:auto;flex-direction:column;align-items:flex-end;gap:0;padding:0;background:none;color:var(--onj);border-radius:6px;font-size:14px;text-align:right}
+[data-clair] .scores>:first-child{margin-left:0;align-items:flex-start;text-align:left}
+[data-clair] .scores b{font-size:29px;line-height:1.1;margin:0}
+[data-clair] .scores>.on b{font-size:46px;line-height:1;letter-spacing:-1px}
+[data-clair] .scores.trio>.on b{font-size:38px}
+[data-clair] .scores>*{max-width:46%}
+[data-clair] #gameTop~*{position:relative}
+[data-clair] #gameTop+:not([hidden]),[data-clair] #gameTop+[hidden]+:not([hidden]){margin-top:-48px}
+#board{display:flex;flex-direction:column;flex:none}
+#dock{margin-top:auto;position:sticky!important;bottom:0;z-index:20;display:flex;flex-direction:column;gap:10px;padding:10px 0 max(14px,env(safe-area-inset-bottom));background:var(--bg)}
+#game #statusCard,#statusCard[data-state]{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:0;color:var(--on)}
+#game #status{font-size:16px;font-weight:700}
+#game #sub{font-size:14px;color:var(--onm);margin:0;text-align:right;flex:1}
+#statusCard[data-state] #status::before{display:none!important}
+#statusCard[data-state=mine] #status::before{display:inline-block!important;content:"";width:9px;height:9px;border-radius:50%;background:var(--vif);margin:0 8px 2px 0;-webkit-mask:none;mask:none}
+#dock button.main{min-height:54px;border-radius:15px;font-size:17px}
+#dock button:not(.main):not(.die):not(.cd){background:var(--jd);color:var(--onj)}
+#btnNudge{margin:0!important}
+#dock.bloc:has(#statusCard[data-state=over]){display:none}
+#game:has(#boxCard.first:not([hidden])) #dock{position:static!important}
+[data-clair] #dock.bloc{background:var(--j);color:var(--onj);border-radius:24px 24px 0 0;margin-left:-14px;margin-right:-14px;padding:14px 14px max(14px,env(safe-area-inset-bottom))}
+[data-clair] #dock.bloc #statusCard{color:var(--onj)}[data-clair] #dock.bloc #sub,[data-clair] #dock.bloc #hint{color:var(--onjm)}
+#lastBanner.card{padding:8px 12px;border-radius:13px;font-size:13px;margin:0;box-shadow:none}
+#board>.card{margin-top:0}
+#endCard{text-align:left}#endCard .row{justify-content:flex-start}
+/* Panneau « ⋯ » d'une partie */
+#extra{position:fixed!important;inset:0;z-index:55;margin:0!important;background:rgba(10,12,22,.6);display:flex;align-items:flex-end;justify-content:center}
+.tiroir{width:100%;max-width:640px;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;background:#EEF0F6;color:var(--ink);border-radius:26px 26px 0 0;padding:0 14px max(14px,env(safe-area-inset-bottom))}
+.tiroir>header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:#EEF0F6;padding:14px 2px 10px}
+.tiroir>header button{background:#fff}
+.tiroir .card{box-shadow:none}
+@media (prefers-reduced-motion:no-preference){
+ .tiroir{animation:monte .22s ease-out}@keyframes monte{from{transform:translateY(40%)}to{transform:none}}
+ button:active{transform:scale(.97)}button{transition:transform .08s}
+}
+@media (max-width:350px){.barre h1{font-size:19px}.scores>*{padding:0 10px;font-size:14px}}
+/* ---------- Skyjo : cartes ---------- */
+:root{--j0:#0A6B72;--jd0:#07525A;--back1:#07525A;--back2:#0B767E}
+.sk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:362px;margin:0 auto}
+.cd{position:relative;height:64px;min-width:0;min-height:0;padding:0;border:4px solid #fff;border-radius:13px;font:800 24px/1 var(--tt);display:flex;align-items:center;justify-content:center;background:#fff;color:#14202B;box-shadow:0 3px 7px rgba(0,0,0,.28)}
+.cd:disabled{opacity:1;cursor:default}
+.cd.down{background:repeating-linear-gradient(45deg,var(--back1) 0 5px,var(--back2) 5px 10px) padding-box,#fff border-box}
+.cd.down{font-size:0!important}
+.cd.gone{background:none;border:2px dashed color-mix(in srgb,currentColor 45%,transparent);color:inherit;font-size:13px;box-shadow:none}
+.cd.v-neg{background:#4B3FBF;color:#fff}.cd.v-zero{background:#9ADCF7}.cd.v-low{background:#8BE0A4}.cd.v-mid{background:#FFC21A}.cd.v-high{background:#C4281C;color:#fff}
+.cd.v-star{background:#14161F;color:#FFC21A}
+.cd.can{box-shadow:0 0 0 2.5px var(--vif),0 4px 9px rgba(0,0,0,.28)}
+[data-clair] .cd.can{box-shadow:0 0 0 2.5px var(--accent),0 4px 9px rgba(0,0,0,.2)}
+.cd.sel,[data-clair] .cd.sel{box-shadow:0 0 0 4px var(--vif),0 10px 16px rgba(0,0,0,.35);transform:translateY(-4px)}
+[data-clair] .cd.sel{box-shadow:0 0 0 4px var(--accent),0 10px 16px rgba(0,0,0,.25)}
+.cd.last{outline:3px dashed var(--vif);outline-offset:1px}
+#game{--sa:calc(env(safe-area-inset-top) + env(safe-area-inset-bottom));--h:100vh;--ch:clamp(44px,calc((var(--h) - 338px - var(--sa)) / 5.4),94px);--oh:calc(var(--ch) * .53)}
+@supports (height:100dvh){#game{--h:100dvh}}
+#board{flex:1;padding-top:10px}
+#piles{margin:auto 0}
+#board:has(#piles[hidden]){gap:14px}
+/* Clair : les cartes de l'autre tiennent dans l'en-tête. */
+[data-clair] #game:has(#piles:not([hidden])):has(#board:not([hidden])) #gameTop{padding-bottom:calc(var(--oh) * 3 + 58px)}
+[data-clair] #game:has(#piles:not([hidden])) #gameTop+#board{margin-top:calc(var(--oh) * -3 - 58px)}
+[data-clair] #board:has(#piles:not([hidden])) .boardLab{color:var(--onjm)}
+#grid{max-width:min(362px,calc(var(--ch) * 4.3 + 24px))}
+#grid .cd{height:var(--ch);font-size:clamp(24px,calc(var(--ch) * .4),38px)}
+#oppGrid,#opp2Grid{max-width:calc(var(--oh) * 4.4 + 18px);gap:6px}
+#oppGrid .cd,#opp2Grid .cd{height:var(--oh);font-size:clamp(14px,calc(var(--oh) * .42),21px);border-width:2px;border-radius:8px}
+#opps.three{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+#opps.three .sk{max-width:184px;gap:4px}
+#opps.three .sk .cd{height:calc(var(--oh) * .92);font-size:15px}
+.boardLab{display:flex;justify-content:center;gap:8px;font-size:13px;color:var(--onm);margin:0 0 5px}
+[data-clair] #opps .boardLab{color:var(--onm)}
+#piles{display:flex;align-items:center;gap:12px;border-radius:20px;background:var(--jd);color:var(--onj);padding:10px 12px}
+[data-clair] #piles{background:#fff;color:var(--ink);box-shadow:var(--ombre)}
+.stack{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;order:2}
+.stack .cd{width:clamp(44px,calc(var(--ch) * .66),58px);height:calc(var(--ch) * .8);font-size:clamp(20px,calc(var(--ch) * .33),29px)}
+#turnInfo{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;align-content:center;gap:6px;order:1}
+#handRow,#btnToss,#btnOk[hidden]~#btnCancel{grid-column:1/-1}
+#turnInfo button{min-height:40px;font-size:14px;padding:4px 10px}
+#dock button.main,#turnInfo button.main{min-height:40px;font-size:15px}
+#piles #turnInfo button:not(.main){background:color-mix(in srgb,currentColor 14%,transparent);color:inherit}
+#handRow{display:flex;gap:10px;align-items:center}
+#handCard{width:40px;height:48px;flex:none;font-size:20px;border-width:3px;border-radius:10px}
+@media (max-width:350px){#hint{font-size:13px}#piles{gap:8px;padding:8px}#turnInfo button{padding:4px 6px;font-size:13px}}
+#hint{font-size:15px;font-weight:600;line-height:1.25}
+#dock{position:static!important;padding-top:4px;gap:8px;background:none}
+#ligne{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}#ligne #statusCard{flex:1}#ligne #btnNudge{order:3}
+#myLab{font-size:14px;color:var(--onm);margin-left:auto}
+#game:has(#endCard:not([hidden])) #statusCard{display:none!important}
+#statusCard #counts{display:none}
+#game #sub{white-space:normal}
+#scoreTable{width:100%;border-collapse:collapse;margin:10px 0 0;font-size:15px}
+#scoreTable td,#scoreTable th{padding:6px 4px;text-align:center;border-bottom:1px solid rgba(20,32,43,.22)}
+.heroCards{display:flex;gap:8px;margin:16px 0}
+.heroCards i{flex:1;height:58px;font-style:normal;font-size:22px}
 </style>
 </head>
 <body>
@@ -214,13 +316,10 @@ h2{font-size:11px;letter-spacing:.08em;font-weight:700}
 </section>
 
 <section id="game" hidden>
-  <div class="card" id="statusCard">
-    <button id="btnPushGame" hidden></button>
-    <div id="status" aria-live="polite"></div>
-    <div id="sub"></div>
-    <div id="counts" class="muted"></div>
+  <div id="gameTop">
+    <header class="barre"><button id="btnBack" aria-label="Quitter la partie"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="gameName">Skyjo</h1><button id="btnPushGame" hidden></button><button id="btnMore" aria-label="Options de la partie" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3.4" d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></header>
+    <div id="who" class="scores" hidden></div>
   </div>
-
   <div id="board" hidden>
     <div class="card hero" id="endCard" hidden>
       <div class="heroTitle" id="endTitle"></div><p class="heroText" id="endTxt"></p>
@@ -228,7 +327,6 @@ h2{font-size:11px;letter-spacing:.08em;font-weight:700}
       <button class="heroBtn" id="btnNext">Manche suivante</button>
       <button class="heroBtn" id="btnRematch">Revanche</button>
     </div>
-    <div id="lastBanner" class="card" role="status" hidden></div>
     <div id="opps"><div><div class="boardLab" id="oppLab"></div><div id="oppGrid" class="sk"></div></div><div id="op2" hidden><div class="boardLab" id="opp2Lab"></div><div id="opp2Grid" class="sk"></div></div></div>
     <div id="piles">
       <div class="stack"><button class="cd down" id="btnPile" aria-label="Pioche">?</button><span id="pileN"></span></div>
@@ -237,14 +335,18 @@ h2{font-size:11px;letter-spacing:.08em;font-weight:700}
         <div id="handRow"><div class="cd" id="handCard" hidden></div><span id="hint"></span></div>
         <button class="main" id="btnOk" hidden></button>
         <button id="btnToss" hidden>Défausser cette carte</button>
-        <button id="btnCancel" hidden>Annuler</button>
+        <button id="btnCancel" aria-label="Annuler" hidden>✕</button>
       </div>
     </div>
-    <div class="boardLab" id="myLab"></div>
-    <div id="grid" class="sk"></div>
-    <details class="card" id="scoreBox" style="margin-top:12px"><summary>Cette manche, coup par coup</summary><ol id="log"></ol></details>
   </div>
-
+  <div id="dock">
+    <div id="lastBanner" class="card" role="status" hidden></div>
+    <div id="ligne"><div id="statusCard"><div id="status" aria-live="polite"></div><div id="sub"></div><div id="counts"></div></div><div id="myLab"></div></div>
+    <div id="grid" class="sk"></div>
+  </div>
+  <div id="extra" hidden><div class="tiroir" role="dialog" aria-modal="true" aria-label="Options de la partie">
+  <header><h2 style="margin:0">Options de la partie</h2><button id="extraClose">Fermer</button></header>
+  <details class="card" id="scoreBox"><summary>Cette manche, coup par coup</summary><ol id="log"></ol></details>
   <div class="card" id="boxCard" hidden>
     <h2>Partie en ligne</h2>
     <div id="roomBox" hidden><ul id="roomList" style="margin:8px 0;padding-left:20px"></ul><div class="row"><button class="main" id="btnStart" hidden>Lancer la partie</button></div></div><div id="boxCodeArea"><div id="boxQr" hidden></div><div>Code : <span id="boxCode"></span></div><div class="row"><button id="btnBoxCopy">Copier le code</button><button id="btnBoxLink">Copier le lien</button><button id="btnBoxShare" hidden>Envoyer l'invitation</button><button id="btnBoxSync">Actualiser</button></div></div>
@@ -266,6 +368,8 @@ h2{font-size:11px;letter-spacing:.08em;font-weight:700}
     <p class="muted">La sauvegarde contient les cartes cachées. Ne l'envoyez pas à l'autre joueur.</p>
     <div class="row"><button id="btnExportGame">Exporter la sauvegarde</button><button id="btnExportGameCopy">Copier le texte</button></div>
   </details>
+  <button id="btnHelp3" style="width:100%;background:#fff;margin:0 0 14px">Règles et aide</button>
+  </div></div>
 </section>
 </main>
 <nav id="nav"><button data-page="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Accueil</span></button><button data-page="play"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span>Jouer</span></button><button data-page="stats"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Statistiques</span></button><button data-page="set"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Réglages</span></button></nav>
@@ -274,7 +378,7 @@ h2{font-size:11px;letter-spacing:.08em;font-weight:700}
 <div id="help" hidden><div class="box">
   <h2>Aide</h2>
   <p>Chacun a 12 cartes en 4 colonnes, presque toutes cachées. Il faut avoir le total le plus bas. Les cartes vont de -2 à 12.</p>
-  <p><b>Début de manche</b> : retournez 2 cartes. À la première manche, la plus forte somme commence.</p>
+  <p><b>Début de manche</b> : retournez 2 cartes. À chaque manche, la plus forte somme commence.</p>
   <p><b>À votre tour</b>, au choix :</p>
   <ul>
     <li>Toucher la <b>défausse</b>, puis la carte à remplacer (cachée ou visible), et valider.</li>
@@ -313,7 +417,8 @@ function prng(seed){
   let a=seed>>>0;
   return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; };
 }
-const makeDeal=(rnd,n,x)=>Object.assign({seed:randInt(2147483647,rnd)},n===3?{n:3}:{},x?{x:1}:{});
+// h : la plus forte somme commence à chaque manche. Les parties créées avant cette règle n'ont pas la marque et gardent l'ancienne.
+const makeDeal=(rnd,n,x)=>Object.assign({seed:randInt(2147483647,rnd),h:1},n===3?{n:3}:{},x?{x:1}:{});
 // 150 cartes : cinq -2, dix -1, quinze 0, dix de chaque valeur de 1 à 12.
 function fullDeck(ext){
   const d=[];
@@ -332,7 +437,7 @@ function startRound(s,n){
 }
 function initState(deal){
   const roles=ALL.slice(0,deal.n===3?3:2);
-  const s={seed:deal.seed,ext:!!deal.x,roles,grid:{},totals:Object.fromEntries(roles.map(r=>[r,0])),rounds:[],starter:null,winner:null};
+  const s={seed:deal.seed,ext:!!deal.x,high:!!deal.h,roles,grid:{},totals:Object.fromEntries(roles.map(r=>[r,0])),rounds:[],starter:null,winner:null};
   startRound(s,1);
   return s;
 }
@@ -390,9 +495,9 @@ function replaceCard(s,r,i,v){
 const peeks=(s,r,v)=>v===13&&s.ext&&hidden(s,r)>0;
 function startPlay(s){
   if(!s.roles.every(x=>flipped(s,x)===2&&!s.peek[x])) return;
-  // Manche 1 : la plus forte somme commence (égalité : tirage). Ensuite : celui qui a terminé la manche.
+  // La plus forte somme des deux cartes commence (égalité : tirage). Parties anciennes : seulement à la manche 1, puis celui qui a terminé.
   const max=Math.max(...s.roles.map(x=>visibleSum(s,x))), top=s.roles.filter(x=>visibleSum(s,x)===max);
-  s.turn=s.starter||top[s.seed%top.length];
+  s.turn=(!s.high&&s.starter)||top[(s.seed+(s.high?s.round-1:0))%top.length];
   s.phase='play';
 }
 function apply(s,e){
@@ -804,17 +909,28 @@ function paintFx(c,page){
   }
   if(!fxWatch){ fxPhase([document.body]); fxWatch=new MutationObserver(l=>fxPhase(l.flatMap(m=>[...m.addedNodes]))); fxWatch.observe(document.body,{childList:true,subtree:true}); }
 }
+// Encre lisible sur une couleur pleine : blanc ou bleu nuit, selon le meilleur contraste.
+function inkOn(hex){
+  const l=[1,3,5].map(i=>{ const v=parseInt(hex.slice(i,i+2),16)/255; return v<=.03928?v/12.92:((v+.055)/1.055)**2.4; }).reduce((t,v,i)=>t+v*[.2126,.7152,.0722][i],0);
+  return 1.05/(l+.05)>=4.2||1.05/(l+.05)>(l+.05)/.0627?'#ffffff':'#14202b';
+}
+// Une couleur choisie remplace celle du jeu : page entière en foncé, en-tête et fond pâle en clair.
 // bgOk=false : le fond est laissé tel quel (apparences Carnet et Tapis du Yams).
 function paintColors(prefix,bgOk){
-  const c=colorOf(prefix), s=document.documentElement.style, bg=c&&bgOk!==false?(colorDark()?c.dark:c.light):'';
+  const c=colorOf(prefix), r=document.documentElement, s=r.style, dark=colorDark(), use=c&&bgOk!==false;
   const set=(k,v)=>{ if(v) s.setProperty(k,v); else s.removeProperty(k); };
-  set('--bg',bg);
+  r.toggleAttribute('data-clair',!dark&&bgOk!==false);
+  const full=use?(c.own||c.id==='jaune'?c.die[0]:c.back[1]):'';
+  set('--j',full); set('--onj',use?inkOn(full):''); set('--jd',use?`color-mix(in srgb,${full} 74%,${inkOn(full)==='#ffffff'?'#000':'#fff'})`:'');
+  // Sur une couleur claire, le jaune des boutons et des repères ne se voit plus : ils passent au bleu nuit.
+  const nuit=use&&inkOn(full)!=='#ffffff'; set('--act',nuit?'#14161F':''); set('--onact',nuit?'#fff':''); set('--vif',nuit?'#14161F':'');
+  set('--bg',use&&!dark?c.light:''); set('--accent',use?(c.vl||{})['--accent']||`color-mix(in srgb,${c.back[1]} 82%,#000)`:'');
   set('--die',c?c.die[0]:''); set('--pip',c?c.die[1]:'');
   set('--back1',c?c.back[0]:''); set('--back2',c?c.back[1]:''); set('--backb',c?c.back[2]:'');
-  const own=c&&bgOk!==false?(colorDark()?c.vd:c.vl)||{}:{};
-  for(const k of ['--panel','--line','--text','--muted','--accent','--onaccent','--tabon','--tabonb','--field']) set(k,own[k]);
+  const own=use&&c.vl||{};
+  for(const k of ['--panel','--line','--text','--muted','--field']) set(k,own[k]);
   paintFx(c,bgOk!==false);
-  const m=document.querySelector('meta[name=theme-color]'); if(m&&bg) m.setAttribute('content',bg);
+  const m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content',getComputedStyle(r).getPropertyValue(dark||bgOk===false?'--j':'--bg').trim()||'#EEF0F6');
 }
 function colorStyles(){
   let st=document.getElementById('colorCss'); const ids=COLORS.map(c=>c.id).join(); if(st&&st.dataset.ids===ids) return;
@@ -824,11 +940,11 @@ function colorStyles(){
     (COLORS.some(c=>c.fx)?'@keyframes fx{0%{background-position:-220px 0,0 0,0% 50%}40%{background-position:460px 0,0 0,80% 50%}50%{background-position:460px 0,0 0,100% 50%}100%{background-position:460px 0,0 0,0% 50%}}@keyframes fxt{50%{background-position:100% 50%}}'+
     FX_OBJ.join()+'{background:linear-gradient(105deg,transparent 38%,#ffffff99 50%,transparent 62%) -220px 0/220px 100% no-repeat,radial-gradient(120% 90% at 20% 10%,#ffffffa6,transparent 55%) 0 0/auto no-repeat,'+NACRE+' 0 50%/300% 300%,#ff9a4d;color:#3a1500;animation:fx 10s linear infinite}'+
     '[data-fx] .cd.down{border-color:#ffffffcc;text-shadow:0 0 4px #ffffffd0}[data-fx] #dice .die{border-color:#ffffffcc}[data-fx=page] button.main{border-color:#ffffffcc;font-weight:700}'+
-    '[data-fx=page] h1{background:'+NACRE+' 0 50%/300% 300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxt 10s ease-in-out infinite}[data-fxl][data-fx=page] h1{background-image:'+NACRE2+'}'+
+    '[data-fxl][data-fx=page] .top h1{background:'+NACRE2+' 0 50%/300% 300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxt 10s ease-in-out infinite}'+
     '[data-fx=page] .card:not(.hero){position:relative}[data-fx=page] .card:not(.hero)::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;background:'+NACRE+' 50% 50%/200% 200%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}'+
     '.swatches i.nacre{background:'+NACRE+' 50% 50%/250% 250%!important}'+
     COLORS.filter(c=>c.fx).map(c=>`svg.bo-mine-${c.id}{--bf:url(#fxMine) ${c.mine[0]}}`).join('')+
-    '@media (prefers-reduced-motion:reduce){'+[...FX_OBJ,'[data-fx=page] h1'].join()+'{animation:none}}':'');
+    '@media (prefers-reduced-motion:reduce){'+[...FX_OBJ,'[data-fxl][data-fx=page] .top h1'].join()+'{animation:none}}':'');
   document.head.appendChild(st);
 }
 function colorPicker(box,prefix,onChange){
@@ -1485,6 +1601,33 @@ const Trophees=(()=>{
   const friends=()=>Object.values(read(AMIS,{})).sort((a,b)=>(b.l.length+b.h)-(a.l.length+a.h));
   return {LIST,GAMES,byId,load,win,hold,played,ended,victory,streak,mine,receive,share,friends};
 })();
+// ---------- Cadre d'une partie : retour et panneau « ⋯ » ----------
+const Cadre=(()=>{
+  const $=id=>document.getElementById(id);
+  let from=false;
+  // Ouvert depuis le menu : la flèche y ramène. Sinon, elle mène à l'accueil du jeu.
+  try{
+    if(document.referrer&&new URL(document.referrer).pathname==='/'&&new URL(document.referrer).origin===location.origin&&location.pathname!=='/') sessionStorage.setItem('depuis-menu',location.pathname);
+    from=sessionStorage.getItem('depuis-menu')===location.pathname;
+  }catch(e){}
+  const close=()=>{ const x=$('extra'); if(x.hidden) return; x.hidden=true; $('btnMore').focus(); };
+  function init(o){
+    $('btnBack').onclick=()=>from&&!$('btnGames').hidden?o.menu():o.home();
+    $('btnMore').onclick=()=>{ $('extra').hidden=false; $('extraClose').focus({preventScroll:true}); };
+    $('extraClose').onclick=close;
+    $('btnHelp3').onclick=()=>{ close(); $('btnHelp').onclick(); };
+    $('extra').addEventListener('click',e=>{ if(e.target===$('extra')) close(); });
+    addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+  }
+  // La carte de la partie en ligne : en tête tant qu'on attend quelqu'un, sous le jeu à la fin, sinon dans le panneau.
+  function place(where){
+    const c=$('boxCard'), ref=where==='top'?$('gameTop'):where==='end'?$('board'):null;
+    if(ref){ if(c.previousElementSibling!==ref){ if($('extra').contains(c)) close(); ref.after(c); } }
+    else if(c.parentNode!==$('reconCard').parentNode) $('reconCard').before(c);
+    c.classList.toggle('first',where==='top');
+  }
+  return {init,place,close};
+})();
 // ==== INVITE END
 // ==== INTERFACE ET RÉSEAU
 const $=id=>document.getElementById(id);
@@ -1932,12 +2075,12 @@ function boxRender(){
   // En attente de l'autre : QR code, et la carte passe en tête.
   const wait=!!G.box&&!G.box.gone&&role==='host'&&(three()?!G.deal:!G.lastRecv);
   roomRender();
-  $('boxQr').hidden=!wait; card.classList.toggle('first',wait);
-  if(wait){ Invite.draw($('boxQr'),G.box.code); if(card.previousElementSibling!==$('statusCard')) $('statusCard').after(card); }
-  else if(card.previousElementSibling===$('statusCard')) $('reconCard').before(card);
+  $('boxQr').hidden=!wait;
+  if(wait) Invite.draw($('boxQr'),G.box.code);
   if(!G.box) return;
-  const gone=G.box.gone;
-  $('boxCodeArea').hidden=!!gone; $('boxCode').textContent=fmtCode(G.box.code);
+  const gone=G.box.gone, s0=state(), fin=!!s0&&s0.phase==='end';
+  Cadre.place(wait||(gone&&!fin)||(three()&&!G.deal)?'top':fin?'end':'');
+  $('boxCodeArea').hidden=!!gone||fin; $('boxCode').textContent=fmtCode(G.box.code);
   let stat='';
   if(gone) stat={me:'Vous avez supprimé la partie en ligne.',both:'Partie supprimée : tout le monde a terminé.',opp:three()?'Un autre joueur a supprimé la partie en ligne.':"L'autre joueur a supprimé la partie en ligne.",idle:'Partie supprimée : plus de 30 jours sans activité.'}[gone]||'Partie supprimée.';
   else if(BX&&BX.err) stat=boxErrText(BX.err)+(G.outbox.length?` (${G.outbox.length} message(s) en attente)`:'');
@@ -2268,7 +2411,7 @@ $('btnRematch').onclick=()=>{
 
 // ---------- Rendu ----------
 function el(tag,cls,text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
-function showGame(){ $('lobby').hidden=true; $('game').hidden=false; $('btnHome').hidden=false; showPage('play'); render(); }
+function showGame(){ $('lobby').hidden=true; $('game').hidden=false; $('btnHome').hidden=false; document.body.classList.add('ingame'); showPage('play'); render(); }
 const tone=v=>v<0?'v-neg':v===0?'v-zero':v<=4?'v-low':v<=8?'v-mid':'v-high';
 const nom=v=>v===STAR?'★':String(v), un=v=>v===STAR?'une Étoile':`un ${v}`;
 function face(node,v){ node.className='cd '+(v===STAR?'v-star':tone(v)); node.textContent=nom(v); }
@@ -2321,7 +2464,7 @@ function render(){
   $('reconSum').textContent='Connexion directe : '+(online?'connectée':'déconnectée');
   $('reconTxt').textContent=G.p2p?`Code court de la partie : ${G.p2p}`:'';
   $('btnRecon').hidden=!G.p2p;
-  $('board').hidden=!s;
+  $('board').hidden=!s; $('who').hidden=$('grid').hidden=$('myLab').hidden=$('scoreBox').hidden=!s;
   if(!s){
     $('statusCard').dataset.state='wait'; $('status').textContent=three()?"Salle d'attente":'En attente de la donne…';
     $('sub').textContent=three()?(role==='host'?'Lancez la partie quand tout le monde est là.':'Le créateur lance la partie.'):"Le créateur doit être en ligne au moins une fois."; $('counts').textContent=''; return;
@@ -2332,18 +2475,22 @@ function render(){
   if(sel&&(!mine||s.mustFlip||(sel.from==='keep')!==(s.drawn!==null))) sel=null;
   let status, sub='', myMove=false;
   if(over){ status=s.winner==='draw'?'Égalité':s.winner===me?'Victoire':'Défaite'; sub=`Total : vous ${s.totals[me]}, ${totals()}.`; }
-  else if(s.phase==='roundEnd'){ status=`Manche ${s.round} terminée`; sub='Touchez « Manche suivante ».'; myMove=true; }
+  else if(s.phase==='roundEnd'){ status=`Manche ${s.round} terminée`; myMove=true; }
   else if(s.phase==='flip'){ myMove=canAct(s,me); status=myMove?(s.peek[me]?'Carte 13 : regardez une carte':'Retournez 2 cartes'):three()?'Les autres retournent leurs cartes':`${Opp()} retourne ses cartes`; }
   else {
     myMove=mine;
     status=!mine?`Au tour ${de(low(s.turn))}`:s.peek[me]?'Carte 13 : regardez une carte':s.mustFlip?'Retournez une carte cachée':s.drawn!==null?'Placez la carte piochée':'À vous de jouer';
     if(s.closer) sub=mine?'Dernier tour de la manche.':`${nameOf(s.turn)} joue son dernier tour.`;
   }
-  if(!G.box&&!online&&!over) sub+=' Connexion perdue : vos coups partiront à la reconnexion.';
+  if(!G.box&&!online&&!over) sub='Connexion perdue';
+  else if(BX&&BX.err&&G.outbox.length) sub="Envoi en attente d'une connexion";
+  $('gameName').textContent=`Skyjo, manche ${s.round}`;
   $('status').textContent=status; $('sub').textContent=sub.trim();
   $('statusCard').dataset.state=over?'over':myMove?'mine':'wait';
   $('counts').textContent=`${s.ext?'Extension · ':''}Manche ${s.round} · Total : vous ${s.totals[me]}, ${totals()}`;
 
+  const w=$('who'); w.textContent=''; w.classList.toggle('trio',three());
+  [me,...rest].forEach(r=>{ const d=el('div',r===me?'on':''); d.append(el('span','',r===me?'Vous':nameOf(r)),el('b','',String(s.totals[r]))); w.appendChild(d); });
   // Les coups des autres depuis mon dernier tour (un seul à deux).
   const mineAt=s.moves.map(m=>m.by).lastIndexOf(me), since=s.moves.slice(mineAt+1).slice(-(s.roles.length-1));
   const recent=three()?since:s.moves.filter(m=>m.by!==me).slice(-1);
@@ -2353,9 +2500,9 @@ function render(){
   $('board').classList.toggle('three',three()); $('opps').classList.toggle('three',three()); $('op2').hidden=!three();
   rest.forEach((r,i)=>{
     const lab=$(i?'opp2Lab':'oppLab'), turn=three()&&s.phase==='play'&&s.turn===r;
-    lab.textContent=`${turn?'▶ ':''}${nameOf(r)} · ${sum(r)} ${visibleSum(s,r)}`; lab.style.fontWeight=turn?'700':'';
+    lab.textContent=`${turn?'▶ ':''}${nameOf(r)}${between?'':', visible'} : ${visibleSum(s,r)}`; lab.style.fontWeight=turn?'700':'';
   });
-  $('myLab').textContent=`Vous · ${sum(me)} ${visibleSum(s,me)}`;
+  $('myLab').textContent=`Vos cartes : ${visibleSum(s,me)}`;
   rest.forEach((r,i)=>renderGrid(s,r,$(i?'opp2Grid':'oppGrid'),false));
   renderGrid(s,me,$('grid'),true);
 
@@ -2365,7 +2512,7 @@ function render(){
   bt.setAttribute('aria-label',top===undefined?'Défausse vide':`Défausse : ${top===STAR?'Étoile':top}`);
   bt.disabled=G.lost||!canTake(s,me); if(!bt.disabled) bt.classList.add('can'); if(sel&&sel.from==='take') bt.classList.add('sel');
   const bp=$('btnPile'); bp.disabled=G.lost||!canDraw(s,me); bp.classList.toggle('can',!bp.disabled);
-  $('pileN').textContent=`Pioche (${s.pile.length})`;
+  $('pileN').textContent=`Pioche ${s.pile.length}`;
   const hand=$('handCard'); hand.hidden=!(mine&&s.drawn!==null); if(!hand.hidden) face(hand,s.drawn);
   let hint='';
   if(s.phase==='play'){
@@ -2434,12 +2581,11 @@ let theme=store.get(P+'theme')||'auto';
 function applyTheme(){
   const r=document.documentElement;
   if(theme==='auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme',theme);
-  const dark=theme==='dark'||(theme==='auto'&&!matchMedia('(prefers-color-scheme: light)').matches);
-  $('themeColor').setAttribute('content',dark?'#0f172a':'#eef2f7');
   $('btnTheme').textContent=THEMES.find(x=>x[0]===theme)[1];
   paintColors(P);
 }
 $('btnTheme').onclick=()=>{ theme=THEMES[(THEMES.findIndex(x=>x[0]===theme)+1)%3][0]; store.set(P+'theme',theme); applyTheme(); };
+Cadre.init({home:()=>$('btnHome').onclick(),menu:()=>$('btnGames').onclick()});
 $('btnHelp').onclick=$('btnHelp2').onclick=()=>{ $('help').hidden=false; };
 
 // ---------- Pages, onglets, lancement, mode debug ----------

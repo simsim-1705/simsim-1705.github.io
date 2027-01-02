@@ -34,7 +34,7 @@ Une variante n'est retenue que si les deux joueurs la cochent.
 
 Partie en ligne différée ou en direct, sauvegarde et reprise, export et import, revanche sans reconnexion (la grille est tirée à tour de rôle), replay de fin de partie, statistiques locales, thème Auto, Clair ou Foncé, aide, notification.
 
-**Navigation** : barre en bas (Accueil, Jouer, Statistiques, Réglages). Le thème, les notifications, l'aide et l'import ou export d'une sauvegarde sont dans Réglages. L'export de la partie en cours reste sous le plateau.
+**Navigation** : barre en bas (Accueil, Jouer, Statistiques, Réglages). Le thème, les notifications, l'aide et l'import ou export d'une sauvegarde sont dans Réglages. L'export de la partie en cours est dans le bouton « ⋯ », plus sous le plateau.
 
 **Mode debug** : cinq touchers rapides sur le titre « Codenames Duo » affichent ou masquent les tests dans Réglages.
 
@@ -116,7 +116,17 @@ Toutes les parties en ligne sont listées à l'accueil, avec « Reprendre », «
 
 La partie en direct reste unique : seule une nouvelle partie en direct la remplace, après confirmation. Les parties en ligne ne l'écrasent pas. « Exporter » depuis l'accueil ne concerne que la partie ouverte en dernier ; pour une autre, reprenez-la d'abord. Une partie remplacée avant cette version n'est pas récupérable.
 
+## Présentation
+
+- Une couleur par jeu. Thème foncé : elle remplit la page. Thème clair : elle tient dans l'en-tête. Les feuilles et les cartes restent blanches.
+- En partie : flèche de retour, scores, messages, et bouton « ⋯ » pour les indices déjà donnés, le code de la partie en ligne, la sauvegarde et les règles. Le code n'apparaît sur la page que tant que quelqu'un manque.
+- La flèche ramène au menu si la partie a été ouverte depuis le menu, sinon à l'accueil du jeu.
+- La clé se lit au pied de chaque mot : bandeau vert ✦ à faire deviner, bandeau noir ✕ assassin. Un mot trouvé devient vert avec ✓. En fin de partie, votre clé est à gauche et celle de l'autre à droite.
+- Titres en Bitter (Huerta Tipográfica, licence SIL OFL 1.1), réduite aux caractères utiles et incluse dans la page. Le reste utilise la police du téléphone.
+
 ## Couleurs
+Une couleur choisie remplace celle du jeu, dans les deux thèmes.
+
 Réglages > Personnalisation : « Comme le menu » (au départ), « Par défaut » (l'aspect habituel) ou une des sept couleurs (rouge, orange, jaune, vert, bleu, violet, rose), avec une teinte claire et une teinte foncée selon le thème. Le choix reste sur ce téléphone.
 La couleur change le fond. Les couleurs des mots ne changent pas.
 
