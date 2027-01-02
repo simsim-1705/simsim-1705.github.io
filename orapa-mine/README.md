@@ -181,8 +181,8 @@ Aucune notification n'est envoyée à un joueur qui a la partie à l'écran (sig
 ## Couleurs
 Une couleur choisie remplace celle du jeu, dans les deux thèmes.
 
-Réglages > Personnalisation : « Comme le menu » (au départ), « Par défaut » (l'aspect habituel) ou une des sept couleurs (rouge, orange, jaune, vert, bleu, violet, rose), avec une teinte claire et une teinte foncée selon le thème. Le choix reste sur ce téléphone.
-La couleur change le fond et votre mine (et la mine en solo). Pendant une partie à deux, celle de l'adversaire reste bleue ou rouge, la plus contrastée avec la vôtre.
+Réglages > Personnalisation : « Comme le menu » (au départ), « Par défaut » (l'aspect habituel) ou l'un des huit thèmes ou l'une des seize couleurs simples (liste dans le README du menu ; un thème donne une nuance à chaque jeu), avec une teinte claire et une teinte foncée selon le thème. Le choix reste sur ce téléphone.
+La couleur change le fond et votre mine (et la mine en solo). Pendant une partie à deux, celle de l'adversaire reste bleue ou rouge, la plus contrastée avec la vôtre. Avec un thème, les deux mines prennent deux de ses nuances.
 
 ## Invitations et notifications
 On peut activer les notifications depuis le menu, et inviter un joueur déjà rencontré avec « Proposer une partie ».

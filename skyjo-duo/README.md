@@ -68,7 +68,7 @@ La partie en direct reste unique : seule une nouvelle partie en direct la rempla
 ## Couleurs
 Une couleur choisie remplace celle du jeu, dans les deux thèmes.
 
-Réglages > Personnalisation : « Comme le menu » (au départ), « Par défaut » (l'aspect habituel) ou une des sept couleurs (rouge, orange, jaune, vert, bleu, violet, rose), avec une teinte claire et une teinte foncée selon le thème. Le choix reste sur ce téléphone.
+Réglages > Personnalisation : « Comme le menu » (au départ), « Par défaut » (l'aspect habituel) ou l'un des huit thèmes ou l'une des seize couleurs simples (liste dans le README du menu ; un thème donne une nuance à chaque jeu), avec une teinte claire et une teinte foncée selon le thème. Le choix reste sur ce téléphone.
 La couleur change le fond et le dos des cartes.
 
 ## Invitations et notifications

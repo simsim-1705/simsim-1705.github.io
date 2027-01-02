@@ -29,7 +29,12 @@ L'accueil liste chaque partie en ligne enregistrée où c'est à vous, ou avec u
 
 ## Couleur de fond et sauvegarde
 L'icône à curseurs, en haut, ouvre les réglages du menu.
-- Couleur de fond : vaut pour le menu et pour les jeux réglés sur « Comme le menu ». Chaque jeu peut choisir la sienne dans Réglages > Personnalisation.
+- Thèmes : Rose, Crépuscule, Lavande, Océan, Forêt, Café, Encre, Sorbet. Chacune donne une nuance différente au menu et à chaque jeu, et remplace aussi le jaune des boutons, les dés, le dos des cartes et les plateaux d'Orapa.
+- Le mode Auto, Clair ou Foncé se règle à part (Apparence) et vaut pour tous les thèmes.
+- Couleurs simples : seize, la même pour le menu et tous les jeux.
+- Les couleurs qui ont un sens dans un jeu ne changent jamais : gemmes d'Orapa, valeurs des cartes du Skyjo, vert et noir de Codenames.
+- Un jeu réglé sur « Comme le menu » suit le menu. Un jeu qui a sa propre couleur (Réglages > Personnalisation) la garde ; le menu le signale et propose de tous les remettre d'accord.
+- Ajouter un thème ou une couleur : listes `PALETTES` et `COLORS` de common/colors.js.
 - Sauvegarde de tous les jeux : « Exporter » (fichier) ou « Copier le texte », puis « Importer » dans l'autre installation. Sont repris : parties, statistiques, pseudo et réglages. Les notifications sont à réactiver.
 - Le fichier contient vos mines et vos cartes cachées : ne l'envoyez pas à l'autre joueur.
 - Ne continuez pas une même partie en ligne sur les deux installations.
