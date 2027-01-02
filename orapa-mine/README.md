@@ -68,7 +68,7 @@ Chacun place ses gemmes à la main, par glisser-déposer ou en touchant la pièc
 - Tutoriel en six étapes, proposé à la première ouverture et rejouable depuis Réglages.
 - Replay en fin de partie : chaque rayon se trace et change de couleur à chaque gemme touchée.
 - Calendrier des énigmes du jour dans Statistiques.
-- Duel du jour : une fois votre énigme jouée, vous voyez le score des amis avec qui vous avez une partie en ligne. Les scores sont chiffrés avec une clé dérivée du code de la partie ; le serveur les garde 8 jours.
+- Tableau du jour : une fois votre énigme finie, le résultat de tous les joueurs du site (détail plus bas).
 - Changement de téléphone : un code à 12 caractères transfère parties, série, statistiques, amis et pseudo. Le dépôt est chiffré et effacé après récupération, au plus tard après 24 heures. Ne pas jouer ensuite les mêmes parties sur les deux appareils. Les autorisations de notification sont à redonner.
 - Export de toutes les parties dans un fichier ; à l'import, une copie plus ancienne ne remplace pas une partie plus récente.
 - Statistiques par adversaire, pour les parties terminées à partir de cette version.
@@ -217,3 +217,13 @@ Code commun : common/attente.js, common/reagir.js, common/garde.js, common/repri
 
 ## Gemmes et couleurs
 Chaque gemme et chaque repère porte un contour : encre sur un plateau clair, pâle sur un plateau foncé. Le blanc reste ainsi visible dans le thème clair, pendant la pose, le glissement et l'annotation. Un emplacement impossible est signalé par une croix en plus du rouge. Le contour est tracé (fonction piecesSVG), sans filtre CSS : Safari les ignore à l'intérieur d'un dessin.
+
+## Tableau du jour
+À l'accueil, sous l'énigme. Il réunit tous les joueurs du site qui ont fini l'énigme du jour, et reste fermé tant que vous n'avez pas fini la vôtre.
+
+- Classement : énigmes résolues d'abord, par nombre d'actions, puis par nombre de solutions fausses. À égalité, même rang. Les énigmes non résolues sont en bas, sans rang.
+- Le premier résultat envoyé par un téléphone est gardé : rejouer ou remettre les statistiques à zéro n'y change rien. Un changement de nom est repris.
+- « Pas encore joué » liste vos adversaires en ligne absents du tableau. Ceux qui ont une version plus ancienne y figurent grâce au duel chiffré, qui continue de fonctionner.
+- Noms et résultats sont en clair sur le serveur de notifications, effacés au bout de trois jours. Sans comptes, toute personne qui a l'adresse du site peut les lire, et un résultat peut être falsifié par quelqu'un qui sait faire.
+- Lecture à la fin de l'énigme, à l'ouverture, puis toutes les trois minutes environ. Un résultat peut mettre une minute à apparaître chez les autres.
+- Il faut le script du serveur à jour (worker.js du dépôt orapa-push).

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="a56061b1">
+<meta name="build" content="aa5cb3dd">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f172a" id="themeColor">
 <meta name="mobile-web-app-capable" content="yes">
@@ -274,8 +274,13 @@ svg.ico{width:20px;height:20px;max-width:none;margin:0 auto;display:block}
 .dot.now{border:2.5px dashed var(--nuit)}
 .heroBtn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px rgba(20,22,31,.6);margin-top:10px}
 .heroBtn.ghost:disabled{opacity:.5}
-#duel{margin-top:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.55);text-align:left}
-#duel p{margin:4px 0 0;font-size:14px}
+/* Tableau du jour */
+#tabInfo{margin:0 0 4px}.tabR{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.tabR:first-child{border-top:0}
+.tabR>span{flex:1;min-width:0;overflow-wrap:anywhere}.tabR span b{display:block;font-weight:600;line-height:1.25}.tabR.moi span b{font-weight:800}.tabR small{display:block;color:var(--muted);font-size:13px;line-height:1.3}
+.tabR .avatar{width:34px;height:34px;margin:0}svg.avatar text{font:800 25px var(--tt);fill:#fff;dominant-baseline:auto}
+.tabN{width:20px;text-align:center;color:var(--muted);font-weight:800}.tabS{font:800 22px/1 var(--tt);min-width:26px;text-align:right}
+.tabR.moi{background:color-mix(in srgb,var(--yel) 22%,transparent);border-radius:12px;margin:0 -8px;padding:9px 8px;border-top-color:transparent}.tabR.moi+.tabR{border-top-color:transparent}
+#tabTout{width:100%;margin-top:8px}#tabAbs{margin:8px 0 0}#tabNote{margin:10px 0 0;font-size:13px}
 .setRow{display:flex;justify-content:space-between;align-items:center}
 .opt{display:flex;gap:10px;align-items:center;margin:4px 0;min-height:40px;cursor:pointer}
 .opt input{flex:none;margin:0}
@@ -341,7 +346,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
 #endStreak{margin-top:8px}.card .flame svg{margin:0}
 .endBtns{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .endBtns[hidden],.endBtns:not(:has(button:not([hidden]))){display:none}
-.endBtns .heroBtn.ghost{margin-top:0}
+#endCard .endBtns .heroBtn{margin-top:0}
 /* Aide, tutoriel, fenêtres */
 #helpOv{position:fixed;inset:0;background:var(--scrim);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 #helpOv.open{display:flex}
@@ -466,9 +471,16 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     <p id="dailyInfo" class="heroText"></p>
     <div class="days" id="dailyDays"></div>
     <button id="btnDaily" class="heroBtn"></button>
-    <div id="duel" hidden></div>
     <button id="btnDailyShare" class="heroBtn ghost" disabled>Copier pour Slack</button>
     <p id="dailyFoot" class="heroText foot"></p>
+  </div>
+  <div data-page="home" class="card" id="tabCard" hidden>
+    <h2>Tableau du jour</h2>
+    <p id="tabInfo" role="status"></p>
+    <div id="tabL"></div>
+    <button id="tabTout" hidden></button>
+    <p id="tabAbs" hidden></p>
+    <p class="muted" id="tabNote">Votre nom et votre résultat y sont visibles par tous les joueurs du site.</p>
   </div>
   <div data-page="home" class="card" id="resumeCard" hidden>
     <h2>Partie sauvegardée</h2>
@@ -652,7 +664,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     <p class="heroText" id="endText"></p>
     <div class="flame" id="endStreak" hidden></div>
     <div id="endChoice" class="endBtns" hidden><button class="heroBtn" id="btnHunt">Continuer à chercher</button><button class="heroBtn ghost" id="btnSolution">Voir la solution</button></div>
-    <div class="endBtns" id="endBtns"><button class="heroBtn" id="btnNew" hidden>Revanche</button><button class="heroBtn" id="btnShare" hidden>Copier pour Slack</button><button class="heroBtn ghost" id="btnReview" hidden>Revoir les rayons</button></div>
+    <div class="endBtns" id="endBtns"><button class="heroBtn" id="btnNew" hidden>Revanche</button><button class="heroBtn" id="btnShare" hidden>Copier pour Slack</button><button class="heroBtn ghost" id="btnEndTab" hidden>Tableau du jour</button><button class="heroBtn ghost" id="btnReview" hidden>Revoir les rayons</button></div>
   </div>
   <div class="card tourFin" id="tourFin" hidden></div>
   <div class="card recit" id="recit" hidden></div>
@@ -3194,7 +3206,7 @@ function renderView(){
   renderEnd();
   const nb=$('btnNew');
   nb.hidden=!G.over||!!(G.box&&(G.box.gone||G.box.byeSent));
-  $('btnShare').hidden=!(G.solo&&G.over&&G.daily);
+  $('btnShare').hidden=!(G.solo&&G.over&&G.daily); $('btnEndTab').hidden=$('btnShare').hidden||!PUSH_URL||G.daily!==todayStr();
   nb.disabled=!G.solo&&G.myRematch;
   nb.textContent=G.solo?'Nouvelle énigme':(G.myRematch?"Revanche proposée, en attente de "+oppLow()+"…":(G.oppRematch?'Accepter la revanche':'Revanche'));
   $('btnGiveUp').hidden=!(G.solo&&!G.over);
@@ -3231,7 +3243,7 @@ function recordEnd(){
     if(G.daily){
       // seul le premier essai du jour compte
       if(!st.daily[G.daily]) st.daily[G.daily]={solved,actions:G.actions,rays:G.rays.length,asks:G.asks.length,tries:2-G.attempts,seq:G.seq||''};
-      setTimeout(()=>{ remindSync(); duelSync(true); },500);
+      setTimeout(()=>{ remindSync(); duelSync(true); Tableau.sync(0); },500);
     } else {
       st.solo.played++;
       if(solved){ st.solo.solved++; st.solo.sum+=G.actions; st.solo.best=st.solo.best===null?G.actions:Math.min(st.solo.best,G.actions); }
@@ -3527,7 +3539,8 @@ function render(){
     if(!G.over) $('status').textContent='Connexion coupée';
     $('sub').textContent=(G.over?$('sub').textContent+' ':'')+'La partie est sauvegardée. Reconnectez-vous ci-dessous pour continuer.';
   }
-  recordEnd();
+  // La série affichée tient compte de l'énigme qui vient d'être enregistrée.
+  const note=G.statsDone; recordEnd(); if(!note&&G.statsDone) renderEnd();
   const coups=[(G.oppRays||[]).length,G.oppAskN||0,G.oppAttempts].join('.');
   Reagir.place(G.solo||!G.notes||G.phase!=='play'?null:G.over?$('endCard'):$('statusCard'),/^0\.0\.2$/.test(coups)?'':coups);
   save();
@@ -4801,25 +4814,13 @@ function allFriends(){
   if(changed) saveFriends(f);
   return f;
 }
-const duelKeys={}; let duelBusy=false, duelLast=0, duelRows=[], duelNote='';
-function renderDuel(){
-  const st=loadStats(), mine=st.daily[todayStr()], box=$('duel');
-  box.hidden=!mine||!PUSH_URL; if(box.hidden) return;
-  box.textContent='';
-  const head=document.createElement('b'); head.textContent='Duel du jour'; box.appendChild(head);
-  const line=t=>{ const p=document.createElement('p'); p.textContent=t; box.appendChild(p); };
-  if(!Object.keys(allFriends()).length) return line('Jouez une partie en ligne avec un ami pour comparer vos énigmes.');
-  if(duelNote) return line(duelNote);
-  if(!duelRows.length) return line('Recherche des scores…');
-  duelRows.forEach(x=>line(x.text));
-}
+const duelKeys={}; let duelBusy=false, duelLast=0, duelRows=[];   // {name, r} : r est son résultat, null s'il n'a pas encore joué
 async function duelSync(force){
-  renderDuel();
   const day=todayStr(), mine=loadStats().daily[day], friends=Object.entries(allFriends());
   if(!PUSH_URL||!mine||!friends.length||duelBusy||(!force&&Date.now()-duelLast<30000)) return;
   duelBusy=true; duelLast=Date.now();
   try{
-    if(!(await serverHas())){ duelNote='Le duel n\'est pas encore disponible sur le serveur.'; return; }
+    if(!(await serverHas())) return;
     const rows=new Map();
     for(const [code,f] of friends){
       try{
@@ -4829,19 +4830,93 @@ async function duelSync(force){
         const o=await remindPost({action:'duelGet',id:k.id,day,who:them});
         const theirs=o.data?await unseal(k.key,o.data,day+them):null;
         const name=cleanName(theirs&&theirs.name||f.name)||'Adversaire';
-        const text=!theirs?`${name} n'a pas encore joué.`
-          :!theirs.solved?`${name} n'a pas trouvé.${mine.solved?' Vous l\'emportez.':''}`
-          :`${name} : ${pl(theirs.actions|0,'action')}, vous : ${mine.solved?pl(mine.actions,'action'):'non trouvée'}.`+(!mine.solved?'':theirs.actions>mine.actions?' Vous l\'emportez.':theirs.actions<mine.actions?` ${name} l'emporte.`:' Égalité.');
         // plusieurs parties avec la même personne : on garde la ligne qui porte un score
-        const id=name.toLowerCase(); if(!rows.has(id)||theirs) rows.set(id,{text});
+        const id=name.toLowerCase(); if(!rows.has(id)||theirs) rows.set(id,{name,r:theirs&&{solved:!!theirs.solved,actions:theirs.actions|0}});
       }catch(e){}
     }
-    duelRows=[...rows.values()]; duelNote=duelRows.length?'':'Scores indisponibles pour le moment.';
-  } finally { duelBusy=false; renderDuel(); }
+    duelRows=[...rows.values()];
+  } finally { duelBusy=false; Tableau.rend(); }
 }
-duelSync(true);
+
+// ---------- Tableau du jour : tous les joueurs du site qui ont fini l'énigme ----------
+// Noms et résultats sont en clair sur le serveur, une ligne par téléphone. Rien ne s'affiche avant d'avoir joué.
+const Tableau=(()=>{
+  const KEY='orapamine-tableau', ID='orapamine-joueur', COURT=8;
+  const neuf=()=>({day:todayStr(),pub:'',l:[]});
+  const lire=()=>{ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.day===todayStr()&&Array.isArray(s.l)) return s; }catch(e){} return neuf(); };
+  const ecrire=s=>{ try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){} };
+  function joueur(){
+    let id=''; try{ id=localStorage.getItem(ID)||''; }catch(e){}
+    if(!/^[0-9a-f]{32}$/.test(id)){ id=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join(''); try{ localStorage.setItem(ID,id); }catch(e){} }
+    return id;
+  }
+  const bas=n=>cleanName(n).toLocaleLowerCase('fr'), ent=v=>Math.min(199,Math.max(0,v|0));
+  const ligne=x=>({n:cleanName(x.n)||"Quelqu'un",s:!!x.s,a:ent(x.a),r:ent(x.r),q:ent(x.q),f:ent(x.f),d:1,moi:!!x.moi});
+  // Mon résultat, tel qu'enregistré sur ce téléphone.
+  const mien=()=>{ const d=loadStats().daily[todayStr()]; return d?{n:getPseudo(),s:!!d.solved,a:d.actions,r:d.rays,q:d.asks,f:Math.max(0,(d.tries|0)-(d.solved?1:0)),moi:true}:null; };
+  let occupe=false, vu=0, tout=false, note='';
+  // pause : délai minimal depuis la dernière lecture.
+  async function sync(pause){
+    rend(); const m=mien();
+    if(!PUSH_URL||!m||occupe||document.hidden||Date.now()-vu<pause) return;
+    occupe=true; vu=Date.now(); const day=todayStr(), id=joueur();
+    try{
+      const sig=JSON.stringify([m.n,m.s,m.a]); let s=lire();
+      if(s.pub!==sig){
+        const r=await remindPost({action:'tabPut',id,day,name:m.n,solved:m.s,actions:m.a,rays:m.r,asks:m.q,faux:m.f}); if(!r.ok) throw new Error(r.error||'');
+        s=lire(); s.pub=sig; ecrire(s);
+      }
+      const o=await remindPost({action:'tabGet',id,day}); if(!Array.isArray(o.rows)) throw new Error(o.error||'');
+      if(day===todayStr()){ s=lire(); s.l=o.rows.map(ligne); ecrire(s); }
+      note='';
+    }catch(e){ note=/refus|inconnue/.test(e.message)?"Le tableau n'est pas encore disponible sur le serveur.":'Tableau indisponible pour le moment.'; }
+    finally{ occupe=false; rend(); }
+  }
+  // Résolues d'abord, par nombre d'actions puis de solutions fausses ; les autres ensuite, sans rang.
+  function classe(l){
+    const mieux=(a,b)=>a.a-b.a||a.f-b.f, ok=l.filter(x=>x.s), non=l.filter(x=>!x.s), nom=(a,b)=>a.n.localeCompare(b.n,'fr');
+    ok.sort((a,b)=>mieux(a,b)||nom(a,b)); non.sort(nom);
+    return [...ok.map(x=>Object.assign({},x,{rang:1+ok.filter(y=>mieux(y,x)<0).length})),...non.map(x=>Object.assign({},x,{rang:0}))];
+  }
+  function lignes(){
+    const m=mien(); if(!m) return {l:[],absents:[]};
+    const l=lire().l.map(ligne); if(!l.some(x=>x.moi)) l.push(ligne(m));
+    // Les adversaires dont la version n'écrit pas encore au tableau sont connus par leur partie en ligne.
+    const la=new Set(l.map(x=>bas(x.n))), plus=duelRows.filter(x=>!la.has(bas(x.name)));
+    for(const x of plus) if(x.r) l.push(Object.assign(ligne({n:x.name,s:x.r.solved,a:x.r.actions}),{d:0}));
+    return {l:classe(l),absents:plus.filter(x=>!x.r).map(x=>x.name)};
+  }
+  function rend(){
+    const box=$('tabL'), joue=!!mien(); $('tabCard').hidden=!PUSH_URL; box.textContent='';
+    if(!joue){ $('tabInfo').textContent="Terminez l'énigme du jour pour voir les résultats de tous les joueurs."; $('tabTout').hidden=$('tabAbs').hidden=true; }
+    else {
+      const {l,absents}=lignes(), k=l.findIndex(x=>x.moi), long=l.length>COURT+1&&!tout;
+      // Liste courte : les premiers, et ma ligne si elle est plus bas.
+      const vus=long?l.filter((x,i)=>i<(k<COURT?COURT:COURT-1)||i===k):l;
+      for(const x of vus){
+        const d=document.createElement('div'), mk=(t,c,v)=>{ const n=document.createElement(t); if(c) n.className=c; n.textContent=v; return n; }; d.className='tabR'+(x.moi?' moi':'');
+        const t=document.createElement('span'), det=[x.d?`${pl(x.r,'rayon')}, ${pl(x.q,'question')}`:'',x.f?`${x.f} solution${x.f>1?'s':''} fausse${x.f>1?'s':''}`:''].filter(Boolean).join(', ');
+        t.append(mk('b','',x.moi?'Vous':x.n)); if(x.s?det:true) t.append(mk('small','',x.s?det:'Non résolue'));
+        d.append(mk('b','tabN',x.rang?String(x.rang):'')); d.insertAdjacentHTML('beforeend',Avatar.svg(x.moi?Avatar.mine():Avatar.of(x.n),x.n,34)); d.append(t);
+        const s=mk('b','tabS',x.s?String(x.a):'✕'); s.setAttribute('aria-label',x.s?pl(x.a,'action'):'non résolue'); d.append(s); box.append(d);
+      }
+      $('tabInfo').textContent=note||(l.length>1?`${l.length} joueurs aujourd'hui. Le moins d'actions est en tête.`:"Personne d'autre n'a encore fini l'énigme aujourd'hui.");
+      $('tabTout').hidden=l.length<=COURT+1; $('tabTout').textContent=tout?'Réduire':`Voir les ${l.length} joueurs`;
+      $('tabAbs').hidden=!absents.length; $('tabAbs').textContent=`Pas encore joué : ${absents.join(', ')}.`;
+      Avatar.sonde(...l.map(x=>x.n)).then(n=>{ if(n) rend(); });
+    }
+  }
+  $('tabTout').onclick=()=>{ tout=!tout; rend(); };
+  return {sync,rend,classe,lignes};
+})();
+duelSync(true); Tableau.sync(0);
 setInterval(()=>{ if(!document.hidden&&document.body.dataset.page==='home') duelSync(); },30000);
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden) duelSync(); });
+setInterval(()=>{ if(document.body.dataset.page==='home') Tableau.sync(170000); },60000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ duelSync(); Tableau.sync(45000); } });
+// Depuis la fin de l'énigme : l'accueil s'ouvre sur le tableau.
+const TAB_VUE='orapamine-tableau-vue';
+$('btnEndTab').onclick=()=>{ try{ sessionStorage.setItem(TAB_VUE,'1'); sessionStorage.setItem('orapamine-page','home'); }catch(e){} $('btnHome').onclick(); };
+try{ if(sessionStorage.getItem(TAB_VUE)){ sessionStorage.removeItem(TAB_VUE); setTimeout(()=>$('tabCard').scrollIntoView({block:'center'}),60); } }catch(e){}
 
 // ---------- Changer de téléphone ----------
 const moveMsg=t=>{ $('moveMsg').textContent=t; };
@@ -4857,7 +4932,7 @@ function moveApply(o){
   saveFriends({...(o.friends||{}),...loadFriends()});
   if(!getPseudo()&&o.pseudo){ $('pseudo').value=cleanName(o.pseudo); $('pseudo').oninput(); }
   if(Array.isArray(o.all)&&o.all.length) importAll(o.all); else refreshGames();
-  renderStats(); renderDaily(); renderCal(); duelSync(true);
+  renderStats(); renderDaily(); renderCal(); duelSync(true); Tableau.sync(0);
   return fresh;
 }
 $('btnMoveOut').onclick=async()=>{
