@@ -2,6 +2,9 @@
 
 Jeu de dés, seul, à deux ou à trois. Application web à installer sur l'écran d'accueil.
 
+## Nom
+Nom demandé à la première ouverture du menu ou d'un jeu, obligatoire dans tous les modes, commun à Orapa Mine, Codenames Duo, Skyjo, Yams et au menu. Il se change dans l'onglet « Jouer » ; un champ laissé vide reprend le nom précédent.
+
 ## Mise en ligne
 
 Ce jeu est le dossier `yams-duo` du dépôt `simsim-1705.github.io`, qui publie aussi le menu et les autres jeux. Adresse : https://simsim-1705.github.io/yams-duo/

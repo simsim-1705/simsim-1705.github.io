@@ -8,7 +8,7 @@ Projet personnel, non affilié aux auteurs ni à l'éditeur du jeu de société.
 
 ## Pseudo et invitations
 
-- Pseudo obligatoire pour jouer en ligne (facultatif en direct), commun à Orapa Mine, Codenames Duo, Skyjo et au menu.
+- Nom demandé à la première ouverture du menu ou d'un jeu, obligatoire dans tous les modes, commun à Orapa Mine, Codenames Duo, Skyjo, Yams et au menu. Il se change dans l'onglet « Jouer » ; un champ laissé vide reprend le nom précédent.
 - Invitation : QR code, lien ou code. Le bouton « Scanner un QR code » ouvre la caméra dans le jeu. Sur iPhone, l'appareil photo ouvre Safari : la page propose alors de copier le code. La lecture du QR code charge au besoin jsQR depuis unpkg.
 
 ## Jouer
@@ -60,7 +60,7 @@ Chacun place ses gemmes à la main, par glisser-déposer ou en touchant la pièc
 - Revanche sans refaire la connexion.
 - Écran de fin avec le résultat. Après une défaite à deux, le perdant choisit de voir la solution ou de continuer à chercher : réponses calculées sur place, essais illimités, défaite toujours comptée, score envoyé au gagnant. Accepter une revanche met fin à la recherche.
 - Animation du point d'entrée puis de sortie d'un rayon, sans jamais dessiner le trajet en cours de partie. Vibration sur Android. Désactivée si le téléphone demande moins d'animations.
-- Pseudo affiché chez l'autre joueur (16 caractères au plus, non vérifié), obligatoire en ligne, facultatif en direct et en solo.
+- Pseudo affiché chez l'autre joueur (16 caractères au plus, non vérifié), obligatoire dans tous les modes.
 - Plusieurs parties en ligne en même temps, listées à l'accueil avec reprise, suppression et mention « à vous ».
 - Notification « à vous », même application fermée, pour les parties en ligne : bouton « Me prévenir quand c'est à moi » dans la partie, à activer par chacun. Elle passe par un petit serveur Cloudflare (dépôt `orapa-push`) qui ne reçoit que l'adresse de notification, ni coup ni code. Les essais sont dans le mode debug : cinq touchers rapprochés sur le titre « Orapa Mine » l'affichent ou le masquent (page Réglages).
 - Accueil en onglets (En ligne, En direct, Solo). En partie : grille en haut, outils compacts, bandeau « à vous » ou « en attente », journal avec pastilles de couleur. Le détail des commandes est dans « ? », onglet Jouer.
@@ -214,3 +214,6 @@ Une partie lancée depuis un tournoi du menu affiche le score du tournoi à la f
 - Une partie récupérée depuis une sauvegarde est remise à jour à sa première ouverture (détail dans le README du menu).
 
 Code commun : common/attente.js, common/reagir.js, common/garde.js, common/reprise.js.
+
+## Gemmes et couleurs
+Chaque gemme et chaque repère porte un contour : encre sur un plateau clair, pâle sur un plateau foncé. Le blanc reste ainsi visible dans le thème clair, pendant la pose, le glissement et l'annotation. Un emplacement impossible est signalé par une croix en plus du rouge. Le contour est tracé (fonction piecesSVG), sans filtre CSS : Safari les ignore à l'intérieur d'un dessin.

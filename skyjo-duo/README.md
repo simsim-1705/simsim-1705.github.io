@@ -4,7 +4,7 @@ Jeu de cartes à deux, sur téléphone. Sans lien avec l'éditeur du jeu ; visue
 
 ## Pseudo et invitations
 
-- Pseudo obligatoire pour jouer en ligne (facultatif en direct), commun à Orapa Mine, Codenames Duo, Skyjo et au menu.
+- Nom demandé à la première ouverture du menu ou d'un jeu, obligatoire dans tous les modes, commun à Orapa Mine, Codenames Duo, Skyjo, Yams et au menu. Il se change dans l'onglet « Jouer » ; un champ laissé vide reprend le nom précédent.
 - Invitation : QR code, lien ou code. Le bouton « Scanner un QR code » ouvre la caméra dans le jeu. Sur iPhone, l'appareil photo ouvre Safari : la page propose alors de copier le code. La lecture du QR code charge au besoin jsQR depuis unpkg.
 
 ## Publier

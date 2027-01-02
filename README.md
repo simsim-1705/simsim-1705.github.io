@@ -18,6 +18,9 @@ Adresses inconnues : `404.html` mène au jeu dont l'adresse contient le nom (`/Y
 
 Titres en Bitter (Huerta Tipográfica, licence SIL OFL 1.1), incluse dans la page.
 
+## Nom
+À la première ouverture, du menu ou d'un jeu, un nom est demandé avant toute chose. Il est commun à tout. Un nom effacé est redemandé. Après une récupération de sauvegarde, c'est celui de la sauvegarde qui revient. Code : common/nom.js.
+
 ## Accueil
 
 Une carte par jeu (Orapa Mine, Codenames Duo, Skyjo, Yams). La carte Orapa Mine affiche l’énigme du jour, la série et les parties « à vous » : ces informations sont lues dans les données du jeu (même adresse) et dans sa boîte aux lettres, sans rien modifier ni consommer. Actualisation toutes les 15 secondes. Les cartes du Yams et du Skyjo indiquent si le défi du jour est fait, et le score.
