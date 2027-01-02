@@ -156,3 +156,10 @@ Une partie des 28 trophées communs se gagne dans ce jeu ; la liste est dans le 
 À la fin : une courbe (mots trouvés indice après indice, meilleur indice, dernier mot ou mot fatal, erreurs), à toucher pour lire les valeurs, et « Partager en image » (PNG, avec les pseudos).
 
 Une partie lancée depuis un tournoi du menu affiche le score du tournoi à la fin. Le détail est dans le README du menu.
+
+## Partie suivante et réactions
+- Votre coup joué, un bouton mène à la partie suivante où l'on vous attend, dans n'importe quel jeu : « Marie vous attend au Skyjo ». Il apparaît une à deux secondes après le coup, et aussi à la fin d'une partie. Les autres boîtes aux lettres sont relues toutes les 30 secondes tant que vous attendez.
+- Le visage à côté du dernier coup de l'autre ouvre six réactions. La réaction s'affiche en grand chez lui, puis reste en bulle près des scores jusqu'à son prochain coup. En toucher une autre la remplace. Aucune notification n'est envoyée, et l'autre doit avoir cette version pour la voir.
+- Une partie récupérée depuis une sauvegarde est remise à jour à sa première ouverture (détail dans le README du menu).
+
+Code commun : common/attente.js, common/reagir.js, common/garde.js, common/reprise.js.

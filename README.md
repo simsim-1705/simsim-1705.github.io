@@ -20,7 +20,7 @@ Titres en Bitter (Huerta Tipográfica, licence SIL OFL 1.1), incluse dans la pag
 
 ## Accueil
 
-Une carte par jeu (Orapa Mine, Codenames Duo, Skyjo, Yams). La carte Orapa Mine affiche l’énigme du jour, la série et les parties « à vous » : ces informations sont lues dans les données du jeu (même adresse) et dans sa boîte aux lettres, sans rien modifier ni consommer. Actualisation toutes les 15 secondes.
+Une carte par jeu (Orapa Mine, Codenames Duo, Skyjo, Yams). La carte Orapa Mine affiche l’énigme du jour, la série et les parties « à vous » : ces informations sont lues dans les données du jeu (même adresse) et dans sa boîte aux lettres, sans rien modifier ni consommer. Actualisation toutes les 15 secondes. Les cartes du Yams et du Skyjo indiquent si le défi du jour est fait, et le score.
 
 L'accueil liste chaque partie en ligne enregistrée où c'est à vous, ou avec une revanche proposée. Le menu lit pour cela le moteur de règles dans la page du jeu.
 
@@ -42,7 +42,7 @@ La notification nomme le jeu et l'expéditeur si : le script du serveur d'envoi 
 
 La notification « X vous a écrit » (chat) passe aussi par ce script.
 
-Mise à jour du serveur d'envoi : Cloudflare > Workers > orapa-push > modifier le code, remplacer tout par le contenu de script-cloudflare.txt, déployer. Le secret VAPID_KEY et le stockage KV ne changent pas.
+Mise à jour du serveur d'envoi : déposer `worker.js` dans le dépôt `orapa-push`, Cloudflare le publie tout seul. Le secret VAPID_KEY et le stockage KV ne changent pas. Ne déposez jamais la clé secrète sur GitHub.
 
 ## Raccourcis, bilan, transfert, partage
 - L'étiquette « Marie : à vous » ouvre directement la partie.
@@ -51,6 +51,19 @@ Mise à jour du serveur d'envoi : Cloudflare > Workers > orapa-push > modifier l
 - Réglages, « Changer de téléphone » : un code à 12 caractères transfère les données de tous les jeux. Elles sont chiffrées sur le téléphone, gardées 24 h au plus et effacées après récupération.
 - Réglages, « Partager l'application » : QR code, lien et mode d'emploi d'installation.
 - Bandeau « Nouvelle version disponible » et pastille sur l'icône, comme dans les jeux.
+
+## Sauvegarde automatique
+Profil, « Sauvegarde automatique », « Activer » : une copie de tous les jeux part chaque jour sur le serveur de notifications, chiffrée avec un code de 16 caractères affiché une fois activée. En cas de téléphone perdu, ce code suffit sur un nouveau téléphone (même champ, ou celui de « Changer de téléphone »).
+
+- Notez le code ailleurs que sur le téléphone. Il ne quitte jamais le téléphone : sans lui, la copie est illisible, et personne ne peut le retrouver.
+- Le code donne accès à vos cartes et à vos mines cachées : ne le donnez pas à un joueur.
+- La copie se fait quand le menu ou un jeu est ouvert : une par jour, et une dix minutes au plus tôt après une nouvelle partie, une revanche ou une mine posée. « Sauvegarder maintenant » en fait une tout de suite.
+- Deux copies sont gardées : la plus récente et la dernière d'un jour précédent. Elles s'effacent après 180 jours sans nouvelle copie, ou avec « Arrêter et effacer la copie ».
+- Parties en ligne : vos coups joués après la copie sont relus dans la boîte aux lettres à la première ouverture de chaque partie. Le jeu est bloqué pendant ce rattrapage, et attend le réseau s'il manque.
+- Ne se retrouvent pas : une partie en ligne commencée après la dernière copie, une partie d'Orapa dont la mine a été posée après elle (le jeu le dit), et les parties jouées seul ou côte à côte depuis.
+- Les notifications sont à réactiver sur le nouveau téléphone.
+
+Code : common/garde.js et common/reprise.js. Il faut le script du serveur à jour.
 
 ## Trophées
 28 trophées, dont 12 cachés, affichés « ??? » tant qu'ils ne sont pas gagnés. Ils sont gardés sur le téléphone (clé menu-trophees), compris dans la sauvegarde et le transfert, et ne sont pas rétroactifs. La section « Vos adversaires » montre ceux des joueurs rencontrés en ligne, s'ils ont la même version. Définitions et conditions : common/trophees.js et la fonction recordEnd de chaque jeu.

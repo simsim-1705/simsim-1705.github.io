@@ -97,3 +97,24 @@ Une partie des 28 trophées communs se gagne dans ce jeu ; la liste est dans le 
 À la fin : une courbe (totaux manche après manche, manche où le gagnant a pris la tête pour de bon, meilleure et plus lourde manche), à toucher pour lire les valeurs, et « Partager en image » (PNG, avec les pseudos). Les cartes volent de la pioche à la main, de la main à la grille et de la grille à la défausse, et se retournent en route ; les coups de l'autre se voient de la même façon. Sans animation si le téléphone demande de réduire les animations.
 
 Une partie lancée depuis un tournoi du menu affiche le score du tournoi à la fin. Le détail est dans le README du menu.
+
+## Partie suivante et réactions
+- Votre coup joué, un bouton mène à la partie suivante où l'on vous attend, dans n'importe quel jeu : « Marie vous attend au Skyjo ». Il apparaît une à deux secondes après le coup, et aussi à la fin d'une partie. Les autres boîtes aux lettres sont relues toutes les 30 secondes tant que vous attendez.
+- Le visage à côté du dernier coup de l'autre ouvre six réactions. La réaction s'affiche en grand chez lui, puis reste en bulle près des scores jusqu'à son prochain coup. En toucher une autre la remplace. Aucune notification n'est envoyée, et l'autre doit avoir cette version pour la voir.
+- Une partie récupérée depuis une sauvegarde est remise à jour à sa première ouverture (détail dans le README du menu).
+
+Code commun : common/attente.js, common/reagir.js, common/garde.js, common/reprise.js.
+
+## Défi du jour
+Une manche seul, avec les mêmes cartes pour tout le monde (tirage calculé à partir de la date). Elle s'arrête quand toutes vos cartes sont visibles, ou après 15 tours ; les cartes encore cachées comptent alors. Une seule tentative par jour, reprise possible si vous quittez en route. Le défi ne compte ni dans les victoires ni pour les trophées de partie. « Partager » copie le score, sans montrer les cartes.
+
+## Classement de la semaine
+Du lundi au dimanche, entre les personnes avec qui vous avez joué en ligne.
+
+- Moyenne des scores par jour, la plus basse est en tête. Un jour manqué compte 30. Un jour que personne n'a joué ne compte pas, et le jour en cours n'est jamais compté comme manqué.
+- Le score du jour des autres reste caché (✓) tant que vous n'avez pas joué le vôtre.
+- Chaque téléphone dépose ses scores sur le serveur de notifications, chiffrés avec le code d'une partie jouée ensemble, et lit ceux des autres. Conservation : 21 jours. Douze codes au plus, trois par personne. Lecture à l'ouverture de l'accueil, puis toutes les cinq minutes.
+- Les personnes sont reconnues à leur pseudo. Deux adversaires qui ne se connaissent pas ne se voient pas entre eux : chacun a son propre classement.
+- Il faut le script du serveur à jour (worker.js du dépôt orapa-push).
+
+Code : common/semaine.js ; réglages `DEFI_TOURS` dans skyjo/engine.js et `MANQUE` dans common/semaine.js.

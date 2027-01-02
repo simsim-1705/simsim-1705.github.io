@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="0f7ea3a9">
+<meta name="build" content="16726158">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f172a" id="themeColor">
 <meta name="mobile-web-app-capable" content="yes">
@@ -200,6 +200,21 @@ body.ingame main{padding-top:0;padding-bottom:0}
 .recit .rePart{width:100%;margin-top:14px}
 .tourFin{display:flex;align-items:center;gap:12px}.tourFin p{flex:1;margin:0;font-weight:600}.tourFin button{flex:none}
 svg.avatar{flex:none;display:block;border-radius:50%}
+/* Mon coup joué : la partie suivante */
+#btnSuite:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;margin:8px 0;padding:8px 14px;text-align:left;font-weight:700;border-radius:14px}
+#btnSuite span{min-width:0;overflow-wrap:anywhere}#btnSuite .ic{flex:none;width:20px;height:20px}
+/* Réactions à un coup */
+.reaH{position:relative}.reaH>.rv,.reaH.reaM{padding-right:46px}
+.rea .reaB{position:absolute;right:8px;top:6px;width:36px;height:32px;min-height:0!important;padding:0;border-radius:16px;font-size:19px;line-height:1;display:grid;place-items:center}
+.rea .reaB::after{content:"";position:absolute;inset:-6px -8px}.rea .reaB .ic{width:20px;height:20px}
+.reaR{display:flex;gap:6px;margin-top:8px}.reaR button{flex:1;min-width:0;min-height:44px!important;padding:0;font-size:22px;line-height:1;border-radius:12px}.reaR button[aria-pressed=true]{outline:3px solid currentColor;outline-offset:-3px}
+#gameTop{position:relative}
+.reaBulle{position:absolute;right:2px;bottom:38px;min-height:0!important;height:30px;min-width:34px;padding:0 7px;border-radius:15px 15px 4px 15px;background:#fff!important;color:#14202B;font-size:18px;line-height:30px;box-shadow:0 3px 10px rgba(0,0,0,.35);z-index:6}
+.reaPop{position:fixed;left:50%;top:34%;z-index:70;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.reaPop b{font-size:84px;line-height:1.1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4))}.reaPop span{background:#14161F;color:#fff;padding:7px 14px;border-radius:18px;font-weight:600;white-space:nowrap;max-width:86vw;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:no-preference){.reaPop.va b{animation:reaVa 2.6s both}.reaPop.va span{animation:reaDit 2.6s both}}
+@keyframes reaVa{0%{transform:scale(.2) translateY(60px)}18%{transform:scale(1.18)}28%{transform:none}80%{transform:none;opacity:1}100%{transform:translateY(-40px);opacity:0}}
+@keyframes reaDit{0%,8%{opacity:0}20%,82%{opacity:1}100%{opacity:0}}
 /* ---------- Skyjo : cartes ---------- */
 :root{--j0:#0A6B72;--jd0:#07525A;--back1:#07525A;--back2:#0B767E}
 .sk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:362px;margin:0 auto}
@@ -263,6 +278,17 @@ svg.avatar{flex:none;display:block;border-radius:50%}
 .vol .cd{position:absolute;inset:0;width:auto;height:auto;font-size:inherit;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 8px 16px rgba(0,0,0,.3)}
 .vol .verso{transform:rotateY(180deg)}
 .cd.enVol{opacity:0!important}
+/* Défi du jour et classement de la semaine */
+.heroBtn.ghost{background:transparent;color:var(--ink,#14202B);box-shadow:inset 0 0 0 2px var(--ink,#14202B);margin-top:10px}#btnEndSem{margin-top:10px}
+#dailyInfo{min-height:0}
+.sem{padding:10px 0;border-top:1px solid var(--line)}.sem:first-child{border-top:0;padding-top:2px}
+.semT{display:flex;align-items:center;gap:10px}.semT>span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}.sem.moi .semT>span{font-weight:800}
+.semR{width:16px;text-align:center;font-weight:800;color:var(--muted)}.semM{font:800 20px/1 var(--tt)}
+.semC{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0 0 26px}.semC span{text-align:center;border-radius:8px;background:color-mix(in srgb,var(--text) 7%,transparent);padding:3px 0 4px}.semC i{display:block;font-style:normal;font-size:11px;line-height:1.3;color:var(--muted)}.semC b{display:block;font-size:14px;line-height:1.2}.semC .vide b{opacity:.45}
+#semNote{margin:10px 0 0;font-size:13.5px}#semAvant{margin:6px 0 0;font-weight:600}
+#game.seul{--ch:clamp(44px,calc((var(--h) - 340px - var(--sa)) / 3.5),94px)}#game.seul #piles{margin-top:auto}
+/* Le bouton de la partie suivante prend sa place sur les cartes, pour que tout tienne à l'écran. */
+#game:has(#btnSuite:not([hidden])){--ch:clamp(44px,calc((var(--h) - 402px - var(--sa)) / 5.4),94px)}
 </style>
 </head>
 <body>
@@ -286,6 +312,8 @@ svg.avatar{flex:none;display:block;border-radius:50%}
     <div class="heroCards" aria-hidden="true"><i class="cd v-neg">-2</i><i class="cd v-zero">0</i><i class="cd v-low">3</i><i class="cd v-mid">7</i><i class="cd v-high">12</i></div>
     <button class="heroBtn" id="btnPlayNow">Jouer</button>
   </div>
+  <div class="card" data-page="home" id="dailyCard"><h2 id="dailyTitle">Défi du jour</h2><p id="dailyInfo" style="margin:0 0 8px"></p><div class="row"><button class="main" id="btnDaily"></button><button id="btnDailyShare" hidden>Partager</button></div></div>
+  <div class="card" data-page="home" id="semCard"><h2>Classement de la semaine</h2><div id="semaine"></div><p class="muted" id="semNote"></p><p id="semAvant" hidden></p></div>
   <div class="card" id="installBox" data-page="home" hidden><p id="installTxt"></p><button id="btnInstall" hidden>Installer l'application</button></div>
   <p class="muted" data-page="home">Version personnelle non officielle, sans lien avec l'éditeur du jeu.</p>
   <div class="tabs" id="lobbyTabs" data-page="play" role="tablist"><button data-tab="online" role="tab">En ligne</button><button data-tab="direct" role="tab">En direct</button></div>
@@ -347,6 +375,7 @@ svg.avatar{flex:none;display:block;border-radius:50%}
       <table id="scoreTable"></table>
       <button class="heroBtn" id="btnNext">Manche suivante</button>
       <button class="heroBtn" id="btnRematch">Revanche</button>
+      <button class="heroBtn" id="btnEndSem" hidden>Classement de la semaine</button><button class="heroBtn ghost" id="btnEndShare" hidden>Copier pour Slack</button>
     </div>
     <div class="card tourFin" id="tourFin" hidden></div>
     <div class="card recit" id="recit" hidden></div>
@@ -401,6 +430,7 @@ svg.avatar{flex:none;display:block;border-radius:50%}
 <div id="help" hidden><div class="box">
   <h2>Aide</h2>
   <p>Chacun a 12 cartes en 4 colonnes, presque toutes cachées. Il faut avoir le total le plus bas. Les cartes vont de -2 à 12.</p>
+  <p><b>Défi du jour</b> : seul, une manche par jour avec les mêmes cartes pour tout le monde. Elle s'arrête quand toutes vos cartes sont visibles, ou après 15 tours : les cartes encore cachées comptent alors. Le classement de la semaine compare vos moyennes avec celles de vos adversaires.</p>
   <p><b>Début de manche</b> : retournez 2 cartes. À chaque manche, la plus forte somme commence.</p>
   <p><b>À votre tour</b>, au choix :</p>
   <ul>
@@ -442,6 +472,13 @@ function prng(seed){
 }
 // h : la plus forte somme commence à chaque manche. Les parties créées avant cette règle n'ont pas la marque et gardent l'ancienne.
 const makeDeal=(rnd,n,x)=>Object.assign({seed:randInt(2147483647,rnd),h:1},n===3?{n:3}:{},x?{x:1}:{});
+// Défi du jour : seul, une manche, les mêmes cartes pour tout le monde. t : nombre de tours au plus ; les cartes encore cachées comptent alors.
+const DEFI_TOURS=15;
+function dailyDeal(day){
+  const k='skyjo-defi-v1-'+day; let h=2166136261>>>0;
+  for(let i=0;i<k.length;i++) h=Math.imul(h^k.charCodeAt(i),16777619)>>>0;
+  return {seed:h&2147483647,h:1,n:1,t:DEFI_TOURS};
+}
 // 150 cartes : cinq -2, dix -1, quinze 0, dix de chaque valeur de 1 à 12.
 function fullDeck(ext){
   const d=[];
@@ -459,8 +496,8 @@ function startRound(s,n){
   s.peek=Object.fromEntries(s.roles.map(r=>[r,0])); s.pending=null;
 }
 function initState(deal){
-  const roles=ALL.slice(0,deal.n===3?3:2);
-  const s={seed:deal.seed,ext:!!deal.x,high:!!deal.h,roles,grid:{},totals:Object.fromEntries(roles.map(r=>[r,0])),rounds:[],starter:null,winner:null};
+  const roles=ALL.slice(0,deal.n===3?3:deal.n===1?1:2);
+  const s={seed:deal.seed,ext:!!deal.x,high:!!deal.h,tours:deal.t||0,roles,grid:{},totals:Object.fromEntries(roles.map(r=>[r,0])),rounds:[],starter:null,winner:null};
   startRound(s,1);
   return s;
 }
@@ -495,7 +532,7 @@ function endRound(s){
   s.roles.forEach(r=>{ s.totals[r]+=pts[r]; });
   s.rounds.push(Object.assign({n:s.round,closer:k,doubled},pts));
   s.starter=k; s.turn=null;
-  if(s.roles.some(r=>s.totals[r]>=LIMIT)){
+  if(s.tours||s.roles.some(r=>s.totals[r]>=LIMIT)){
     s.phase='end';
     const low=Math.min(...s.roles.map(r=>s.totals[r])), best=s.roles.filter(r=>s.totals[r]===low);
     s.winner=best.length>1?'draw':best[0];
@@ -506,6 +543,7 @@ function endTurn(s,r,move){
   if(cols.length) move.cols=cols;
   s.moves.push(move); s.drawn=null; s.mustFlip=false;
   if(!s.closer&&hidden(s,r)===0){ s.closer=r; move.closed=true; }
+  if(s.tours&&s.moves.length>=s.tours) s.closer=r;
   if(s.closer===nextRole(s,r)){ endRound(s); return; }   // chacun des autres a joué son dernier tour
   s.turn=nextRole(s,r);
 }
@@ -1248,6 +1286,191 @@ const Chat=(()=>{
   }
   return {init,receive,send,ping,open};
 })();
+// ---------- Réactions à un coup (commun aux jeux) ----------
+// Un symbole en réponse au dernier coup de l'autre, sans ouvrir la discussion ni envoyer de notification.
+const Reagir=(()=>{
+  const LISTE=[['👏','Bravo'],['😱','Ça alors'],['😂','Drôle'],['😤','Rageant'],['🍀','Quelle chance'],['❤️','Merci']];
+  const SMILEY='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14.500c2 2.700 6 2.700 8 0M9 9.500h.01M15 9.500h.01"/></svg>'.replace(/(\d)\.(\d)00/g,'$1.$2');
+  const dit=e=>(LISTE.find(x=>x[0]===e)||[])[1]||'';
+  let o=null, boite=null, rang=null, bouton=null, bulle=null, pop=null, t=0, ici='';
+  const vive=()=>!!(G.box&&!G.box.gone&&!G.lost);
+  const el=(n,c)=>{ const x=document.createElement(n); if(c) x.className=c; return x; };
+  // sig : identité du dernier coup de l'autre ('' : rien à commenter). hote : le bloc qui montre ce coup.
+  function place(hote,sig){
+    if(!o) return;
+    recues();
+    if(!hote||!sig||!vive()){ if(boite.parentNode){ boite.parentNode.classList.remove('reaH'); boite.remove(); } return; }
+    if(boite.parentNode!==hote){ if(boite.parentNode) boite.parentNode.classList.remove('reaH'); hote.append(boite); hote.classList.add('reaH'); rang.hidden=true; }
+    if(ici!==sig){ ici=sig; rang.hidden=true; }
+    const moi=G.reaOut&&G.reaOut.s===sig?G.reaOut.e:'', s=moi||'0';
+    if(bouton.dataset.s!==s){ bouton.dataset.s=s; if(moi) bouton.textContent=moi; else bouton.innerHTML=SMILEY; bouton.setAttribute('aria-label',moi?`Votre réaction : ${dit(moi)}. Changer`:'Réagir à ce coup'); }
+    bouton.setAttribute('aria-expanded',!rang.hidden);
+    for(const b of rang.children) b.setAttribute('aria-pressed',b.dataset.e===moi);
+  }
+  function envoie(e){
+    rang.hidden=true; if(!vive()||!ici) return;
+    if(!(G.reaOut&&G.reaOut.s===ici&&G.reaOut.e===e)){ G.reaOut={s:ici,e}; post({t:'rea',e}); commit(); }
+    place(boite.parentNode,ici);
+  }
+  function receive(m,src){
+    if(!dit(m.e)) return;
+    G.reaIn=(Array.isArray(G.reaIn)?G.reaIn:[]).filter(x=>x.f!==(src||'o')).concat({f:src||'o',e:m.e,n:o?o.mienne():'',vu:0});
+    recues();
+  }
+  // Les réactions à mon dernier coup restent sur le score ; elles s'effacent quand je rejoue.
+  function recues(){
+    const l=(Array.isArray(G.reaIn)?G.reaIn:[]).filter(x=>x.n===o.mienne()), txt=l.map(x=>x.e).join('');
+    bulle.hidden=!l.length||!o.inGame(); if(bulle.textContent!==txt) bulle.textContent=txt;
+    bulle.setAttribute('aria-label',l.map(x=>`${o.nom(x.f)} : ${dit(x.e)}`).join(', '));
+    const neuf=l.find(x=>!x.vu);
+    if(neuf&&o.inGame()&&!document.hidden&&!document.getElementById('splash')){ neuf.vu=1; save(); montre(neuf); }
+  }
+  function montre(x){
+    clearTimeout(t); pop.textContent=''; const a=el('b'), b=el('span'); a.textContent=x.e; b.textContent=`${o.nom(x.f)} : ${dit(x.e).toLowerCase()}`; pop.append(a,b);
+    pop.hidden=false; pop.classList.remove('va'); void pop.offsetWidth; pop.classList.add('va'); t=setTimeout(()=>{ pop.hidden=true; },2600);
+  }
+  // mienne : identité de mon dernier coup ; nom : pseudo d'après l'origine du message.
+  function init(x){
+    o=x; boite=el('div','rea'); rang=el('div','reaR'); bouton=el('button','reaB'); bouton.type='button'; rang.hidden=true; rang.setAttribute('role','group'); rang.setAttribute('aria-label','Réactions');
+    for(const [e,d] of LISTE){ const b=el('button'); b.type='button'; b.textContent=e; b.dataset.e=e; b.title=d; b.setAttribute('aria-label',d); b.onclick=ev=>{ ev.stopPropagation(); envoie(e); }; rang.append(b); }
+    bouton.onclick=ev=>{ ev.stopPropagation(); rang.hidden=!rang.hidden; bouton.setAttribute('aria-expanded',!rang.hidden); };
+    boite.append(bouton,rang);
+    bulle=el('button','reaBulle'); bulle.type='button'; bulle.hidden=true; bulle.onclick=()=>{ const l=(G.reaIn||[]).filter(y=>y.n===o.mienne()); if(l.length) montre(l[l.length-1]); };
+    document.getElementById('gameTop').append(bulle);
+    pop=el('div','reaPop'); pop.hidden=true; pop.setAttribute('role','status'); document.body.append(pop);
+    setInterval(()=>{ if(o.inGame()&&!document.hidden) recues(); },900);
+  }
+  return {LISTE,init,place,receive};
+})();
+// ---------- Sauvegarde automatique (commun au menu et aux jeux) ----------
+// Copie de toutes les données des jeux, compressée et chiffrée sur le téléphone avec un code que lui seul connaît,
+// puis déposée sur le serveur de notifications. Activée dans le menu ; faite par la page ouverte, menu ou jeu.
+const Garde=(()=>{
+  const KEY='menu-garde', ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789', LONG=16, H=3600000, te=new TextEncoder();
+  const lire=()=>{ try{ return JSON.parse(localStorage.getItem(KEY))||null; }catch(e){ return null; } };
+  const ecrire=v=>{ try{ if(v) localStorage.setItem(KEY,JSON.stringify(v)); else localStorage.removeItem(KEY); }catch(e){} };
+  const mienne=k=>/^(orapamine|indices2|skyjo|yams|menu)-/.test(k)&&!/-(push|notif|debug)$/.test(k);
+  function donnees(){ const d={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(mienne(k)) d[k]=localStorage.getItem(k); } }catch(e){} return d; }
+  const texte=()=>JSON.stringify({app:'nos-jeux',format:1,date:new Date().toISOString(),data:donnees()});
+  function code(n){ let c=''; while(c.length<n){ const v=crypto.getRandomValues(new Uint8Array(1))[0]; if(v<ALPHA.length*8) c+=ALPHA[v%ALPHA.length]; } return c; }
+  const joli=c=>c.replace(/(.{4})(?=.)/g,'$1-'), net=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const cles={};
+  async function cle(c,sel){
+    if(cles[sel+c]) return cles[sel+c];
+    const base=await crypto.subtle.importKey('raw',te.encode(c),'PBKDF2',false,['deriveBits']);
+    const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode(sel),iterations:100000},base,512));
+    return cles[sel+c]={key:await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']),id:[...bits.slice(32,48)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+  }
+  const tuyau=async(u,s)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(s)).arrayBuffer());
+  // Un octet d'en-tête : 1 si le contenu est compressé.
+  async function scelle(k,t){
+    let u=te.encode(t), z=0;
+    if('CompressionStream' in window){ u=await tuyau(u,new CompressionStream('gzip')); z=1; }
+    const plain=new Uint8Array(1+u.length); plain[0]=z; plain.set(u,1);
+    const iv=crypto.getRandomValues(new Uint8Array(12)), ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k.key,plain));
+    let s=''; for(const part of [iv,ct]) for(let i=0;i<part.length;i+=8192) s+=String.fromCharCode(...part.subarray(i,i+8192));
+    return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  async function ouvre(k,data){
+    const raw=Uint8Array.from(atob(data.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const p=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},k.key,raw.slice(12)));
+    return new TextDecoder().decode(p[0]?await tuyau(p.slice(1),new DecompressionStream('gzip')):p.slice(1));
+  }
+  const post=async b=>(await fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})).json();
+  const SEL='menu-garde-v1';
+
+  // Ce qu'une copie ancienne ferait perdre : une partie commencée, une revanche, une mine posée depuis.
+  function repere(){
+    const l=[];
+    for(const p of ['orapamine-','indices2-','skyjo-','yams-']){ let all={}; try{ all=JSON.parse(localStorage.getItem(p+'games'))||{}; }catch(e){}
+      for(const r of Object.values(all)) if(r&&r.G&&r.G.box) l.push([r.G.gid||r.gid,r.G.round||0,r.G.layout?1:0].join('.')); }
+    return l.sort().join();
+  }
+  let occupe=false;
+  // Une copie par jour, et une peu après chaque nouvelle partie. Renvoie '' si tout va bien, sinon la raison.
+  async function copie(force){
+    const g=lire(); if(!g||!g.code||occupe||!PUSH_URL) return '';
+    const now=Date.now(), r=repere(), age=now-(g.t||0);
+    if(!force&&!(age>20*H||(r!==g.r&&age>600000))) return '';
+    if(!force&&now-(g.essai||0)<600000) return '';
+    occupe=true; let err='';
+    try{
+      ecrire(Object.assign({},g,{essai:now}));
+      const k=await cle(g.code,SEL), t=texte(), o=await post({action:'gardePut',id:k.id,data:await scelle(k,t)});
+      if(!o.ok) err=/refus|inconnue/.test(o.error||'')?'le serveur ne connaît pas encore les sauvegardes':o.error||'copie refusée';
+    }catch(e){ err='serveur injoignable'; }
+    finally{ occupe=false; }
+    const n=lire(); if(!n||n.code!==g.code) return err;   // arrêtée entre-temps
+    ecrire(Object.assign(n,err?{err}:{t:now,r,err:''})); return err;
+  }
+  async function active(){ ecrire({code:code(LONG),t:0}); const e=await copie(true); if(e) ecrire(null); return e; }
+  async function arrete(){ const g=lire(); if(!g) return ''; try{ const k=await cle(g.code,SEL), o=await post({action:'gardeDel',id:k.id}); if(!o.ok) return o.error||'refusé'; }catch(e){ return 'serveur injoignable'; } ecrire(null); return ''; }
+  // Renvoie les copies lisibles, la plus récente d'abord.
+  async function cherche(c){
+    const k=await cle(c,SEL), o=await post({action:'gardeGet',id:k.id}), l=[];
+    for(const d of [o.data,o.avant]) if(d){ try{ const t=await ouvre(k,d); l.push({date:JSON.parse(t).date,t}); }catch(e){} }
+    return l;
+  }
+  function init(){ setTimeout(()=>copie(),4000); setInterval(()=>{ if(!document.hidden) copie(); },60000); }
+  return {KEY,LONG,lire,mienne,donnees,texte,code,joli,net,cle,scelle,ouvre,copie,active,arrete,cherche,init};
+})();
+// ---------- Partie reprise depuis une copie ancienne (commun aux jeux) ----------
+// Après une sauvegarde récupérée, mes coups joués depuis ne sont plus que dans la boîte aux lettres : on les relit avant d'envoyer quoi que ce soit.
+const Reprise=(()=>{
+  // Orapa : réponses refabriquées à l'identique en relisant les messages de l'autre.
+  const AUTO={rayRes:1,askRes:1,guessRes:1,reveal:1,start:1};
+  let file=null, reste=[], total=0, effet=null, rate=null, ordre=false, vain=0;
+  const gele=on=>{ for(const n of document.getElementById('game').children) if(n.id!=='gameTop') n.inert=on; };
+  const un=()=>{ const x=file.shift(); G.seqOut=x.q; if(effet(x.p)===false){ echec(); return false; } return true; };
+  // Retient un envoi pendant le rattrapage. Une réponse automatique est déjà dans la boîte : elle est seulement comptée.
+  function retient(p){
+    if(!file) return false;
+    if(!AUTO[p.t]){ reste.push(p); return true; }
+    while(file.length&&!AUTO[file[0].p.t]) if(!un()) return true;
+    const x=file.shift();
+    if(!x||x.p.t!==p.t){ echec(); return true; }
+    G.seqOut=x.q; if(p.t==='start') G.turn=x.p.first;
+    return true;
+  }
+  function echec(){ console.error('rattrapage impossible',file&&file[0]); file=null; reste=[]; gele(false); document.getElementById('toast').hidden=true; rate(); }
+  // Rejoue mes envois jusqu'à la prochaine réponse automatique.
+  function avance(){
+    if(!file) return;
+    // a : dernier message de l'autre que j'avais lu en envoyant celui-ci. Il donne l'ordre entre les deux journaux.
+    while(file&&file.length&&!AUTO[file[0].p.t]&&(!ordre||file[0].a<=G.lastRecv)) if(!un()) return;
+    if(file&&!file.length){
+      file=null; G.copie=false; gele(false); save();
+      const l=reste; reste=[]; l.forEach(post); commit(); render();
+      if(total) showToast('Partie remise à jour : vos derniers coups sont retrouvés.');
+    }
+  }
+  // Au démarrage de la boîte. Renvoie false si l'on ne peut pas encore envoyer (réseau absent).
+  async function debut(me,ouvre){
+    if(!G.copie) return true;
+    gele(true); showToast('Mise à jour de la partie…');
+    try{
+      const l=[]; let from=G.seqOut+1;
+      for(let n=0;n<40;n++){
+        const data=await fb('GET',`/g/${me.rh}/${role}`,undefined,`?orderBy=%22%24key%22&startAt=%22${pad6(from)}%22&limitToFirst=50`), ks=Object.keys(data||{}).sort(); let got=0;
+        for(const k of ks){ const q=parseInt(k,10); if(q!==from) break; const m=await ouvre(data[k],`${me.rh}|${role}|${k}`); l.push({q,p:m.p,a:m.a|0}); from++; got++; }
+        if(got<50) break;
+      }
+      if(BX!==me) return false;
+      file=l; total=l.length; reste=[]; vain=0; me.err=null; avance(); return true;
+    }catch(e){ me.err=e; return false; }
+  }
+  // Après chaque lecture réussie de la boîte : rien ne doit rester en attente longtemps.
+  function verifie(){ if(file&&++vain>3) echec(); }
+  // Effets communs à tous les jeux. Renvoie true si le message a été traité.
+  function commun(p){
+    if(p.t==='chat'){ G.chat=(G.chat||[]).concat({f:'me',x:p.x,t:Date.now()}).slice(-100); return true; }
+    if(p.t==='bye'){ if(G.box) G.box.byeSent=true; return true; }
+    if(p.t==='tour'){ Tournoi.receive(Object.assign({},p,{n:G.oppName})); return true; }
+    if(p.t==='ava'){ G.avaSent=p.a?p.a+p.c:''; return true; }
+    return ['hi','table','push','tro','rea'].includes(p.t);
+  }
+  return {retient,avance,debut,commun,verifie,init:o=>{ effet=o.effet; rate=o.rate; ordre=!!o.ordre; }};
+})();
 // ---------- Suivi des parties à distance (commun aux jeux) ----------
 // Notification qui nomme le joueur et le jeu, ouverture directe d'une partie, relance, pastille, nouvelle version.
 const KEEP_DAYS=30;   // une partie en ligne sans activité est gardée 30 jours
@@ -1358,6 +1581,7 @@ const Suivi=(()=>{
     btn=document.createElement('button'); btn.id='btnNudge'; btn.type='button'; btn.hidden=true; btn.style.cssText='display:block;width:100%;margin:0 0 12px';
     document.getElementById('statusCard').after(btn);
     setInterval(tick,1000); tick();
+    Attente.suivante(Object.assign({box:()=>BOX_URL},o));
     addEventListener('hashchange',readHash); readHash();
     if(navigator.serviceWorker) navigator.serviceWorker.addEventListener('message',e=>{ if(e.data&&e.data.ouvrir) open(String(e.data.ouvrir),!!e.data.chat); });
     const close=()=>{ if(!document.hidden&&navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r&&r.getNotifications&&r.getNotifications()).then(l=>(l||[]).forEach(n=>{ if(/turn|message/.test(n.tag)) n.close(); })).catch(()=>{}); };
@@ -1479,6 +1703,148 @@ function bilanHarvest(){
 }
 const pluriel=(n,w)=>`${n} ${w}${n>1?'s':''}`;
 const bilanText=(st,mot)=>Object.entries(st.vs||{}).sort((a,b)=>b[1].played-a[1].played).map(([k,v])=>`<br>${mot} ${cleanName(k.slice(2))} : ${pluriel(v.won,'victoire')}, ${pluriel(v.lost,'défaite')}${v.draw?', '+pluriel(v.draw,'égalité'):''}`).join('');
+// ---------- Les parties où l'on m'attend (commun au menu et aux jeux) ----------
+// Lit les parties en ligne de tous les jeux enregistrées sur ce téléphone, et leur boîte aux lettres sans rien consommer.
+const Attente=(()=>{
+  const te=new TextEncoder(), td=new TextDecoder(), pad=q=>String(q).padStart(6,'0');
+  const json=k=>{ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
+  const propre=t=>String(t||'').replace(/[<>&]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
+  const unb64=t=>{ t=t.replace(/-/g,'+').replace(/_/g,'/'); t+='==='.slice((t.length+3)%4); return Uint8Array.from(atob(t),c=>c.charCodeAt(0)); };
+  // Codenames Duo, Skyjo et Yams : le moteur de règles du jeu, lu dans sa page, dit à qui c'est.
+  const AUTRES=[{id:'codenames',prefix:'indices2-',path:'/codenames-duo/'},{id:'skyjo',prefix:'skyjo-',path:'/skyjo-duo/'},{id:'yams',prefix:'yams-',path:'/yams-duo/'}];
+  const PATHS={orapa:'/orapa-mine/',codenames:'/codenames-duo/',skyjo:'/skyjo-duo/',yams:'/yams-duo/'};
+  const nouvelles={}, tours={}, cles={}, moteurs={};
+  let base='', occupe=false;
+  async function cle(code,sel){
+    const id=sel+code; if(cles[id]) return cles[id];
+    const b=await crypto.subtle.importKey('raw',te.encode(code),'PBKDF2',false,['deriveBits']);
+    const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode(sel),iterations:100000},b,512));
+    return cles[id]={key:await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['decrypt']),rh:[...bits.slice(32,48)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+  }
+  async function get(path,query){
+    const ac=new AbortController(), to=setTimeout(()=>ac.abort(),12000);
+    try{ const r=await fetch(base+path+'.json'+(query||''),{cache:'no-store',signal:ac.signal}); if(!r.ok) throw new Error('HTTP '+r.status); return await r.json(); }
+    finally{ clearTimeout(to); }
+  }
+  // Messages déposés par un joueur après le dernier reçu.
+  async function lire(d,src,last){
+    const data=await get(`/g/${d.rh}/${src}`,`?orderBy=%22%24key%22&startAt=%22${pad(last+1)}%22&limitToFirst=50`), l=[];
+    for(const k of Object.keys(data||{}).sort()){
+      if(parseInt(k,10)<=last) continue;
+      const raw=unb64(data[k]);
+      l.push(JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12),additionalData:te.encode(`${d.rh}|${src}|${k}`)},d.key,raw.slice(12)))).p);
+    }
+    return l;
+  }
+  const effacee=async(d,role,G,msgs)=>!msgs.length&&G.seqOut>=1&&!(G.outbox||[]).some(x=>x.q===1)&&(await get(`/g/${d.rh}/${role}/${pad(1)}`))===null;
+
+  const orapa=()=>Object.values(json('orapamine-games')||{}).filter(r=>r&&r.G&&r.G.box&&r.G.box.code&&!r.G.box.gone);
+  async function guetteOrapa(rec){
+    const g=rec.G, d=await cle(g.box.code,'orapamine-box-v1'), msgs=await lire(d,rec.role==='host'?'guest':'host',g.lastRecv);
+    return {msgs,gone:await effacee(d,rec.role,g,msgs),at:g.lastRecv};
+  }
+  function aMoiOrapa(rec){
+    const g=rec.G, me=rec.role, them=me==='host'?'guest':'host', info=nouvelles[rec.gid];
+    if(info&&info.gone) return null;
+    let phase=g.phase, turn=g.turn, over=g.over, waiting=g.waiting, ready=g.ready, rulesOk=g.rulesOk, rematch=g.oppRematch&&!g.myRematch, start=false, name=g.oppName||'';
+    for(const m of (info&&info.at===g.lastRecv?info.msgs:[])){
+      if(m.t==='name') name=propre(m.name);
+      else if(m.t==='start'){ phase='play'; turn=m.first; }
+      else if(m.t==='ray'||m.t==='ask'||m.t==='guess'){ turn=me; waiting=false; }
+      else if(m.t==='rayRes'||m.t==='askRes'){ turn=them; waiting=false; }
+      else if(m.t==='guessRes'){ if(m.ok||m.out) over=true; else turn=them; waiting=false; }
+      else if(m.t==='reveal') over=true;
+      else if(m.t==='rematch') rematch=true;
+      else if(m.t==='ready') start=me==='host';
+    }
+    const mine=over?rematch:phase==='rules'?!rulesOk:phase==='setup'?(!ready||start):(turn===me&&!waiting);
+    return mine?{name:propre(name)||'Partie en ligne',rematch:over}:null;
+  }
+  async function moteur(g){
+    if(!moteurs[g.id]){
+      const html=await (await fetch(g.path+'index.html',{cache:'no-store'})).text();
+      const a=html.indexOf('// ==== LOGIC START'), b=html.indexOf('// ==== LOGIC END');
+      if(a<0||b<0) throw new Error('moteur introuvable');
+      moteurs[g.id]=new Function(html.slice(a,b)+'\nreturn {replay,canAct:typeof canAct==="function"?canAct:null};')();
+    }
+    return moteurs[g.id];
+  }
+  function parties(g){
+    const all=Object.assign({},json(g.prefix+'games')||{}), s=json(g.prefix+'save');
+    if(s&&s.G&&s.G.box&&!all[s.G.gid]) all[s.G.gid]=s;
+    return Object.values(all).filter(r=>r&&r.G&&r.G.box&&r.G.box.code&&!r.G.box.gone);
+  }
+  async function guette(g,s){
+    const G=s.G, E=await moteur(g); if(!E.canAct) return null;
+    const table=G.seats===3, them=table?['host','guest','third'].filter(r=>r!==s.role):[s.role==='host'?'guest':'host'], d=await cle(G.box.code,g.prefix+'box-v1');
+    let deal=G.deal, events=(G.events||[]).slice(), round=G.round, rematch=G.rem&&G.rem.opp;
+    const msgs=[]; for(const src of them) msgs.push(...await lire(d,src,table?((G.recv||{})[src]||0):G.lastRecv));
+    if(await effacee(d,s.role,G,msgs)) return null;
+    // Les donnes d'abord : à trois, les journaux arrivent séparément.
+    msgs.forEach(m=>{ if(m.t==='setup'&&m.r>=round){ round=m.r; deal=m.deal; events=[]; rematch=false; } });
+    (G.early||[]).filter(x=>x.r===round).forEach(x=>msgs.push({t:'ev',r:x.r,e:x.e}));
+    msgs.forEach(m=>{
+      if(m.t==='ev'&&m.r===round){ if(!events.some(x=>x.by===m.e.by&&x.n===m.e.n)) events.push(m.e); }
+      else if(m.t==='rematch'&&m.r===round) rematch=true;
+    });
+    if(!deal) return null;
+    const st=E.replay(deal,events);
+    if(st.phase==='end') return rematch&&!(G.rem&&G.rem.me)?'Revanche proposée':null;
+    return E.canAct(st,s.role)?'À vous de jouer':null;
+  }
+  // Toutes les parties en ligne : le nom de l'autre, et s'il m'attend (d'après la dernière lecture).
+  function liste(){
+    const l=orapa().map(rec=>{ const x=aMoiOrapa(rec); return {g:'orapa',gid:rec.G.gid||rec.gid,at:rec.t||0,name:propre(rec.G.oppName)||(x&&x.name)||'Partie en ligne',turn:x?(x.rematch?'Revanche proposée':'À vous de jouer'):''}; });
+    for(const g of AUTRES) for(const rec of parties(g)){
+      const trio=rec.G.seats===3, names=trio?Object.entries(rec.G.names||{}).filter(([r])=>r!==rec.role).map(([,n])=>propre(n)).filter(Boolean).join(' et '):propre(rec.G.oppName);
+      l.push({g:g.id,gid:rec.G.gid,at:rec.t||0,trio,name:names||(trio?'Partie à trois':'Partie en ligne'),turn:tours[g.id+rec.G.box.code]||''});
+    }
+    return l;
+  }
+  // Relit les boîtes aux lettres ; suite est appelé après chaque partie lue. sauf : la partie à l'écran.
+  async function lis(suite,sauf){
+    if(occupe||!base||document.hidden) return false;
+    occupe=true;
+    try{
+      for(const rec of orapa()){ if((rec.G.gid||rec.gid)===sauf) continue; try{ nouvelles[rec.gid]=await guetteOrapa(rec); }catch(e){} if(suite) suite(); }
+      for(const g of AUTRES) for(const rec of parties(g)){ if(rec.G.gid===sauf) continue; try{ tours[g.id+rec.G.box.code]=await guette(g,rec); }catch(e){} if(suite) suite(); }
+      return true;
+    } finally { occupe=false; }
+  }
+
+  // ---------- Dans un jeu : mon coup joué, le chemin vers la partie suivante ----------
+  const AU={orapa:'à Orapa Mine',codenames:'à Codenames Duo',skyjo:'au Skyjo',yams:'au Yams'};
+  function suivante(o){
+    const b=document.createElement('button'); b.id='btnSuite'; b.type='button'; b.className='main'; b.hidden=true;
+    const t=document.createElement('span'); b.append(t); b.insertAdjacentHTML('beforeend','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>');
+    const $=id=>document.getElementById(id);
+    // Sous l'état de la partie ; à la fin, sous la carte de résultat.
+    const range=()=>{ const ref=$('endCard')&&!$('endCard').hidden?$('endCard'):$('ligne')||$('statusCard'); if(b.previousElementSibling!==ref) ref.after(b); };
+    range();
+    let libre=0, lu=0;
+    // Seulement quand je n'ai plus rien à faire dans la partie en ligne affichée.
+    const repos=()=>o.inGame()&&!!G.box&&!G.lost&&(!!G.box.gone||!o.mine());
+    function montre(){
+      const l=repos()&&lu?liste().filter(x=>x.turn&&x.gid!==G.gid).sort((a,c)=>a.at-c.at):[], x=l[0];
+      b.hidden=!x; if(!x) return; range();
+      const qui=/^Partie/.test(x.name)?'On':x.name, pl=x.trio&&/ et /.test(x.name), reste=l.length-1;
+      t.textContent=(/^Rev/.test(x.turn)?`${qui} ${pl?'proposent':'propose'} une revanche ${AU[x.g]}`:`${qui} vous ${pl?'attendent':'attend'} ${AU[x.g]}`)+(reste?`, et ${reste} autre${reste>1?'s':''} partie${reste>1?'s':''}`:'');
+      b.onclick=()=>{
+        try{ save(); if(sessionStorage.getItem('depuis-menu')) sessionStorage.setItem('depuis-menu',PATHS[x.g]); }catch(e){}
+        const h='#ouvrir='+x.gid;
+        if(location.pathname.startsWith(PATHS[x.g])) location.hash=h; else location.href=PATHS[x.g]+location.search+h;
+      };
+    }
+    setInterval(async()=>{
+      if(!repos()||document.hidden){ libre=0; lu=0; if(!b.hidden) b.hidden=true; return; }
+      const now=Date.now(); if(!libre) libre=now;
+      // Une seconde et demie pour laisser partir le coup, puis une lecture toutes les 30 secondes.
+      if(now-libre>1500&&now-lu>30000&&o.box()){ base=o.box(); lu=now; await lis(montre,G.gid); }
+      montre();
+    },700);
+  }
+  return {AUTRES,AU,orapa,parties,aMoiOrapa,tours,liste,lis,suivante,init:u=>{ base=u||''; }};
+})();
 // ---------- Journal des parties terminées (commun au menu et aux jeux) ----------
 // Une ligne par partie finie contre quelqu'un, gardée sur ce téléphone. Sert aux fiches des adversaires.
 const Journal=(()=>{
@@ -1891,7 +2257,7 @@ const store={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}}
 const SLOT=new URLSearchParams(location.search).get('slot')||'';
 const SAVE_KEY=P+'save'+(SLOT?'-'+SLOT:'');
 
-const blank=()=>({gid:null,met:false,seqOut:0,lastRecv:0,outbox:[],round:0,deal:null,events:[],rem:{me:false,opp:false},seats:2,ext:false,names:{},eps:{},recv:{},early:[],votes:{},byes:{},oppName:'',sentName:'',myPush:'',chat:[],chatNew:0,nudged:0,troSent:'',avaSent:'',tour:null,troN:null,vu:'',myPushKeys:false,oppKeys:null,epKeys:{},oppPush:'',box:null,p2p:null,statsDone:false,lost:false});
+const blank=()=>({gid:null,met:false,seqOut:0,lastRecv:0,outbox:[],round:0,deal:null,events:[],rem:{me:false,opp:false},seats:2,ext:false,names:{},eps:{},recv:{},early:[],votes:{},byes:{},oppName:'',sentName:'',myPush:'',chat:[],chatNew:0,nudged:0,troSent:'',reaOut:null,reaIn:[],copie:false,avaSent:'',tour:null,troN:null,vu:'',daily:null,myPushKeys:false,oppKeys:null,epKeys:{},oppPush:'',box:null,p2p:null,statsDone:false,lost:false});
 let G=blank(), role=null, conn=null, peer=null, online=false, helloOk=false, helloSent=false, sentUpTo=Infinity, connMet=false;
 let sel=null;
 
@@ -1914,7 +2280,8 @@ function sendName(){
 
 // ---------- Deux ou trois joueurs (trois : en ligne seulement) ----------
 const three=()=>G.seats===3;
-const seatsList=()=>ALL.slice(0,three()?3:2);
+const solo=()=>G.seats===1;
+const seatsList=()=>ALL.slice(0,three()?3:solo()?1:2);
 // Les autres, dans l'ordre du tour à partir de moi.
 const others=()=>{ const l=seatsList(), i=l.indexOf(role); return l.slice(i+1).concat(l.slice(0,i)); };
 const nameOf=r=>r===role?'Vous':three()?(G.names[r]||`Joueur ${ALL.indexOf(r)+1}`):Opp();
@@ -1937,7 +2304,7 @@ function tell(text){ const c=$('dlgCancel'); c.hidden=true; askConfirm(text,'Com
 // ---------- Messagerie fiable (reprise d'Orapa Mine) ----------
 // Chaque message porte un numéro (q) et l'acquittement du dernier reçu (a). L'état et la file d'envoi sont
 // sauvegardés AVANT tout envoi ; les messages déjà traités sont ignorés.
-function post(p){ G.outbox.push({q:++G.seqOut,p}); }
+function post(p){ if(!Reprise.retient(p)) G.outbox.push({q:++G.seqOut,p}); }
 function flush(){
   if(G.lost) return;
   if(G.box){ boxFlush(); return; }
@@ -1987,6 +2354,7 @@ function handleMsg(m,src){
   } else if(m.t==='name'){ if(three()) G.names[src]=cleanName(m.name); else G.oppName=cleanName(m.name);
   } else if(m.t==='tro'){ Trophees.receive(m,three()?G.names[src]:G.oppName);
   } else if(m.t==='ava'){ Avatar.receive(m,three()?G.names[src]:G.oppName);
+  } else if(m.t==='rea'){ Reagir.receive(m,src);
   } else if(m.t==='tour'){ Tournoi.receive(m);
   } else if(m.t==='chat'){ Chat.receive(m,src);
   } else if(m.t==='push'){ const ep=typeof m.ep==='string'&&m.ep.length<1000&&m.ep.startsWith('https://')?m.ep:'';
@@ -2194,6 +2562,8 @@ async function boxStart(){
   const d=await boxDerive(G.box.code);
   if(BX!==me) return;
   me.key=d.key; me.rh=d.rh;
+  // Partie récupérée d'une copie : mes coups joués depuis sont relus d'abord.
+  if(!await Reprise.debut(me,(s,aad)=>boxOpen(me.key,s,aad))){ if(BX===me){ boxRender(); me.timer=setTimeout(()=>{ if(BX===me) boxStart(); },6000); } return; }
   const loop=async()=>{
     if(BX!==me) return;
     if(!document.hidden||notifOn()) await boxPoll();
@@ -2417,12 +2787,13 @@ $('btnBoxBye').onclick=async()=>{
 };
 
 // ---------- Sauvegarde, reprise, export ----------
-const PERSIST=['ext','seats','names','eps','recv','early','votes','byes','oppName','sentName','gid','met','seqOut','lastRecv','outbox','round','deal','events','rem','box','p2p','statsDone','myPush','oppPush','chat','chatNew','nudged','troSent','avaSent','tour','troN','vu','myPushKeys','oppKeys','epKeys'];
+const PERSIST=['ext','seats','names','eps','recv','early','votes','byes','oppName','sentName','gid','met','seqOut','lastRecv','outbox','round','deal','events','rem','box','p2p','statsDone','myPush','oppPush','chat','chatNew','nudged','troSent','reaOut','reaIn','copie','avaSent','tour','troN','vu','daily','myPushKeys','oppKeys','epKeys'];
 function save(){
   if(!role||!G.gid||G.lost) return;
   const d={}; PERSIST.forEach(k=>{d[k]=G[k];});
   const rec={version:VERSION,t:Date.now(),role,G:d};
-  if(G.box) stashDirect(); else store.del(directKey());
+  if(G.box||G.daily) stashDirect(); else store.del(directKey());
+  if(G.daily) store.set(DAILY,JSON.stringify(rec));
   if(!store.set(SAVE_KEY,JSON.stringify(rec))||!keepGame(rec)) showToast('Sauvegarde impossible dans ce navigateur.');
 }
 function loadSave(){ try{ const s=JSON.parse(store.get(SAVE_KEY)); return s&&s.G&&s.role?s:null; }catch(e){ return null; } }
@@ -2446,7 +2817,7 @@ function showResume(){
 }
 $('btnResume').onclick=()=>{ const s=loadDirect(); if(s&&s.version===VERSION){ store.set(SAVE_KEY,JSON.stringify(s)); restore(s); } };
 $('btnDropSave').onclick=async()=>{ if(await askConfirm('Supprimer la partie sauvegardée sur cet appareil ?','Supprimer')){ dropDirect(); showResume(); } };
-const exportText=()=>{ const s=loadSave()||loadDirect(); return s?JSON.stringify({app:'skyjo',format:1,save:s}):null; };
+const exportText=()=>{ const c=loadSave(), s=c&&!c.G.daily?c:loadDirect(); return s?JSON.stringify({app:'skyjo',format:1,save:s}):null; };
 const warnKey=()=>askConfirm('Ce fichier contient les cartes cachées. Ne l\'envoyez pas à l\'autre joueur.','Exporter');
 async function doExport(say){
   const txt=exportText(); if(!txt){ say('Aucune partie à exporter.'); return; }
@@ -2494,6 +2865,11 @@ const results=(s,me,g)=>s.roles.filter(r=>r!==me).map(r=>{ const a=s.totals[me],
 const entree=(s,me,g)=>({s:s.totals[me],c:s.ext?'x':'',o:results(s,me,g).map((x,i)=>({n:x.name,r:x.res,s:s.totals[s.roles.filter(r=>r!==me)[i]]}))});
 function recordEnd(s){
   if(G.statsDone) return;
+  if(G.daily){
+    const st=loadStats(); G.statsDone=true; Trophees.ended(lastAt(G));
+    st.daily=st.daily||{}; if(!st.daily[G.daily]) st.daily[G.daily]={score:s.totals[role],tours:s.moves.length,cols:s.moves.reduce((n,m)=>n+(m.cols?m.cols.length:0),0)};
+    store.set(STATS,JSON.stringify(st)); save(); Semaine.rafraichis(true); return;
+  }
   const id=G.gid+'#'+G.round, st=loadStats(); G.statsDone=true;
   if(s.winner===role&&s.totals[role]<50) Trophees.win('s3');
   Trophees.ended(G.events.reduce((m,e)=>Math.max(m,e.t||0),0));
@@ -2508,9 +2884,126 @@ function recordEnd(s){
   }
   save();
 }
+// ---------- Défi du jour : une manche seul, les mêmes cartes pour tout le monde ----------
+const DAILY=P+'daily';
+const dayKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const jourCourt=k=>`${k.slice(8)}/${k.slice(5,7)}`, jours=n=>`${n} jour${n>1?'s':''}`, points=n=>`${n} point${Math.abs(n)>1?'s':''}`;
+function loadDaily(){ try{ const s=JSON.parse(store.get(DAILY)); return s&&s.G&&s.G.daily===dayKey(new Date())&&s.version===VERSION?s:null; }catch(e){ return null; } }
+function dailyStreak(st){
+  const l=st.daily||{}, d=new Date(); if(!l[dayKey(d)]) d.setDate(d.getDate()-1);
+  let n=0; while(l[dayKey(d)]){ n++; d.setDate(d.getDate()-1); } return n;
+}
+function renderDaily(){
+  const st=loadStats(), day=dayKey(new Date()), r=(st.daily||{})[day], n=dailyStreak(st), run=loadDaily(), pris=run&&run.G.events.length;
+  $('dailyTitle').textContent=`Défi du jour · ${jourCourt(day)}`;
+  $('dailyInfo').textContent=(r?`${points(r.score)} en ${r.tours} tours.`:pris?'Manche commencée.':`Une manche seul, en ${DEFI_TOURS} tours au plus. Les mêmes cartes pour tout le monde.`)+(n?` Série : ${jours(n)}.`:'');
+  $('btnDaily').textContent=r?'Revoir ma manche':pris?'Continuer':'Jouer le défi';
+  $('btnDaily').hidden=!!r&&!run; $('btnDailyShare').hidden=!r;
+  Semaine.rend();
+}
+// Rien n'y dévoile les cartes.
+function dailyText(day){
+  const st=loadStats(), r=(st.daily||{})[day], n=dailyStreak(st); if(!r) return '';
+  return `🃏 Skyjo, défi du ${jourCourt(day)}\n${points(r.score)} en ${r.tours} tours${r.cols?`, ${r.cols} colonne${r.cols>1?'s':''} retirée${r.cols>1?'s':''}`:''}${n?` · 🔥 ${n}`:''}`;
+}
+async function dailyShare(day){
+  const t=dailyText(day); if(!t) return;
+  try{ await navigator.clipboard.writeText(t); showToast('Copié. Collez-le dans Slack.'); }
+  catch(e){ try{ await navigator.share({text:t}); }catch(_){ showToast(t); } }
+}
+$('btnDaily').onclick=async()=>{
+  const run=loadDaily(); stashDirect();
+  if(run){ store.set(SAVE_KEY,JSON.stringify(run)); restore(run); return; }
+  if((loadStats().daily||{})[dayKey(new Date())]) return;
+  await newSession('host',true);
+  G.seats=1; G.ext=false; G.daily=dayKey(new Date()); G.gid='defi-'+G.daily; G.deal=dailyDeal(G.daily); showGame(); commit();
+};
+$('btnDailyShare').onclick=()=>dailyShare(dayKey(new Date()));
+$('btnEndShare').onclick=()=>{ if(G.daily) dailyShare(G.daily); };
+$('btnEndSem').onclick=()=>$('btnHome').onclick();
+// ---------- Classement de la semaine (défi du jour du Skyjo) ----------
+// Chaque téléphone dépose ses scores de la semaine, chiffrés avec le code d'une partie jouée ensemble, et lit ceux des autres.
+const Semaine=(()=>{
+  const KEY=P+'semaine', SEL='skyjo-semaine-v1', MANQUE=30, MAX=12, JOURS=['L','M','M','J','V','S','D'], NOMS=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'], te=new TextEncoder();
+  const lire=()=>{ try{ return JSON.parse(store.get(KEY))||{}; }catch(e){ return {}; } }, ecrire=v=>store.set(KEY,JSON.stringify(v));
+  const decale=(k,n)=>{ const d=new Date(k+'T12:00:00'); d.setDate(d.getDate()+n); return dayKey(d); };
+  const lundi=d=>{ const x=new Date(d); x.setDate(x.getDate()-(x.getDay()+6)%7); return dayKey(x); };
+  const jours7=w=>[0,1,2,3,4,5,6].map(n=>decale(w,n));
+  const cn=n=>cleanName(n).toLocaleLowerCase('fr');
+  const miens=w=>{ const l=loadStats().daily||{}; return Object.fromEntries(jours7(w).filter(k=>l[k]).map(k=>[k,l[k].score])); };
+  // Les parties en commun les plus récentes avec chaque personne, trois au plus.
+  function places(){
+    const by={}; for(const p of Amis.people()) for(const c of p.list.slice(0,3)){ const k=c.code+':'+c.me; (by[k]||(by[k]={code:c.code,me:c.me,t:c.t,l:[]})).l.push({them:c.them,name:c.name}); }
+    return Object.values(by).sort((a,b)=>b.t-a.t).slice(0,MAX);
+  }
+  const poste=async b=>(await fetch(PUSH_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})).json();
+  const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''), unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  async function depose(w){
+    const d=miens(w), l=places(), sig=w+JSON.stringify(d)+myName()+l.map(x=>x.code).join(); if(!Object.keys(d).length||!l.length||lire().pub===sig) return;
+    let ok=true;
+    for(const p of l){
+      const k=await Garde.cle(p.code,SEL), iv=crypto.getRandomValues(new Uint8Array(12)), aad=te.encode(k.id+w+p.me);
+      const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},k.key,te.encode(JSON.stringify({n:myName(),d})))), u=new Uint8Array(12+ct.length); u.set(iv); u.set(ct,12);
+      if(!(await poste({action:'semPut',id:k.id,day:w,who:p.me,data:b64(u)})).ok) ok=false;
+    }
+    if(ok) ecrire(Object.assign(lire(),{pub:sig}));
+  }
+  async function releve(w){
+    const out={};
+    for(const p of places()) for(const o of p.l){
+      const k=await Garde.cle(p.code,SEL), r=await poste({action:'semGet',id:k.id,day:w,who:o.them}); if(!r.ok) throw new Error(r.error||'serveur'); if(!r.data) continue;
+      try{
+        const raw=unb64(r.data), m=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12),additionalData:te.encode(k.id+w+o.them)},k.key,raw.slice(12))));
+        const ok=jours7(w), d=Object.fromEntries(Object.entries(m.d||{}).filter(([j,v])=>ok.includes(j)&&Number.isInteger(v)&&Math.abs(v)<200)), x=out[cn(o.name)]||(out[cn(o.name)]={n:cleanName(o.name),d:{}}); Object.assign(x.d,d);
+      }catch(e){}
+    }
+    return out;
+  }
+  let occupe=false, vu=0;
+  async function rafraichis(force){
+    if(occupe||!PUSH_URL||document.hidden||(!force&&Date.now()-vu<300000)) return;
+    occupe=true; vu=Date.now();
+    try{
+      const w=lundi(new Date()), av=decale(w,-7); await depose(w);
+      let s=lire(); if(s.w!==w){ await depose(av); s=Object.assign(lire(),{w,l:{},avant:{w:av,l:await releve(av)}}); ecrire(s); }
+      const l=await releve(w); ecrire(Object.assign(lire(),{l}));
+    }catch(e){ vu=Date.now()-240000; }
+    finally{ occupe=false; }
+    rend();
+  }
+  // Moyenne par jour, la plus basse gagne. Un jour que personne n'a joué ne compte pas ; un jour manqué compte MANQUE.
+  function classement(w,autres){
+    const auj=dayKey(new Date()), moi=miens(w), gens=[{n:myName()||'Vous',moi:true,d:moi},...Object.values(autres||{}).filter(x=>Object.keys(x.d).length&&cn(x.n)!==cn(myName()))];
+    const js=jours7(w), joues=js.filter(j=>j<=auj&&gens.some(g=>g.d[j]!==undefined));
+    return gens.map(g=>{
+      // Le score du jour des autres reste caché tant que je n'ai pas joué.
+      const cache=!g.moi&&g.d[auj]!==undefined&&moi[auj]===undefined, l=joues.filter(j=>j!==auj||(g.d[j]!==undefined&&!cache)).map(j=>g.d[j]===undefined?MANQUE:g.d[j]);
+      return {n:g.n,moi:!!g.moi,cases:js.map(j=>j>auj?'':g.d[j]!==undefined?(j===auj&&cache?'✓':String(g.d[j])):joues.includes(j)&&j!==auj?'–':''),moy:l.length?l.reduce((a,b)=>a+b,0)/l.length:null};
+    }).filter(g=>g.moi||g.cases.some(Boolean)).sort((a,b)=>(a.moy===null)-(b.moy===null)||a.moy-b.moy);
+  }
+  const un=v=>v===null?'':v.toFixed(1).replace('.',',').replace(',0','');
+  function rend(){
+    const box=$('semaine'); if(!box) return; const s=lire(), w=lundi(new Date()), l=classement(w,s.w===w?s.l:{}), seul=l.length<2;
+    box.textContent=''; if(!seul||l[0].moy!==null) l.forEach((g,i)=>{
+      const d=el('div','sem'+(g.moi?' moi':'')), t=el('div','semT'), c=el('div','semC');
+      t.append(el('b','semR',g.moy===null?'':String(i+1))); t.insertAdjacentHTML('beforeend',Avatar.svg(g.moi?Avatar.mine():Avatar.of(g.n),g.n,32)); t.append(el('span','',g.moi?'Vous':g.n),el('b','semM',un(g.moy)));
+      g.cases.forEach((v,j)=>{ const x=el('span',v?'':'vide'); x.append(el('i','',JOURS[j]),el('b','',v||'·')); x.setAttribute('aria-label',`${NOMS[j]} : ${v==='–'?'manqué':v==='✓'?'joué':v||'rien'}`); c.append(x); });
+      d.append(t,c); box.append(d);
+    });
+    $('semNote').textContent=seul?(Amis.people().length?"Vos adversaires apparaîtront ici dès qu'ils auront joué un défi cette semaine.":'Les joueurs de vos parties en ligne apparaîtront ici.'):`Moyenne par jour, la plus basse est en tête. Un jour manqué compte ${MANQUE}.`;
+    const a=s.avant&&s.avant.w===decale(w,-7)?classement(s.avant.w,s.avant.l).filter(x=>x.moy!==null):[];
+    $('semAvant').hidden=a.length<2; if(a.length>1) $('semAvant').textContent=`Semaine dernière, ${a[0].moy===a[1].moy?'égalité en tête':'gagnée par '+(a[0].moi?'vous':a[0].n)} : ${un(a[0].moy)} de moyenne.`;
+  }
+  return {rafraichis,rend,classement,lundi,MANQUE};
+})();
+
+function dailyStats(st){
+  const l=Object.values(st.daily||{}).map(x=>x.score); if(!l.length) return '';
+  return `<br>Défis du jour : ${l.length}, moyenne ${(l.reduce((a,b)=>a+b,0)/l.length).toFixed(1).replace('.',',')}, record ${Math.min(...l)}, série ${jours(dailyStreak(st))}`;
+}
 function renderStats(){
   const st=loadStats();
-  $('stats').innerHTML=`<p>Parties terminées : ${st.games}<br>Victoires : ${st.wins}<br>Défaites : ${st.losses}<br>Égalités : ${st.draws}<br>Meilleur total : ${st.best===null?'aucun':st.best}<br>Total moyen : ${st.games?(st.sum/st.games).toFixed(1).replace('.',','):'aucun'}${bilanText(st,'Contre')}</p>`;
+  $('stats').innerHTML=`<p>Parties terminées : ${st.games}<br>Victoires : ${st.wins}<br>Défaites : ${st.losses}<br>Égalités : ${st.draws}<br>Meilleur total : ${st.best===null?'aucun':st.best}<br>Total moyen : ${st.games?(st.sum/st.games).toFixed(1).replace('.',','):'aucun'}${dailyStats(st)}${bilanText(st,'Contre')}</p>`;
 }
 $('btnStatsReset').onclick=async()=>{ if(await askConfirm('Effacer les statistiques ?','Effacer')){ store.del(STATS); Journal.drop('skyjo'); renderStats(); } };
 
@@ -2613,6 +3106,7 @@ window.addEventListener('online',()=>{ boxFlush(); boxPoll(); });
 // ---------- Actions ----------
 // Manches terminées depuis le dernier affichage, quel que soit le joueur qui les a fermées.
 function troRounds(s){
+  if(G.daily) return;
   if(!G.troN) G.troN={r:G.round,n:s.rounds.length};
   if(G.troN.r!==G.round) G.troN={r:G.round,n:0};
   for(const x of s.rounds.slice(G.troN.n)){
@@ -2624,20 +3118,20 @@ function troRounds(s){
 function act(e){
   const s=state(); if(!s||G.lost) return false;
   Object.assign(e,{by:role,n:1+G.events.reduce((m,x)=>Math.max(m,x.n),0),t:Date.now()});
-  const moved=s.moves.length, oth=other(role), had=canAct(s,oth), busy=Object.fromEntries(others().map(r=>[r,canAct(s,r)]));
+  const moved=s.moves.length, oth=solo()?role:other(role), had=canAct(s,oth), busy=Object.fromEntries(others().map(r=>[r,canAct(s,r)]));
   if(!apply(s,e)) return false;
   const after=s;
   // Prévenir l'autre seulement quand ce coup lui donne la main, termine la partie, ou l'attend.
-  const ping=(!had&&canAct(after,oth))||after.phase==='end'||(e.k==='next'||((e.k==='flip'||e.k==='peek')&&!after.peek[role]&&after.phase==='flip'&&flipped(after,role)===2&&canAct(after,oth)));
+  const ping=!solo()&&(!had&&canAct(after,oth))||after.phase==='end'||(e.k==='next'||((e.k==='flip'||e.k==='peek')&&!after.peek[role]&&after.phase==='flip'&&flipped(after,role)===2&&canAct(after,oth)));
   const list=three()&&others().filter(r=>(!busy[r]&&canAct(after,r))||after.phase==='end'||e.k==='next'||((e.k==='flip'||e.k==='peek')&&!after.peek[role]&&after.phase==='flip'&&flipped(after,role)===2&&canAct(after,r)));
-  G.events.push(e); post({t:'ev',r:G.round,e,ping:three()?(list.length?list:false):ping});
+  G.events.push(e); if(!solo()) post({t:'ev',r:G.round,e,ping:three()?(list.length?list:false):ping});
   const m=after.moves[after.moves.length-1], x=after.rounds[after.rounds.length-1];
   Trophees.played('skyjo');
-  if(m&&m.by===role&&m.cols&&after.moves.length>moved){
+  if(!G.daily&&m&&m.by===role&&m.cols&&after.moves.length>moved){
     Trophees.win('s1');
     if(after.moves.reduce((t,y)=>t+(y.by===role&&y.cols?y.cols.length:0),0)>=2) Trophees.win('sH');
   }
-  if(after.phase==='end') Sons.play(after.winner===role?'gagne':after.winner==='draw'?'bien':'perdu');
+  if(after.phase==='end') Sons.play(solo()?'bien':after.winner===role?'gagne':after.winner==='draw'?'bien':'perdu');
   else if(after.phase==='roundEnd') Sons.play(x&&after.roles.every(r=>x[role]<=x[r])?'bien':'ecrit');
   else Sons.play(m&&m.by===role&&m.cols&&['take','keep','turn','peek'].includes(e.k)&&!isTurn(after,role)?'bien':'carte');
   sel=null; commit(); render();
@@ -2797,6 +3291,12 @@ function scoreTable(s){
 }
 // Le fil de la partie : les totaux manche après manche, le tournant et la meilleure manche.
 function recit(s,moi){
+  if(solo()){
+    // Au défi du jour : la valeur réelle de la grille après chaque tour.
+    const x=initState(G.deal), vrai=()=>x.grid[role].reduce((t,c)=>t+(c.gone?0:val(c.v)),0), p=[vrai()]; let top=null;
+    G.events.slice().sort(evOrder).forEach(e=>{ const n=x.moves.length; if(!apply(x,e)||x.moves.length===n) return; const m=x.moves[n], v=vrai(); if(!top||p[p.length-1]-v>top.d) top={m,d:p[p.length-1]-v,k:n+1}; p.push(v); });
+    return {jeu:'Skyjo',x:'Tour',u:'Total de votre grille, cartes cachées comprises',bas:true,series:[{n:moi,p}],tete:[],notes:top&&top.d>0?[['Le meilleur coup',`Tour ${top.k} : ${top.m.k==='turn'?`${top.m.in} retourné`:`${top.m.out} remplacé par ${top.m.in}`}${top.m.cols?', et une colonne retirée':''}, ${points(top.d)} de moins.`]]:[],prive:true,t:lastAt(G)};
+  }
   const roles=[role,...others()], nom=r=>r===role?moi:nameOf(r), p=Object.fromEntries(roles.map(r=>[r,[0]]));
   s.rounds.forEach(x=>roles.forEach(r=>p[r].push(p[r][p[r].length-1]+x[r])));
   const pts=(x,r)=>`${x[r]}${x.doubled&&x.closer===r?' (doublés)':''}`, notes=[], w=s.winner, k=w!=='draw'?Recit.pivot(p[w],roles.filter(r=>r!==w).map(r=>p[r]),true):0;
@@ -2811,7 +3311,7 @@ function render(){
   if($('game').hidden||G.lost) return;
   const s=state();
   boxRender();
-  $('reconCard').hidden=!!G.box;
+  $('reconCard').hidden=!!G.box||solo();
   $('reconSum').textContent='Connexion directe : '+(online?'connectée':'déconnectée');
   $('reconTxt').textContent=G.p2p?`Code court de la partie : ${G.p2p}`:'';
   $('btnRecon').hidden=!G.p2p;
@@ -2825,35 +3325,38 @@ function render(){
   const mine=isTurn(s,me);
   if(sel&&(!mine||s.mustFlip||(sel.from==='keep')!==(s.drawn!==null))) sel=null;
   let status, sub='', myMove=false;
-  if(over){ status=s.winner==='draw'?'Égalité':s.winner===me?'Victoire':'Défaite'; sub=`Total : vous ${s.totals[me]}, ${totals()}.`; }
+  if(over&&solo()) status=`Terminé : ${points(s.totals[me])}`;
+  else if(over){ status=s.winner==='draw'?'Égalité':s.winner===me?'Victoire':'Défaite'; sub=`Total : vous ${s.totals[me]}, ${totals()}.`; }
   else if(s.phase==='roundEnd'){ status=`Manche ${s.round} terminée`; myMove=true; }
   else if(s.phase==='flip'){ myMove=canAct(s,me); status=myMove?(s.peek[me]?'Carte 13 : regardez une carte':'Retournez 2 cartes'):three()?'Les autres retournent leurs cartes':`${Opp()} retourne ses cartes`; }
   else {
     myMove=mine;
     status=!mine?`Au tour ${de(low(s.turn))}`:s.peek[me]?'Carte 13 : regardez une carte':s.mustFlip?'Retournez une carte cachée':s.drawn!==null?'Placez la carte piochée':'À vous de jouer';
-    if(s.closer) sub=mine?'Dernier tour de la manche.':`${nameOf(s.turn)} joue son dernier tour.`;
+    if(solo()) sub=s.moves.length===s.tours-1?'Dernier tour':'';
+    else if(s.closer) sub=mine?'Dernier tour de la manche.':`${nameOf(s.turn)} joue son dernier tour.`;
   }
-  if(!G.box&&!online&&!over) sub='Connexion perdue';
+  if(!G.box&&!solo()&&!online&&!over) sub='Connexion perdue';
   else if(BX&&BX.err&&G.outbox.length) sub="Envoi en attente d'une connexion";
-  $('gameName').textContent=`Skyjo, manche ${s.round}`;
+  $('gameName').textContent=G.daily?`Défi du ${jourCourt(G.daily)}`:`Skyjo, manche ${s.round}`;
   $('status').textContent=status; $('sub').textContent=sub.trim();
   $('statusCard').dataset.state=over?'over':myMove?'mine':'wait';
   $('counts').textContent=`${s.ext?'Extension · ':''}Manche ${s.round} · Total : vous ${s.totals[me]}, ${totals()}`;
 
   const w=$('who'); w.textContent=''; w.classList.toggle('trio',three());
-  [me,...rest].forEach(r=>{ const d=el('div',r===me?'on':''); d.append(el('span','',r===me?'Vous':nameOf(r)),el('b','',String(s.totals[r]))); w.appendChild(d); });
+  if(solo()){ [['Points visibles',visibleSum(s,me)],['Tours restants',s.tours-s.moves.length]].forEach(([n,v],i)=>{ const d=el('div',i?'':'on'); d.append(el('span','',n),el('b','',String(v))); w.appendChild(d); }); }
+  else [me,...rest].forEach(r=>{ const d=el('div',r===me?'on':''); d.append(el('span','',r===me?'Vous':nameOf(r)),el('b','',String(s.totals[r]))); w.appendChild(d); });
   // Les coups des autres depuis mon dernier tour (un seul à deux).
   const mineAt=s.moves.map(m=>m.by).lastIndexOf(me), since=s.moves.slice(mineAt+1).slice(-(s.roles.length-1));
   const recent=three()?since:s.moves.filter(m=>m.by!==me).slice(-1);
   $('lastBanner').hidden=!recent.length||between;
   if(!$('lastBanner').hidden) Revoir.show($('lastBanner'),`${G.round}.${s.round}.${s.moves.lastIndexOf(recent[recent.length-1])}`,recent.flatMap(moveSteps),recent.map(m=>moveText(m)+(m.closed?` Tout est retourné chez ${low(m.by)}.`:'')).join('\n'));
   const sum=r=>between?'total':'visible';
-  $('board').classList.toggle('three',three()); $('opps').classList.toggle('three',three()); $('op2').hidden=!three();
+  $('board').classList.toggle('three',three()); $('opps').classList.toggle('three',three()); $('op2').hidden=!three(); $('opps').hidden=solo(); $('game').classList.toggle('seul',solo());
   rest.forEach((r,i)=>{
     const lab=$(i?'opp2Lab':'oppLab'), turn=three()&&s.phase==='play'&&s.turn===r;
     lab.textContent=`${turn?'▶ ':''}${nameOf(r)}${between?'':', visible'} : ${visibleSum(s,r)}`; lab.style.fontWeight=turn?'700':'';
   });
-  $('myLab').textContent=`Vos cartes : ${visibleSum(s,me)}`;
+  $('myLab').textContent=solo()?'':`Vos cartes : ${visibleSum(s,me)}`;
   Vol.releve();
   rest.forEach((r,i)=>renderGrid(s,r,$(i?'opp2Grid':'oppGrid'),false));
   renderGrid(s,me,$('grid'),true);
@@ -2886,14 +3389,16 @@ function render(){
     $('endTitle').textContent=status;
     const x=s.rounds[s.rounds.length-1];
     $('endTxt').textContent=x.doubled?(x.closer===me?'Vous avez terminé sans avoir le plus petit total : il est doublé.':`${nameOf(x.closer)} a terminé sans avoir le plus petit total : le sien est doublé.`):'';
-    scoreTable(s);
-    $('btnNext').hidden=over; $('btnRematch').hidden=!over;
+    $('scoreTable').hidden=solo(); if(!solo()) scoreTable(s); else $('endTxt').textContent=`En ${s.moves.length} tours.${dailyStreak(loadStats())>1?` Série : ${jours(dailyStreak(loadStats()))}.`:''}`;
+    $('btnNext').hidden=over; $('btnRematch').hidden=!over||solo(); $('btnEndShare').hidden=$('btnEndSem').hidden=!G.daily;
     $('btnRematch').textContent=G.rem.me?(three()?'En attente des autres…':"En attente de l'autre…"):G.rem.opp?"Accepter la revanche":'Revanche';
     $('btnRematch').disabled=G.rem.me||!!(G.box&&G.box.gone);
   }
   const log=$('log'); log.textContent='';
   s.moves.forEach(m=>log.appendChild(el('li','',moveText(m))));
   Vol.montrer(s); Vol.voiles();
+  const coups=s.rounds.length+s.moves.filter(m=>m.by!==me).length;
+  Reagir.place(between?$('endCard'):$('lastBanner').hidden?null:$('lastBanner'),coups?`${G.round}.${s.round}.${coups}`:'');
 }
 
 // ---------- Tutoriel ----------
@@ -2997,6 +3502,15 @@ $('extOpt').checked=store.get(P+'ext')==='1';
 $('extOpt').onchange=()=>store.set(P+'ext',$('extOpt').checked?'1':'0');
 $('pseudo').oninput=()=>{ store.set(PSEUDO,myName()); $('pseudoMsg').hidden=true; };
 Chat.init({pseudo:myName});
+Reprise.init({effet:p=>{
+  if(p.t==='setup') handleMsg(p,role);
+  else if(p.t==='ev'){ if(p.r===G.round){ if(!G.events.some(x=>x.by===p.e.by&&x.n===p.e.n)) G.events.push(p.e); } else if(p.r>G.round) G.early.push({r:p.r,e:p.e}); }
+  else if(p.t==='rematch'){ if(p.r===G.round) G.rem.me=true; }
+  else if(p.t==='name') G.sentName=p.name;
+  else Reprise.commun(p);
+},rate:()=>fatal('Partie impossible à reprendre',"La copie récupérée est trop ancienne pour cette partie. Supprimez-la de la liste et proposez-en une nouvelle.")});
+Garde.init();
+Reagir.init({mienne:()=>G.round+'.'+G.events.filter(x=>x.by===role).length,nom:f=>f==='o'?Opp():nameOf(f),inGame:()=>!$('game').hidden});
 Suivi.init({game:'skyjo',url:PUSH_URL,pseudo:myName,toast:showToast,games:loadGames,inGame:()=>!$('game').hidden,live:()=>online,
   resume:rec=>resumeGame(rec.G.gid),mine:()=>{ const s=state(); return !!s&&s.phase!=='end'&&needs(s,role); },waiting:()=>{ const s=state(); if(!s||s.phase==='end'||needs(s,role)) return null;
   const to=three()?others().filter(r=>needs(s,r)).map(r=>({name:nameOf(r),ep:G.eps[r],keys:(G.epKeys||{})[r]})):[{name:Opp(),ep:G.oppPush,keys:G.oppKeys}];
@@ -3004,15 +3518,18 @@ Suivi.init({game:'skyjo',url:PUSH_URL,pseudo:myName,toast:showToast,games:loadGa
 Sons.init(P,$('sonOn'));
 bilanHarvest();
 Trophees.load();
-Trophees.share(()=>!$('game').hidden&&!!myName()&&!G.lost&&(G.box?!G.box.gone:online)&&!!state()&&state().phase!=='end');
-Avatar.share(()=>!$('game').hidden&&!!myName()&&!G.lost&&(G.box?!G.box.gone:online)&&!!state()&&state().phase!=='end');
+Trophees.share(()=>!solo()&&!$('game').hidden&&!!myName()&&!G.lost&&(G.box?!G.box.gone:online)&&!!state()&&state().phase!=='end');
+Avatar.share(()=>!solo()&&!$('game').hidden&&!!myName()&&!G.lost&&(G.box?!G.box.gone:online)&&!!state()&&state().phase!=='end');
 Tuto.init({key:P+'tuto',played:[STATS,SAVE_KEY,gamesKey()],button:$('btnTuto'),steps:TUTO_STEPS});
 Amis.harvest();
 const amisLink=Amis.glue({game:'skyjo',url:PUSH_URL,msg:boxMsg,toast:showToast,pseudo:myName});
 colorPicker($('colorPick'),P,applyTheme);
 matchMedia('(prefers-color-scheme: light)').addEventListener('change',applyTheme);
 addEventListener('pageshow',e=>{ if(e.persisted){ applyTheme(); colorPicker($('colorPick'),P,applyTheme); } });
-applyTheme(); showResume(); notifInit(); renderStats(); sweepRooms(); readInvite(); gamesInit();
+applyTheme(); showResume(); notifInit(); renderStats(); renderDaily();
+const semaineVue=f=>{ if(!document.hidden&&!$('lobby').hidden){ if(f) renderDaily(); Semaine.rafraichis(); } };
+semaineVue(); setInterval(semaineVue,60000); document.addEventListener('visibilitychange',()=>semaineVue(true));
+ sweepRooms(); readInvite(); gamesInit();
 
 </script>
 </body>

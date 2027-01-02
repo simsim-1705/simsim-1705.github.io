@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1e7732f0">
+<meta name="build" content="71208f06">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#8F1838" id="themeColor">
 <meta name="mobile-web-app-capable" content="yes">
@@ -200,6 +200,21 @@ body.ingame main{padding-top:0;padding-bottom:0}
 .recit .rePart{width:100%;margin-top:14px}
 .tourFin{display:flex;align-items:center;gap:12px}.tourFin p{flex:1;margin:0;font-weight:600}.tourFin button{flex:none}
 svg.avatar{flex:none;display:block;border-radius:50%}
+/* Mon coup joué : la partie suivante */
+#btnSuite:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;margin:8px 0;padding:8px 14px;text-align:left;font-weight:700;border-radius:14px}
+#btnSuite span{min-width:0;overflow-wrap:anywhere}#btnSuite .ic{flex:none;width:20px;height:20px}
+/* Réactions à un coup */
+.reaH{position:relative}.reaH>.rv,.reaH.reaM{padding-right:46px}
+.rea .reaB{position:absolute;right:8px;top:6px;width:36px;height:32px;min-height:0!important;padding:0;border-radius:16px;font-size:19px;line-height:1;display:grid;place-items:center}
+.rea .reaB::after{content:"";position:absolute;inset:-6px -8px}.rea .reaB .ic{width:20px;height:20px}
+.reaR{display:flex;gap:6px;margin-top:8px}.reaR button{flex:1;min-width:0;min-height:44px!important;padding:0;font-size:22px;line-height:1;border-radius:12px}.reaR button[aria-pressed=true]{outline:3px solid currentColor;outline-offset:-3px}
+#gameTop{position:relative}
+.reaBulle{position:absolute;right:2px;bottom:38px;min-height:0!important;height:30px;min-width:34px;padding:0 7px;border-radius:15px 15px 4px 15px;background:#fff!important;color:#14202B;font-size:18px;line-height:30px;box-shadow:0 3px 10px rgba(0,0,0,.35);z-index:6}
+.reaPop{position:fixed;left:50%;top:34%;z-index:70;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.reaPop b{font-size:84px;line-height:1.1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4))}.reaPop span{background:#14161F;color:#fff;padding:7px 14px;border-radius:18px;font-weight:600;white-space:nowrap;max-width:86vw;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:no-preference){.reaPop.va b{animation:reaVa 2.6s both}.reaPop.va span{animation:reaDit 2.6s both}}
+@keyframes reaVa{0%{transform:scale(.2) translateY(60px)}18%{transform:scale(1.18)}28%{transform:none}80%{transform:none;opacity:1}100%{transform:translateY(-40px);opacity:0}}
+@keyframes reaDit{0%,8%{opacity:0}20%,82%{opacity:1}100%{opacity:0}}
 /* ---------- Yams : feuille de marque et dés ---------- */
 :root{--j0:#8F1838;--jd0:#6E0F29;--die:#fff;--pip:#14202B;--raye:#ECE7EB}
 :root[data-look=carnet][data-look]{--j:#E9E2D0;--jd:#D6CCB4;--onj:#24211C;--bg:#E9E2D0;--on:#24211C;--panel:#FFFDF7;--line:#D9D1BF;--text:#24211C;--muted:#6A6355;--accent:#B3261E;--field:#F4EEDF;--raye:#E6DECB;--navbg:#FFFDF7;--navon:#B3261E;--navoff:#6A6355}
@@ -1193,6 +1208,191 @@ const Chat=(()=>{
   }
   return {init,receive,send,ping,open};
 })();
+// ---------- Réactions à un coup (commun aux jeux) ----------
+// Un symbole en réponse au dernier coup de l'autre, sans ouvrir la discussion ni envoyer de notification.
+const Reagir=(()=>{
+  const LISTE=[['👏','Bravo'],['😱','Ça alors'],['😂','Drôle'],['😤','Rageant'],['🍀','Quelle chance'],['❤️','Merci']];
+  const SMILEY='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14.500c2 2.700 6 2.700 8 0M9 9.500h.01M15 9.500h.01"/></svg>'.replace(/(\d)\.(\d)00/g,'$1.$2');
+  const dit=e=>(LISTE.find(x=>x[0]===e)||[])[1]||'';
+  let o=null, boite=null, rang=null, bouton=null, bulle=null, pop=null, t=0, ici='';
+  const vive=()=>!!(G.box&&!G.box.gone&&!G.lost);
+  const el=(n,c)=>{ const x=document.createElement(n); if(c) x.className=c; return x; };
+  // sig : identité du dernier coup de l'autre ('' : rien à commenter). hote : le bloc qui montre ce coup.
+  function place(hote,sig){
+    if(!o) return;
+    recues();
+    if(!hote||!sig||!vive()){ if(boite.parentNode){ boite.parentNode.classList.remove('reaH'); boite.remove(); } return; }
+    if(boite.parentNode!==hote){ if(boite.parentNode) boite.parentNode.classList.remove('reaH'); hote.append(boite); hote.classList.add('reaH'); rang.hidden=true; }
+    if(ici!==sig){ ici=sig; rang.hidden=true; }
+    const moi=G.reaOut&&G.reaOut.s===sig?G.reaOut.e:'', s=moi||'0';
+    if(bouton.dataset.s!==s){ bouton.dataset.s=s; if(moi) bouton.textContent=moi; else bouton.innerHTML=SMILEY; bouton.setAttribute('aria-label',moi?`Votre réaction : ${dit(moi)}. Changer`:'Réagir à ce coup'); }
+    bouton.setAttribute('aria-expanded',!rang.hidden);
+    for(const b of rang.children) b.setAttribute('aria-pressed',b.dataset.e===moi);
+  }
+  function envoie(e){
+    rang.hidden=true; if(!vive()||!ici) return;
+    if(!(G.reaOut&&G.reaOut.s===ici&&G.reaOut.e===e)){ G.reaOut={s:ici,e}; post({t:'rea',e}); commit(); }
+    place(boite.parentNode,ici);
+  }
+  function receive(m,src){
+    if(!dit(m.e)) return;
+    G.reaIn=(Array.isArray(G.reaIn)?G.reaIn:[]).filter(x=>x.f!==(src||'o')).concat({f:src||'o',e:m.e,n:o?o.mienne():'',vu:0});
+    recues();
+  }
+  // Les réactions à mon dernier coup restent sur le score ; elles s'effacent quand je rejoue.
+  function recues(){
+    const l=(Array.isArray(G.reaIn)?G.reaIn:[]).filter(x=>x.n===o.mienne()), txt=l.map(x=>x.e).join('');
+    bulle.hidden=!l.length||!o.inGame(); if(bulle.textContent!==txt) bulle.textContent=txt;
+    bulle.setAttribute('aria-label',l.map(x=>`${o.nom(x.f)} : ${dit(x.e)}`).join(', '));
+    const neuf=l.find(x=>!x.vu);
+    if(neuf&&o.inGame()&&!document.hidden&&!document.getElementById('splash')){ neuf.vu=1; save(); montre(neuf); }
+  }
+  function montre(x){
+    clearTimeout(t); pop.textContent=''; const a=el('b'), b=el('span'); a.textContent=x.e; b.textContent=`${o.nom(x.f)} : ${dit(x.e).toLowerCase()}`; pop.append(a,b);
+    pop.hidden=false; pop.classList.remove('va'); void pop.offsetWidth; pop.classList.add('va'); t=setTimeout(()=>{ pop.hidden=true; },2600);
+  }
+  // mienne : identité de mon dernier coup ; nom : pseudo d'après l'origine du message.
+  function init(x){
+    o=x; boite=el('div','rea'); rang=el('div','reaR'); bouton=el('button','reaB'); bouton.type='button'; rang.hidden=true; rang.setAttribute('role','group'); rang.setAttribute('aria-label','Réactions');
+    for(const [e,d] of LISTE){ const b=el('button'); b.type='button'; b.textContent=e; b.dataset.e=e; b.title=d; b.setAttribute('aria-label',d); b.onclick=ev=>{ ev.stopPropagation(); envoie(e); }; rang.append(b); }
+    bouton.onclick=ev=>{ ev.stopPropagation(); rang.hidden=!rang.hidden; bouton.setAttribute('aria-expanded',!rang.hidden); };
+    boite.append(bouton,rang);
+    bulle=el('button','reaBulle'); bulle.type='button'; bulle.hidden=true; bulle.onclick=()=>{ const l=(G.reaIn||[]).filter(y=>y.n===o.mienne()); if(l.length) montre(l[l.length-1]); };
+    document.getElementById('gameTop').append(bulle);
+    pop=el('div','reaPop'); pop.hidden=true; pop.setAttribute('role','status'); document.body.append(pop);
+    setInterval(()=>{ if(o.inGame()&&!document.hidden) recues(); },900);
+  }
+  return {LISTE,init,place,receive};
+})();
+// ---------- Sauvegarde automatique (commun au menu et aux jeux) ----------
+// Copie de toutes les données des jeux, compressée et chiffrée sur le téléphone avec un code que lui seul connaît,
+// puis déposée sur le serveur de notifications. Activée dans le menu ; faite par la page ouverte, menu ou jeu.
+const Garde=(()=>{
+  const KEY='menu-garde', ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789', LONG=16, H=3600000, te=new TextEncoder();
+  const lire=()=>{ try{ return JSON.parse(localStorage.getItem(KEY))||null; }catch(e){ return null; } };
+  const ecrire=v=>{ try{ if(v) localStorage.setItem(KEY,JSON.stringify(v)); else localStorage.removeItem(KEY); }catch(e){} };
+  const mienne=k=>/^(orapamine|indices2|skyjo|yams|menu)-/.test(k)&&!/-(push|notif|debug)$/.test(k);
+  function donnees(){ const d={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(mienne(k)) d[k]=localStorage.getItem(k); } }catch(e){} return d; }
+  const texte=()=>JSON.stringify({app:'nos-jeux',format:1,date:new Date().toISOString(),data:donnees()});
+  function code(n){ let c=''; while(c.length<n){ const v=crypto.getRandomValues(new Uint8Array(1))[0]; if(v<ALPHA.length*8) c+=ALPHA[v%ALPHA.length]; } return c; }
+  const joli=c=>c.replace(/(.{4})(?=.)/g,'$1-'), net=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const cles={};
+  async function cle(c,sel){
+    if(cles[sel+c]) return cles[sel+c];
+    const base=await crypto.subtle.importKey('raw',te.encode(c),'PBKDF2',false,['deriveBits']);
+    const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode(sel),iterations:100000},base,512));
+    return cles[sel+c]={key:await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']),id:[...bits.slice(32,48)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+  }
+  const tuyau=async(u,s)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(s)).arrayBuffer());
+  // Un octet d'en-tête : 1 si le contenu est compressé.
+  async function scelle(k,t){
+    let u=te.encode(t), z=0;
+    if('CompressionStream' in window){ u=await tuyau(u,new CompressionStream('gzip')); z=1; }
+    const plain=new Uint8Array(1+u.length); plain[0]=z; plain.set(u,1);
+    const iv=crypto.getRandomValues(new Uint8Array(12)), ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k.key,plain));
+    let s=''; for(const part of [iv,ct]) for(let i=0;i<part.length;i+=8192) s+=String.fromCharCode(...part.subarray(i,i+8192));
+    return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  async function ouvre(k,data){
+    const raw=Uint8Array.from(atob(data.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const p=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},k.key,raw.slice(12)));
+    return new TextDecoder().decode(p[0]?await tuyau(p.slice(1),new DecompressionStream('gzip')):p.slice(1));
+  }
+  const post=async b=>(await fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})).json();
+  const SEL='menu-garde-v1';
+
+  // Ce qu'une copie ancienne ferait perdre : une partie commencée, une revanche, une mine posée depuis.
+  function repere(){
+    const l=[];
+    for(const p of ['orapamine-','indices2-','skyjo-','yams-']){ let all={}; try{ all=JSON.parse(localStorage.getItem(p+'games'))||{}; }catch(e){}
+      for(const r of Object.values(all)) if(r&&r.G&&r.G.box) l.push([r.G.gid||r.gid,r.G.round||0,r.G.layout?1:0].join('.')); }
+    return l.sort().join();
+  }
+  let occupe=false;
+  // Une copie par jour, et une peu après chaque nouvelle partie. Renvoie '' si tout va bien, sinon la raison.
+  async function copie(force){
+    const g=lire(); if(!g||!g.code||occupe||!PUSH_URL) return '';
+    const now=Date.now(), r=repere(), age=now-(g.t||0);
+    if(!force&&!(age>20*H||(r!==g.r&&age>600000))) return '';
+    if(!force&&now-(g.essai||0)<600000) return '';
+    occupe=true; let err='';
+    try{
+      ecrire(Object.assign({},g,{essai:now}));
+      const k=await cle(g.code,SEL), t=texte(), o=await post({action:'gardePut',id:k.id,data:await scelle(k,t)});
+      if(!o.ok) err=/refus|inconnue/.test(o.error||'')?'le serveur ne connaît pas encore les sauvegardes':o.error||'copie refusée';
+    }catch(e){ err='serveur injoignable'; }
+    finally{ occupe=false; }
+    const n=lire(); if(!n||n.code!==g.code) return err;   // arrêtée entre-temps
+    ecrire(Object.assign(n,err?{err}:{t:now,r,err:''})); return err;
+  }
+  async function active(){ ecrire({code:code(LONG),t:0}); const e=await copie(true); if(e) ecrire(null); return e; }
+  async function arrete(){ const g=lire(); if(!g) return ''; try{ const k=await cle(g.code,SEL), o=await post({action:'gardeDel',id:k.id}); if(!o.ok) return o.error||'refusé'; }catch(e){ return 'serveur injoignable'; } ecrire(null); return ''; }
+  // Renvoie les copies lisibles, la plus récente d'abord.
+  async function cherche(c){
+    const k=await cle(c,SEL), o=await post({action:'gardeGet',id:k.id}), l=[];
+    for(const d of [o.data,o.avant]) if(d){ try{ const t=await ouvre(k,d); l.push({date:JSON.parse(t).date,t}); }catch(e){} }
+    return l;
+  }
+  function init(){ setTimeout(()=>copie(),4000); setInterval(()=>{ if(!document.hidden) copie(); },60000); }
+  return {KEY,LONG,lire,mienne,donnees,texte,code,joli,net,cle,scelle,ouvre,copie,active,arrete,cherche,init};
+})();
+// ---------- Partie reprise depuis une copie ancienne (commun aux jeux) ----------
+// Après une sauvegarde récupérée, mes coups joués depuis ne sont plus que dans la boîte aux lettres : on les relit avant d'envoyer quoi que ce soit.
+const Reprise=(()=>{
+  // Orapa : réponses refabriquées à l'identique en relisant les messages de l'autre.
+  const AUTO={rayRes:1,askRes:1,guessRes:1,reveal:1,start:1};
+  let file=null, reste=[], total=0, effet=null, rate=null, ordre=false, vain=0;
+  const gele=on=>{ for(const n of document.getElementById('game').children) if(n.id!=='gameTop') n.inert=on; };
+  const un=()=>{ const x=file.shift(); G.seqOut=x.q; if(effet(x.p)===false){ echec(); return false; } return true; };
+  // Retient un envoi pendant le rattrapage. Une réponse automatique est déjà dans la boîte : elle est seulement comptée.
+  function retient(p){
+    if(!file) return false;
+    if(!AUTO[p.t]){ reste.push(p); return true; }
+    while(file.length&&!AUTO[file[0].p.t]) if(!un()) return true;
+    const x=file.shift();
+    if(!x||x.p.t!==p.t){ echec(); return true; }
+    G.seqOut=x.q; if(p.t==='start') G.turn=x.p.first;
+    return true;
+  }
+  function echec(){ console.error('rattrapage impossible',file&&file[0]); file=null; reste=[]; gele(false); document.getElementById('toast').hidden=true; rate(); }
+  // Rejoue mes envois jusqu'à la prochaine réponse automatique.
+  function avance(){
+    if(!file) return;
+    // a : dernier message de l'autre que j'avais lu en envoyant celui-ci. Il donne l'ordre entre les deux journaux.
+    while(file&&file.length&&!AUTO[file[0].p.t]&&(!ordre||file[0].a<=G.lastRecv)) if(!un()) return;
+    if(file&&!file.length){
+      file=null; G.copie=false; gele(false); save();
+      const l=reste; reste=[]; l.forEach(post); commit(); render();
+      if(total) showToast('Partie remise à jour : vos derniers coups sont retrouvés.');
+    }
+  }
+  // Au démarrage de la boîte. Renvoie false si l'on ne peut pas encore envoyer (réseau absent).
+  async function debut(me,ouvre){
+    if(!G.copie) return true;
+    gele(true); showToast('Mise à jour de la partie…');
+    try{
+      const l=[]; let from=G.seqOut+1;
+      for(let n=0;n<40;n++){
+        const data=await fb('GET',`/g/${me.rh}/${role}`,undefined,`?orderBy=%22%24key%22&startAt=%22${pad6(from)}%22&limitToFirst=50`), ks=Object.keys(data||{}).sort(); let got=0;
+        for(const k of ks){ const q=parseInt(k,10); if(q!==from) break; const m=await ouvre(data[k],`${me.rh}|${role}|${k}`); l.push({q,p:m.p,a:m.a|0}); from++; got++; }
+        if(got<50) break;
+      }
+      if(BX!==me) return false;
+      file=l; total=l.length; reste=[]; vain=0; me.err=null; avance(); return true;
+    }catch(e){ me.err=e; return false; }
+  }
+  // Après chaque lecture réussie de la boîte : rien ne doit rester en attente longtemps.
+  function verifie(){ if(file&&++vain>3) echec(); }
+  // Effets communs à tous les jeux. Renvoie true si le message a été traité.
+  function commun(p){
+    if(p.t==='chat'){ G.chat=(G.chat||[]).concat({f:'me',x:p.x,t:Date.now()}).slice(-100); return true; }
+    if(p.t==='bye'){ if(G.box) G.box.byeSent=true; return true; }
+    if(p.t==='tour'){ Tournoi.receive(Object.assign({},p,{n:G.oppName})); return true; }
+    if(p.t==='ava'){ G.avaSent=p.a?p.a+p.c:''; return true; }
+    return ['hi','table','push','tro','rea'].includes(p.t);
+  }
+  return {retient,avance,debut,commun,verifie,init:o=>{ effet=o.effet; rate=o.rate; ordre=!!o.ordre; }};
+})();
 // ---------- Suivi des parties à distance (commun aux jeux) ----------
 // Notification qui nomme le joueur et le jeu, ouverture directe d'une partie, relance, pastille, nouvelle version.
 const KEEP_DAYS=30;   // une partie en ligne sans activité est gardée 30 jours
@@ -1303,6 +1503,7 @@ const Suivi=(()=>{
     btn=document.createElement('button'); btn.id='btnNudge'; btn.type='button'; btn.hidden=true; btn.style.cssText='display:block;width:100%;margin:0 0 12px';
     document.getElementById('statusCard').after(btn);
     setInterval(tick,1000); tick();
+    Attente.suivante(Object.assign({box:()=>BOX_URL},o));
     addEventListener('hashchange',readHash); readHash();
     if(navigator.serviceWorker) navigator.serviceWorker.addEventListener('message',e=>{ if(e.data&&e.data.ouvrir) open(String(e.data.ouvrir),!!e.data.chat); });
     const close=()=>{ if(!document.hidden&&navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r&&r.getNotifications&&r.getNotifications()).then(l=>(l||[]).forEach(n=>{ if(/turn|message/.test(n.tag)) n.close(); })).catch(()=>{}); };
@@ -1424,6 +1625,148 @@ function bilanHarvest(){
 }
 const pluriel=(n,w)=>`${n} ${w}${n>1?'s':''}`;
 const bilanText=(st,mot)=>Object.entries(st.vs||{}).sort((a,b)=>b[1].played-a[1].played).map(([k,v])=>`<br>${mot} ${cleanName(k.slice(2))} : ${pluriel(v.won,'victoire')}, ${pluriel(v.lost,'défaite')}${v.draw?', '+pluriel(v.draw,'égalité'):''}`).join('');
+// ---------- Les parties où l'on m'attend (commun au menu et aux jeux) ----------
+// Lit les parties en ligne de tous les jeux enregistrées sur ce téléphone, et leur boîte aux lettres sans rien consommer.
+const Attente=(()=>{
+  const te=new TextEncoder(), td=new TextDecoder(), pad=q=>String(q).padStart(6,'0');
+  const json=k=>{ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
+  const propre=t=>String(t||'').replace(/[<>&]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
+  const unb64=t=>{ t=t.replace(/-/g,'+').replace(/_/g,'/'); t+='==='.slice((t.length+3)%4); return Uint8Array.from(atob(t),c=>c.charCodeAt(0)); };
+  // Codenames Duo, Skyjo et Yams : le moteur de règles du jeu, lu dans sa page, dit à qui c'est.
+  const AUTRES=[{id:'codenames',prefix:'indices2-',path:'/codenames-duo/'},{id:'skyjo',prefix:'skyjo-',path:'/skyjo-duo/'},{id:'yams',prefix:'yams-',path:'/yams-duo/'}];
+  const PATHS={orapa:'/orapa-mine/',codenames:'/codenames-duo/',skyjo:'/skyjo-duo/',yams:'/yams-duo/'};
+  const nouvelles={}, tours={}, cles={}, moteurs={};
+  let base='', occupe=false;
+  async function cle(code,sel){
+    const id=sel+code; if(cles[id]) return cles[id];
+    const b=await crypto.subtle.importKey('raw',te.encode(code),'PBKDF2',false,['deriveBits']);
+    const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode(sel),iterations:100000},b,512));
+    return cles[id]={key:await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['decrypt']),rh:[...bits.slice(32,48)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+  }
+  async function get(path,query){
+    const ac=new AbortController(), to=setTimeout(()=>ac.abort(),12000);
+    try{ const r=await fetch(base+path+'.json'+(query||''),{cache:'no-store',signal:ac.signal}); if(!r.ok) throw new Error('HTTP '+r.status); return await r.json(); }
+    finally{ clearTimeout(to); }
+  }
+  // Messages déposés par un joueur après le dernier reçu.
+  async function lire(d,src,last){
+    const data=await get(`/g/${d.rh}/${src}`,`?orderBy=%22%24key%22&startAt=%22${pad(last+1)}%22&limitToFirst=50`), l=[];
+    for(const k of Object.keys(data||{}).sort()){
+      if(parseInt(k,10)<=last) continue;
+      const raw=unb64(data[k]);
+      l.push(JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12),additionalData:te.encode(`${d.rh}|${src}|${k}`)},d.key,raw.slice(12)))).p);
+    }
+    return l;
+  }
+  const effacee=async(d,role,G,msgs)=>!msgs.length&&G.seqOut>=1&&!(G.outbox||[]).some(x=>x.q===1)&&(await get(`/g/${d.rh}/${role}/${pad(1)}`))===null;
+
+  const orapa=()=>Object.values(json('orapamine-games')||{}).filter(r=>r&&r.G&&r.G.box&&r.G.box.code&&!r.G.box.gone);
+  async function guetteOrapa(rec){
+    const g=rec.G, d=await cle(g.box.code,'orapamine-box-v1'), msgs=await lire(d,rec.role==='host'?'guest':'host',g.lastRecv);
+    return {msgs,gone:await effacee(d,rec.role,g,msgs),at:g.lastRecv};
+  }
+  function aMoiOrapa(rec){
+    const g=rec.G, me=rec.role, them=me==='host'?'guest':'host', info=nouvelles[rec.gid];
+    if(info&&info.gone) return null;
+    let phase=g.phase, turn=g.turn, over=g.over, waiting=g.waiting, ready=g.ready, rulesOk=g.rulesOk, rematch=g.oppRematch&&!g.myRematch, start=false, name=g.oppName||'';
+    for(const m of (info&&info.at===g.lastRecv?info.msgs:[])){
+      if(m.t==='name') name=propre(m.name);
+      else if(m.t==='start'){ phase='play'; turn=m.first; }
+      else if(m.t==='ray'||m.t==='ask'||m.t==='guess'){ turn=me; waiting=false; }
+      else if(m.t==='rayRes'||m.t==='askRes'){ turn=them; waiting=false; }
+      else if(m.t==='guessRes'){ if(m.ok||m.out) over=true; else turn=them; waiting=false; }
+      else if(m.t==='reveal') over=true;
+      else if(m.t==='rematch') rematch=true;
+      else if(m.t==='ready') start=me==='host';
+    }
+    const mine=over?rematch:phase==='rules'?!rulesOk:phase==='setup'?(!ready||start):(turn===me&&!waiting);
+    return mine?{name:propre(name)||'Partie en ligne',rematch:over}:null;
+  }
+  async function moteur(g){
+    if(!moteurs[g.id]){
+      const html=await (await fetch(g.path+'index.html',{cache:'no-store'})).text();
+      const a=html.indexOf('// ==== LOGIC START'), b=html.indexOf('// ==== LOGIC END');
+      if(a<0||b<0) throw new Error('moteur introuvable');
+      moteurs[g.id]=new Function(html.slice(a,b)+'\nreturn {replay,canAct:typeof canAct==="function"?canAct:null};')();
+    }
+    return moteurs[g.id];
+  }
+  function parties(g){
+    const all=Object.assign({},json(g.prefix+'games')||{}), s=json(g.prefix+'save');
+    if(s&&s.G&&s.G.box&&!all[s.G.gid]) all[s.G.gid]=s;
+    return Object.values(all).filter(r=>r&&r.G&&r.G.box&&r.G.box.code&&!r.G.box.gone);
+  }
+  async function guette(g,s){
+    const G=s.G, E=await moteur(g); if(!E.canAct) return null;
+    const table=G.seats===3, them=table?['host','guest','third'].filter(r=>r!==s.role):[s.role==='host'?'guest':'host'], d=await cle(G.box.code,g.prefix+'box-v1');
+    let deal=G.deal, events=(G.events||[]).slice(), round=G.round, rematch=G.rem&&G.rem.opp;
+    const msgs=[]; for(const src of them) msgs.push(...await lire(d,src,table?((G.recv||{})[src]||0):G.lastRecv));
+    if(await effacee(d,s.role,G,msgs)) return null;
+    // Les donnes d'abord : à trois, les journaux arrivent séparément.
+    msgs.forEach(m=>{ if(m.t==='setup'&&m.r>=round){ round=m.r; deal=m.deal; events=[]; rematch=false; } });
+    (G.early||[]).filter(x=>x.r===round).forEach(x=>msgs.push({t:'ev',r:x.r,e:x.e}));
+    msgs.forEach(m=>{
+      if(m.t==='ev'&&m.r===round){ if(!events.some(x=>x.by===m.e.by&&x.n===m.e.n)) events.push(m.e); }
+      else if(m.t==='rematch'&&m.r===round) rematch=true;
+    });
+    if(!deal) return null;
+    const st=E.replay(deal,events);
+    if(st.phase==='end') return rematch&&!(G.rem&&G.rem.me)?'Revanche proposée':null;
+    return E.canAct(st,s.role)?'À vous de jouer':null;
+  }
+  // Toutes les parties en ligne : le nom de l'autre, et s'il m'attend (d'après la dernière lecture).
+  function liste(){
+    const l=orapa().map(rec=>{ const x=aMoiOrapa(rec); return {g:'orapa',gid:rec.G.gid||rec.gid,at:rec.t||0,name:propre(rec.G.oppName)||(x&&x.name)||'Partie en ligne',turn:x?(x.rematch?'Revanche proposée':'À vous de jouer'):''}; });
+    for(const g of AUTRES) for(const rec of parties(g)){
+      const trio=rec.G.seats===3, names=trio?Object.entries(rec.G.names||{}).filter(([r])=>r!==rec.role).map(([,n])=>propre(n)).filter(Boolean).join(' et '):propre(rec.G.oppName);
+      l.push({g:g.id,gid:rec.G.gid,at:rec.t||0,trio,name:names||(trio?'Partie à trois':'Partie en ligne'),turn:tours[g.id+rec.G.box.code]||''});
+    }
+    return l;
+  }
+  // Relit les boîtes aux lettres ; suite est appelé après chaque partie lue. sauf : la partie à l'écran.
+  async function lis(suite,sauf){
+    if(occupe||!base||document.hidden) return false;
+    occupe=true;
+    try{
+      for(const rec of orapa()){ if((rec.G.gid||rec.gid)===sauf) continue; try{ nouvelles[rec.gid]=await guetteOrapa(rec); }catch(e){} if(suite) suite(); }
+      for(const g of AUTRES) for(const rec of parties(g)){ if(rec.G.gid===sauf) continue; try{ tours[g.id+rec.G.box.code]=await guette(g,rec); }catch(e){} if(suite) suite(); }
+      return true;
+    } finally { occupe=false; }
+  }
+
+  // ---------- Dans un jeu : mon coup joué, le chemin vers la partie suivante ----------
+  const AU={orapa:'à Orapa Mine',codenames:'à Codenames Duo',skyjo:'au Skyjo',yams:'au Yams'};
+  function suivante(o){
+    const b=document.createElement('button'); b.id='btnSuite'; b.type='button'; b.className='main'; b.hidden=true;
+    const t=document.createElement('span'); b.append(t); b.insertAdjacentHTML('beforeend','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>');
+    const $=id=>document.getElementById(id);
+    // Sous l'état de la partie ; à la fin, sous la carte de résultat.
+    const range=()=>{ const ref=$('endCard')&&!$('endCard').hidden?$('endCard'):$('ligne')||$('statusCard'); if(b.previousElementSibling!==ref) ref.after(b); };
+    range();
+    let libre=0, lu=0;
+    // Seulement quand je n'ai plus rien à faire dans la partie en ligne affichée.
+    const repos=()=>o.inGame()&&!!G.box&&!G.lost&&(!!G.box.gone||!o.mine());
+    function montre(){
+      const l=repos()&&lu?liste().filter(x=>x.turn&&x.gid!==G.gid).sort((a,c)=>a.at-c.at):[], x=l[0];
+      b.hidden=!x; if(!x) return; range();
+      const qui=/^Partie/.test(x.name)?'On':x.name, pl=x.trio&&/ et /.test(x.name), reste=l.length-1;
+      t.textContent=(/^Rev/.test(x.turn)?`${qui} ${pl?'proposent':'propose'} une revanche ${AU[x.g]}`:`${qui} vous ${pl?'attendent':'attend'} ${AU[x.g]}`)+(reste?`, et ${reste} autre${reste>1?'s':''} partie${reste>1?'s':''}`:'');
+      b.onclick=()=>{
+        try{ save(); if(sessionStorage.getItem('depuis-menu')) sessionStorage.setItem('depuis-menu',PATHS[x.g]); }catch(e){}
+        const h='#ouvrir='+x.gid;
+        if(location.pathname.startsWith(PATHS[x.g])) location.hash=h; else location.href=PATHS[x.g]+location.search+h;
+      };
+    }
+    setInterval(async()=>{
+      if(!repos()||document.hidden){ libre=0; lu=0; if(!b.hidden) b.hidden=true; return; }
+      const now=Date.now(); if(!libre) libre=now;
+      // Une seconde et demie pour laisser partir le coup, puis une lecture toutes les 30 secondes.
+      if(now-libre>1500&&now-lu>30000&&o.box()){ base=o.box(); lu=now; await lis(montre,G.gid); }
+      montre();
+    },700);
+  }
+  return {AUTRES,AU,orapa,parties,aMoiOrapa,tours,liste,lis,suivante,init:u=>{ base=u||''; }};
+})();
 // ---------- Journal des parties terminées (commun au menu et aux jeux) ----------
 // Une ligne par partie finie contre quelqu'un, gardée sur ce téléphone. Sert aux fiches des adversaires.
 const Journal=(()=>{
@@ -1836,7 +2179,7 @@ const store={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}}
 const SLOT=new URLSearchParams(location.search).get('slot')||'';
 const SAVE_KEY=P+'save'+(SLOT?'-'+SLOT:'');
 
-const blank=()=>({gid:null,met:false,seqOut:0,lastRecv:0,outbox:[],round:0,deal:null,events:[],rem:{me:false,opp:false},seats:2,complet:false,names:{},eps:{},recv:{},early:[],votes:{},byes:{},oppName:'',sentName:'',myPush:'',chat:[],chatNew:0,nudged:0,troSent:'',avaSent:'',tour:null,vu:'',daily:null,myPushKeys:false,oppKeys:null,epKeys:{},oppPush:'',box:null,p2p:null,statsDone:false,lost:false});
+const blank=()=>({gid:null,met:false,seqOut:0,lastRecv:0,outbox:[],round:0,deal:null,events:[],rem:{me:false,opp:false},seats:2,complet:false,names:{},eps:{},recv:{},early:[],votes:{},byes:{},oppName:'',sentName:'',myPush:'',chat:[],chatNew:0,nudged:0,troSent:'',reaOut:null,reaIn:[],copie:false,avaSent:'',tour:null,vu:'',daily:null,myPushKeys:false,oppKeys:null,epKeys:{},oppPush:'',box:null,p2p:null,statsDone:false,lost:false});
 let G=blank(), role=null, conn=null, peer=null, online=false, helloOk=false, helloSent=false, sentUpTo=Infinity, connMet=false;
 let sel=null, view=null, held=[false,false,false,false,false], seenRoll='', desVus=false;
 
@@ -1883,7 +2226,7 @@ function tell(text){ const c=$('dlgCancel'); c.hidden=true; askConfirm(text,'Com
 // ---------- Messagerie fiable (reprise d'Orapa Mine) ----------
 // Chaque message porte un numéro (q) et l'acquittement du dernier reçu (a). L'état et la file d'envoi sont
 // sauvegardés AVANT tout envoi ; les messages déjà traités sont ignorés.
-function post(p){ G.outbox.push({q:++G.seqOut,p}); }
+function post(p){ if(!Reprise.retient(p)) G.outbox.push({q:++G.seqOut,p}); }
 function flush(){
   if(G.lost) return;
   if(G.box){ boxFlush(); return; }
@@ -1929,6 +2272,7 @@ function handleMsg(m,src){
   } else if(m.t==='name'){ if(three()) G.names[src]=cleanName(m.name); else G.oppName=cleanName(m.name);
   } else if(m.t==='tro'){ Trophees.receive(m,three()?G.names[src]:G.oppName);
   } else if(m.t==='ava'){ Avatar.receive(m,three()?G.names[src]:G.oppName);
+  } else if(m.t==='rea'){ Reagir.receive(m,src);
   } else if(m.t==='tour'){ Tournoi.receive(m);
   } else if(m.t==='chat'){ Chat.receive(m,src);
   } else if(m.t==='push'){ const ep=typeof m.ep==='string'&&m.ep.length<1000&&m.ep.startsWith('https://')?m.ep:'';
@@ -2136,6 +2480,8 @@ async function boxStart(){
   const d=await boxDerive(G.box.code);
   if(BX!==me) return;
   me.key=d.key; me.rh=d.rh;
+  // Partie récupérée d'une copie : mes coups joués depuis sont relus d'abord.
+  if(!await Reprise.debut(me,(s,aad)=>boxOpen(me.key,s,aad))){ if(BX===me){ boxRender(); me.timer=setTimeout(()=>{ if(BX===me) boxStart(); },6000); } return; }
   const loop=async()=>{
     if(BX!==me) return;
     if(!document.hidden||notifOn()) await boxPoll();
@@ -2359,7 +2705,7 @@ $('btnBoxBye').onclick=async()=>{
 };
 
 // ---------- Sauvegarde, reprise, export ----------
-const PERSIST=['complet','seats','names','eps','recv','early','votes','byes','oppName','sentName','gid','met','seqOut','lastRecv','outbox','round','deal','events','rem','box','p2p','statsDone','myPush','oppPush','chat','chatNew','nudged','troSent','avaSent','tour','vu','daily','myPushKeys','oppKeys','epKeys'];
+const PERSIST=['complet','seats','names','eps','recv','early','votes','byes','oppName','sentName','gid','met','seqOut','lastRecv','outbox','round','deal','events','rem','box','p2p','statsDone','myPush','oppPush','chat','chatNew','nudged','troSent','reaOut','reaIn','copie','avaSent','tour','vu','daily','myPushKeys','oppKeys','epKeys'];
 function save(){
   if(!role||!G.gid||G.lost) return;
   const d={}; PERSIST.forEach(k=>{d[k]=G[k];});
@@ -2797,6 +3143,7 @@ function render(){
   renderTabs(s,v); renderSheet(s,v); renderTotals(s,v);
   const mineAt=s.moves.map(m=>m.by).lastIndexOf(role), recent=s.moves.slice(mineAt+1).filter(m=>m.by!==role).slice(-2);
   $('lastBanner').hidden=!recent.length||(mine&&s.rolls>0);
+  const coups=G.events.filter(x=>x.by!==role&&x.k==='mark').length;
   if(!$('lastBanner').hidden) Revoir.show($('lastBanner'),`${G.round}.${s.moves.length}`,recent.flatMap(m=>moveSteps(m,s)),recent.map(m=>moveText(m,s)).join('\n'));
 
   $('tray').hidden=over;
@@ -2821,6 +3168,7 @@ function render(){
   }
   const log=$('log'); log.textContent='';
   [...s.moves].reverse().forEach(m=>log.appendChild(el('li','',moveText(m,s))));
+  Reagir.place(over?$('endCard'):$('lastBanner').hidden?null:$('lastBanner'),coups?`${G.round}.${coups}`:'');
 }
 
 // ---------- Tutoriel ----------
@@ -2933,6 +3281,15 @@ $('fullOpt').checked=store.get(P+'full')==='1';
 $('fullOpt').onchange=()=>store.set(P+'full',$('fullOpt').checked?'1':'0');
 $('pseudo').oninput=()=>{ store.set(PSEUDO,myName()); $('pseudoMsg').hidden=true; };
 Chat.init({pseudo:myName});
+Reprise.init({effet:p=>{
+  if(p.t==='setup') handleMsg(p,role);
+  else if(p.t==='ev'){ if(p.r===G.round){ if(!G.events.some(x=>x.by===p.e.by&&x.n===p.e.n)) G.events.push(p.e); } else if(p.r>G.round) G.early.push({r:p.r,e:p.e}); }
+  else if(p.t==='rematch'){ if(p.r===G.round) G.rem.me=true; }
+  else if(p.t==='name') G.sentName=p.name;
+  else Reprise.commun(p);
+},rate:()=>fatal('Partie impossible à reprendre',"La copie récupérée est trop ancienne pour cette partie. Supprimez-la de la liste et proposez-en une nouvelle.")});
+Garde.init();
+Reagir.init({mienne:()=>G.round+'.'+G.events.filter(x=>x.by===role).length,nom:f=>f==='o'?Opp():nameOf(f),inGame:()=>!$('game').hidden});
 Suivi.init({game:'yams',url:PUSH_URL,pseudo:myName,toast:showToast,games:loadGames,inGame:()=>!$('game').hidden,live:()=>online,
   resume:rec=>resumeGame(rec.G.gid),mine:()=>{ const s=state(); return !!s&&s.phase!=='end'&&needs(s,role); },waiting:()=>{ const s=state(); if(!s||s.phase==='end'||needs(s,role)) return null;
   const to=three()?others().filter(r=>needs(s,r)).map(r=>({name:nameOf(r),ep:G.eps[r],keys:(G.epKeys||{})[r]})):[{name:Opp(),ep:G.oppPush,keys:G.oppKeys}];

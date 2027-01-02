@@ -89,3 +89,10 @@ Une partie des 28 trophées communs se gagne dans ce jeu ; la liste est dans le 
 À la fin : une courbe (total après chaque tour, tour où le gagnant a pris la tête pour de bon, meilleur coup), à toucher pour lire les valeurs, et « Partager en image » (PNG, avec les pseudos). Un lancer fait rouler les dés (moins d'une seconde) ; les points proposés apparaissent une fois les dés posés. Sans animation si le téléphone demande de réduire les animations. Le défi du jour n'a pas d'image à partager, elle dévoilerait les dés.
 
 Une partie lancée depuis un tournoi du menu affiche le score du tournoi à la fin. Le détail est dans le README du menu.
+
+## Partie suivante et réactions
+- Votre coup joué, un bouton mène à la partie suivante où l'on vous attend, dans n'importe quel jeu : « Marie vous attend au Skyjo ». Il apparaît une à deux secondes après le coup, et aussi à la fin d'une partie. Les autres boîtes aux lettres sont relues toutes les 30 secondes tant que vous attendez.
+- Le visage à côté du dernier coup de l'autre ouvre six réactions. La réaction s'affiche en grand chez lui, puis reste en bulle près des scores jusqu'à son prochain coup. En toucher une autre la remplace. Aucune notification n'est envoyée, et l'autre doit avoir cette version pour la voir.
+- Une partie récupérée depuis une sauvegarde est remise à jour à sa première ouverture (détail dans le README du menu).
+
+Code commun : common/attente.js, common/reagir.js, common/garde.js, common/reprise.js.

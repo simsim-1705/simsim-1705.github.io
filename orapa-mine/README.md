@@ -207,3 +207,10 @@ Une partie des 28 trophées communs se gagne dans ce jeu ; la liste est dans le 
 À la fin : une courbe (gemmes touchées par les rayons et les questions, action après action, et rayon le plus parlant), à toucher pour lire les valeurs, et « Partager en image » (PNG, avec les pseudos). La courbe n'apparaît pas tant que le perdant peut encore chercher la mine, ni pour une partie commencée avant cette version. L'énigme du jour n'a pas d'image à partager. Une partie gagnée parce que l'autre a proposé deux solutions fausses est annoncée comme telle.
 
 Une partie lancée depuis un tournoi du menu affiche le score du tournoi à la fin. Le détail est dans le README du menu.
+
+## Partie suivante et réactions
+- Votre coup joué, un bouton mène à la partie suivante où l'on vous attend, dans n'importe quel jeu : « Marie vous attend au Skyjo ». Il apparaît une à deux secondes après le coup, et aussi à la fin d'une partie. Les autres boîtes aux lettres sont relues toutes les 30 secondes tant que vous attendez.
+- Le visage à côté du dernier coup de l'autre ouvre six réactions. La réaction s'affiche en grand chez lui, puis reste en bulle près des scores jusqu'à son prochain coup. En toucher une autre la remplace. Aucune notification n'est envoyée, et l'autre doit avoir cette version pour la voir.
+- Une partie récupérée depuis une sauvegarde est remise à jour à sa première ouverture (détail dans le README du menu).
+
+Code commun : common/attente.js, common/reagir.js, common/garde.js, common/reprise.js.
