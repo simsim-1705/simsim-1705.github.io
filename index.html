@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="cce22b9d">
+<meta name="build" content="13588abe">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFC21A">
 <meta name="mobile-web-app-capable" content="yes">
@@ -185,6 +185,20 @@ body.ingame main{padding-top:0;padding-bottom:0}
  button:active{transform:scale(.97)}button{transition:transform .08s}
 }
 @media (max-width:350px){.barre h1{font-size:19px}.scores>*{padding:0 10px;font-size:14px}}
+/* Fin de partie racontée */
+.recit svg{display:block;width:100%;height:auto;touch-action:pan-y;overflow:visible}
+.recit h2{margin-bottom:2px}.recit .reU,.recit .reLu{margin:0 0 6px;font-size:13.5px;color:var(--muted)}.recit .reLu{min-height:20px;margin:4px 0 0;font-weight:600}
+.recit polyline{fill:none;stroke-width:1;stroke:var(--line)}
+.recit .re-axe{stroke:var(--muted)}.recit .re-pivot,.recit .re-lu{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 3}.recit .re-lu{stroke:var(--text);stroke-dasharray:none}
+.recit .re-limite{stroke:var(--err);stroke-width:1.5;stroke-dasharray:4 4}
+.recit polyline.re-s0,.recit polyline.re-s1,.recit polyline.re-s2{stroke-linecap:round;stroke-linejoin:round;stroke-width:2.5}
+.recit polyline.re-s0{stroke:var(--accent);stroke-width:3.5}.recit polyline.re-s1{stroke:var(--muted)}.recit polyline.re-s2{stroke:color-mix(in srgb,var(--muted) 62%,var(--panel))}
+.recit circle{stroke:var(--panel);stroke-width:2}.recit circle.re-s0{fill:var(--accent)}.recit circle.re-s1{fill:var(--muted)}.recit circle.re-s2{fill:color-mix(in srgb,var(--muted) 62%,var(--panel))}
+.recit text{font:500 11px system-ui,-apple-system,sans-serif;fill:var(--muted)}.recit .re-nom{font-size:12.5px;font-weight:700;fill:var(--text)}.recit .re-val{font-size:12.5px;fill:var(--text)}
+.recit dl{margin:10px 0 0}.recit dt{font-weight:700;margin-top:8px}.recit dd{margin:0;line-height:1.4}
+.recit .rePart{width:100%;margin-top:14px}
+.tourFin{display:flex;align-items:center;gap:12px}.tourFin p{flex:1;margin:0;font-weight:600}.tourFin button{flex:none}
+svg.avatar{flex:none;display:block;border-radius:50%}
 /* ---------- Menu ---------- */
 :root{--j0:#FFC21A;--jd0:#E5A800;--onj:#14161F;--accent:#8F1838;--bg:var(--nuit);--on:#fff;--onm:#C9CCD8}
 body{min-height:100vh;min-height:100dvh}
@@ -230,8 +244,7 @@ a.game svg.dessin{width:96px;height:96px;flex:none;filter:drop-shadow(0 5px 6px 
 .picks{display:flex;flex-wrap:wrap;gap:8px}.picks button[aria-pressed=true]{background:var(--yel);font-weight:700}
 #propClose,#helpClose{margin-top:10px}
 /* Pages */
-#bilanList h2,#troList h2{margin:18px 0 4px}#bilanList>:first-child,#troList>:first-child{margin-top:0}
-#bilanList p{margin:2px 0;font-size:15px}
+#troList h2{margin:18px 0 4px}#troList>:first-child{margin-top:0}
 .tr0{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
 .tr0>span:first-child{width:26px;flex:none;text-align:center;font-size:19px}
 .tr0 small{display:block;color:var(--muted);font-size:14px}
@@ -247,6 +260,31 @@ a.game svg.dessin{width:96px;height:96px;flex:none;filter:drop-shadow(0 5px 6px 
 .check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{flex:none;margin:0}
 #set textarea{width:100%;height:64px;margin:8px 0;font:13px ui-monospace,monospace}
 #set input[type=file]{max-width:100%}
+/* Adversaires, fiche, tournoi, avatar */
+.ligne{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 0;background:none;border-radius:0;border-top:1px solid var(--line);text-align:left;font-weight:400}
+.card h2+.ligne{border-top:0}
+.ligne>span{flex:1;min-width:0;overflow-wrap:anywhere}.ligne b{display:block;font-size:16px;line-height:1.25}.ligne small{display:block;font-size:13.5px;color:var(--muted);line-height:1.35}.ligne>.ic{width:20px;height:20px;color:var(--muted);flex:none}
+.ficheHaut{display:flex;align-items:center;gap:6px;margin:0 0 12px -8px}.ficheHaut h1{margin:0!important;overflow-wrap:anywhere;min-width:0}
+.ficheHaut button{width:44px;height:44px;min-height:0;padding:0;background:none;color:inherit;flex:none;display:grid;place-items:center}.ficheHaut .ic{width:24px;height:24px}
+#duel .rang{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.cote{display:flex;flex-direction:column;align-items:center;gap:6px;width:76px;font-weight:700;text-align:center;overflow-wrap:anywhere;line-height:1.2}
+#duel .sc{flex:1;min-width:0;text-align:center;padding-top:10px}#duel .sc b{font:800 clamp(28px,10vw,44px)/1 var(--tt);white-space:nowrap}
+#duel .heroText{text-align:center;margin:8px 0 14px;font-weight:600}
+.heroBtn.clair{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);margin-top:10px}
+.tourTitre{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.tourTitre b{font:800 26px/1 var(--tt);white-space:nowrap}
+.manche,.jeu{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.tourTitre+.manche,h2+.jeu{border-top:0}
+.manche>i,.jeu>i{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+.manche>span,.jeu>span{flex:1;min-width:0}.manche small,.jeu small{display:block;color:var(--muted);font-size:13.5px;line-height:1.35}
+.manche em{font-style:normal;font-weight:700;white-space:nowrap}.manche button{flex:none;min-width:86px}
+.jeu time{color:var(--muted);font-size:13.5px;white-space:nowrap}
+#tournoi>.muted{margin:10px 0 12px;font-size:13.5px}.bilanT{margin:12px 0 0;font-weight:600}
+.part{display:flex;gap:2px;height:9px;margin:5px 0 4px;border-radius:5px;overflow:hidden;background:var(--line)}.part u{display:block}.part .moi{background:var(--accent)}.part .eux{background:#8A90A0}.part .nul{background:#D3D7E3}
+.serie{font-weight:600}
+.records{width:100%;border-collapse:collapse;margin:0 0 10px;font-size:15px;table-layout:fixed}.records th,.records td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;overflow-wrap:anywhere}.records th:first-child{width:54%;text-align:left;font-weight:500;padding-left:0}.records td{font-weight:700}
+#propTour h2{margin-top:16px}
+.avas{display:grid;grid-template-columns:repeat(auto-fill,54px);justify-content:space-between;gap:8px;margin-top:10px}#avaFond{grid-template-columns:repeat(auto-fill,42px)}.avas button{position:relative;padding:4px;min-height:0;border-radius:50%;background:none;justify-self:start}.avas svg{display:block}
+.avas button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.avas .coche{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;line-height:22px;text-align:center;border:2px solid #fff;box-sizing:content-box}
 @media (max-height:700px){a.game{flex-basis:112px}a.game b{font-size:clamp(23px,7.2vw,26px)}a.game svg.dessin{width:82px;height:82px}}
 /*STYLE END*/
 </style>
@@ -267,7 +305,12 @@ a.game svg.dessin{width:96px;height:96px;flex:none;filter:drop-shadow(0 5px 6px 
 <section id="bilan" class="page" aria-label="Parties" hidden>
   <h1>Parties</h1>
   <div class="card"><h2>En cours</h2><div id="parties"></div><button id="btnProp2" class="main">Proposer une partie</button></div>
+  <div class="card" id="tournois" hidden></div>
   <div class="card" id="bilanList"></div>
+</section>
+<section id="fiche" class="page" aria-label="Fiche d'un adversaire" hidden>
+  <div class="ficheHaut"><button id="ficheRetour" aria-label="Retour aux parties"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="ficheNom"></h1></div>
+  <div id="ficheCorps"></div>
 </section>
 <section id="tro" class="page" aria-label="Trophées" hidden>
   <h1>Trophées</h1>
@@ -275,6 +318,12 @@ a.game svg.dessin{width:96px;height:96px;flex:none;filter:drop-shadow(0 5px 6px 
 </section>
 <section id="set" class="page" aria-label="Profil et réglages" hidden>
   <h1>Profil</h1>
+  <div class="card">
+  <h2>Avatar</h2>
+  <p>Les autres joueurs le voient après une partie en ligne avec vous, s'ils ont cette version.</p>
+  <div id="avaPick" class="avas" role="group" aria-label="Dessin"></div>
+  <div id="avaFond" class="avas" role="group" aria-label="Couleur de l'avatar"></div>
+  </div>
   <div class="card"><h2>Apparence</h2><div class="row"><span class="grow">Thème</span><button id="btnTheme"></button></div></div>
   <div class="card">
   <h2>Couleur</h2>
@@ -337,6 +386,7 @@ a.game svg.dessin{width:96px;height:96px;flex:none;filter:drop-shadow(0 5px 6px 
   <p id="propNone" hidden>Aucun contact pour le moment. Les joueurs de vos parties en ligne apparaîtront ici, à condition qu'ils aient un pseudo.</p>
   <h2 id="propGameTitle" hidden>Quel jeu ?</h2>
   <div id="propGame" class="picks"></div>
+  <div id="propTour" hidden><h2>Ou un tournoi</h2><p>Une partie de chaque jeu, un score cumulé.</p><button id="btnTour"></button></div>
   <p><button id="propClose">Fermer</button></p>
 </div></div>
 <script>
@@ -478,11 +528,12 @@ const paintPick=()=>colorPicker(byId('colorPick'),'menu-',applyTheme);
 const PAGES={home:'btnAccueil',bilan:'btnBilan',tro:'btnTro',set:'btnSet'};
 function page(id){
   document.body.dataset.page=id;
-  for(const [k,b] of Object.entries(PAGES)){ byId(k).hidden=k!==id; byId(b).classList.toggle('on',k===id); if(k===id) byId(b).setAttribute('aria-current','page'); else byId(b).removeAttribute('aria-current'); }
+  byId('fiche').hidden=id!=='fiche'; const onglet=id==='fiche'?'bilan':id;
+  for(const [k,b] of Object.entries(PAGES)){ byId(k).hidden=k!==id; byId(b).classList.toggle('on',k===onglet); if(k===onglet) byId(b).setAttribute('aria-current','page'); else byId(b).removeAttribute('aria-current'); }
   scrollTo(0,0); tint();
 }
 byId('btnAccueil').onclick=()=>page('home');
-byId('btnSet').onclick=()=>{ paintPick(); notifPrepare(); appQr(); byId('bkMsg').textContent=''; byId('bkConfirm').hidden=true; page('set'); };
+byId('btnSet').onclick=()=>{ paintPick(); avaPick(); notifPrepare(); appQr(); byId('bkMsg').textContent=''; byId('bkConfirm').hidden=true; page('set'); };
 
 // ---------- Sauvegarde de tous les jeux ----------
 // Tout ce que les jeux gardent sur ce téléphone, sauf l'état des notifications (propre à une installation) et le mode test.
@@ -655,18 +706,18 @@ const Amis=(()=>{
   // Branchement dans un jeu : arrivée depuis le menu ou une invitation, et invitations à l'accueil.
   function glue(o){
     const el=id=>document.getElementById(id);
-    let pending=null;
+    let pending=null, tour='';
     function readHash(){
-      let m=/^#inviter=(.+)$/.exec(location.hash);
+      let m=/^#inviter=([^&]+)(?:&tournoi=([a-z0-9]{8,24}))?$/.exec(location.hash);
       if(m){
         let ids=[]; try{ ids=decodeURIComponent(m[1]).split(',').slice(0,2); }catch(e){}
         history.replaceState(null,'',location.pathname+location.search);
         const all=people(), found=ids.map(id=>all.find(p=>p.list.some(c=>c.id===id))).filter(Boolean);
-        pending=found.length?found:null;
+        pending=found.length?found:null; tour=pending&&found.length===1&&Tournoi.get(m[2])?m[2]:'';
         if(pending){
           showPage('play'); showTab('online');
           const seats=document.querySelector(`input[name=seats][value="${found.length+1}"]`); if(seats) seats.checked=true;
-          o.msg(`Invitation pour ${names(pending)} : choisissez les options, puis touchez « Créer une partie ».`);
+          o.msg(`${tour?'Tournoi, invitation':'Invitation'} pour ${names(pending)} : choisissez les options, puis touchez « Créer une partie ».`);
         }
         return;
       }
@@ -681,6 +732,7 @@ const Amis=(()=>{
     async function created(code){
       if(!pending) return;
       const list=pending, told=[], mute=[], failed=[]; pending=null;
+      if(tour){ Tournoi.tag(tour,o.pseudo()); tour=''; }
       for(const p of list){ try{ (await send(o.url,p,o.game,code,o.pseudo())?told:mute).push(p); }catch(e){ failed.push(p); } }
       o.toast([told.length&&`Invitation envoyée à ${names(told)}.`,
         mute.length&&`Invitation déposée, mais pas de notification connue pour ${names(mute)} : prévenez de vive voix.`,
@@ -924,6 +976,150 @@ const Trophees=(()=>{
   return {LIST,GAMES,byId,load,win,hold,played,ended,victory,streak,mine,receive,share,friends};
 })();
 // ==== FIN trophees.js
+// ==== COMMUN journal.js
+// ---------- Journal des parties terminées (commun au menu et aux jeux) ----------
+// Une ligne par partie finie contre quelqu'un, gardée sur ce téléphone. Sert aux fiches des adversaires.
+const Journal=(()=>{
+  const KEY='menu-journal', MAX=500;
+  const read=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } };
+  const write=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f<>&]/g,'').replace(/\s+/g,' ').trim().slice(0,20);
+  const same=(a,b)=>clean(a).toLocaleLowerCase('fr')===clean(b).toLocaleLowerCase('fr');
+  const load=()=>{ const d=read(KEY,null); return d&&Array.isArray(d.l)?d:{since:Date.now(),l:[]}; };
+  // e : {id, g : jeu, t : heure de fin, s : mon résultat, c : variante, o : [{n : nom, s : son résultat, r : 'won', 'lost' ou 'draw'}]}
+  function add(e){
+    const o=(e.o||[]).map(p=>({n:clean(p.n),s:p.s===undefined?null:p.s,r:p.r})).filter(p=>p.n), d=load();
+    if(!o.length||d.l.some(y=>y.id===e.id)) return false;
+    d.l.push({id:e.id,g:e.g,t:e.t||Date.now(),s:e.s===undefined?null:e.s,c:e.c||'',o}); d.l=d.l.sort((a,b)=>a.t-b.t).slice(-MAX);
+    write(KEY,d); return true;
+  }
+  function drop(g){ const d=load(); d.l=d.l.filter(x=>x.g!==g); write(KEY,d); }
+  // Les parties contre une personne, de la plus ancienne à la plus récente : v est son résultat.
+  const against=name=>load().l.flatMap(x=>x.o.filter(p=>same(p.n,name)).map(p=>({id:x.id,g:x.g,t:x.t,s:x.s,c:x.c,v:p.s,r:p.r})));
+  // Victoires d'affilée : en cours, et la plus longue de chacun. Codenames, coopératif, n'y compte pas.
+  function streaks(l){
+    let n=0, who='', me=0, them=0;
+    for(const x of l){
+      if(x.g==='codenames') continue;
+      if(x.r==='draw'){ n=0; who=''; continue; }
+      if(who===x.r) n++; else { who=x.r; n=1; }
+      if(who==='won') me=Math.max(me,n); else them=Math.max(them,n);
+    }
+    return {n,who,me,them};
+  }
+  // Meilleurs résultats de chacun : [intitulé, le mien, le sien].
+  function records(l){
+    const out=[], best=(f,pick,sign)=>{ const a=l.filter(f).map(pick).filter(Number.isFinite); return a.length?sign*Math.max(...a.map(v=>sign*v)):null; };
+    const row=(label,f,sign)=>{ const a=best(x=>f(x),x=>x.s,sign), b=best(x=>f(x),x=>x.v,sign); if(a!==null||b!==null) out.push([label,a,b]); };
+    row('Yams, meilleur score',x=>x.g==='yams'&&!x.c,1);
+    row('Yams complet, meilleur score',x=>x.g==='yams'&&x.c==='c',1);
+    row('Skyjo, plus petit total',x=>x.g==='skyjo',-1);
+    row('Orapa, mine trouvée en (actions)',x=>x.g==='orapa',-1);
+    const s=streaks(l); if(s.me||s.them) out.push(['Victoires d\'affilée',s.me,s.them]);
+    const j=best(x=>x.g==='codenames'&&x.r==='won',x=>x.s,1); if(j!==null) out.push(['Codenames, jetons restants (ensemble)',j,j]);
+    return out;
+  }
+  return {KEY,read,write,clean,same,load,add,drop,against,streaks,records};
+})();
+// ---------- Tournois à deux : une partie de chaque jeu, un score cumulé ----------
+// Les deux téléphones comptent chacun de leur côté, à partir des mêmes parties. Une partie du tournoi en porte le repère (G.tour).
+const Tournoi=(()=>{
+  const KEY='menu-tournois', ORDER=['orapa','skyjo','yams','codenames'];
+  // Codenames se joue ensemble : gagné, il rapporte autant à chacun.
+  const POINTS={won:3,draw:1,lost:0}, ENSEMBLE={won:2,draw:0,lost:0};
+  const OK=/^[a-z0-9]{8,24}$/, {read,write,clean,same}=Journal;
+  const all=()=>{ const l=read(KEY,[]); return Array.isArray(l)?l:[]; };
+  const get=id=>all().find(t=>t.id===id)||null;
+  const put=t=>write(KEY,all().filter(x=>x.id!==t.id).concat(t).sort((a,b)=>a.at-b.at).slice(-40));
+  function create(name){
+    const a=crypto.getRandomValues(new Uint8Array(12)), t={id:[...a].map(x=>'abcdefghijklmnopqrstuvwxyz012345'[x&31]).join(''),n:clean(name),at:Date.now(),legs:{}};
+    put(t); return t;
+  }
+  function score(t){
+    let me=0, them=0; const done=ORDER.filter(g=>t.legs[g]);
+    for(const g of done){ const r=t.legs[g].r, p=g==='codenames'?ENSEMBLE:POINTS; me+=p[r]; them+=p[g==='codenames'?r:r==='won'?'lost':r==='lost'?'won':'draw']; }
+    const over=done.length===ORDER.length;
+    return {me,them,done,left:ORDER.filter(g=>!t.legs[g]),over,res:over?(me>them?'won':me<them?'lost':'draw'):''};
+  }
+  const list=name=>all().filter(t=>!t.off&&(!name||same(t.n,name)));
+  const active=name=>list(name).filter(t=>!score(t).over).pop()||null;
+  function drop(id){ const t=get(id); if(t) put(Object.assign(t,{off:1})); }
+  // Dans un jeu : la partie qui vient d'être créée compte pour ce tournoi, et l'autre téléphone en est informé.
+  function tag(id,pseudo){
+    const t=get(id); if(!t||G.seats===3) return;
+    G.tour={id,at:Date.now()}; post({t:'tour',id,at:G.tour.at,d:t.at,n:clean(pseudo)}); commit();
+  }
+  function receive(m){
+    if(!OK.test(m.id||'')||!Number.isFinite(m.at)||!Number.isFinite(m.d)||G.seats===3) return;
+    G.tour={id:m.id,at:m.at};
+    if(!get(m.id)) put({id:m.id,n:clean(m.n),at:Math.min(m.d,Date.now()),legs:{}});
+    if(clean(m.n)) showToast(`Cette partie compte pour un tournoi contre ${clean(m.n)}.`);
+  }
+  // Première manche seulement : une revanche ne compte pas. Deux parties du même jeu : la première créée l'emporte, sur les deux téléphones.
+  function end(game,e){
+    if(!G.tour||G.round) return;
+    const t=get(G.tour.id); if(!t) return;
+    const old=t.legs[game]; if(old&&old.at<=G.tour.at) return;
+    const o=e.o[0]||{}; t.legs[game]={at:G.tour.at,t:e.t||Date.now(),r:o.r,s:e.s===undefined?null:e.s,v:o.s===undefined?null:o.s}; if(!t.n) t.n=clean(o.n); put(t);
+  }
+  const names=l=>l.map(g=>Amis.GAMES[g].name).join(l.length>2?', ':' et ');
+  // Une phrase sur l'état du tournoi, pour la fin d'une partie.
+  function line(t){
+    const s=score(t), a=`vous ${s.me}, ${t.n} ${s.them}`;
+    return s.over?(s.res==='draw'?`Tournoi terminé à égalité, ${s.me} partout.`:`Tournoi ${s.res==='won'?'gagné':'perdu'} : ${a}.`):`Tournoi : ${a}. Reste ${names(s.left)}.`;
+  }
+  return {ORDER,all,get,create,score,list,active,drop,tag,receive,end,line,names};
+})();
+// ==== FIN journal.js
+// ==== COMMUN avatar.js
+// ---------- Avatars (commun au menu et aux jeux) ----------
+// Choisi dans le menu, annoncé aux autres joueurs par les parties en ligne. Sans choix : l'initiale du pseudo.
+const Avatar=(()=>{
+  const KEY='menu-avatar', AMIS='menu-avatars';
+  const FONDS=['#2443B8','#B33A1E','#0A6B72','#8F1838','#6B41B5','#1C7C43','#C4447F','#14202B'], NOMS=['Bleu','Brique','Canard','Grenat','Violet','Vert','Rose','Nuit'];
+  const B='#fff', J='#FFC21A', N='#14202B';
+  const yeux=(x1,x2,y,r)=>`<circle cx="${x1}" cy="${y}" r="${r||2.3}" fill="${N}"/><circle cx="${x2}" cy="${y}" r="${r||2.3}" fill="${N}"/>`;
+  const DESSINS={
+    chat:['Chat',`<path d="M11 10l8 6h10l8-6v17c0 7-6 12-13 12s-13-5-13-12z" fill="${B}"/>${yeux(19,29,25)}<path d="M21.5 30h5L24 33z" fill="${J}"/><path d="M9 28l6 1M9 33l6-1M39 28l-6 1M39 33l-6-1" stroke="${N}" stroke-width="1.5" stroke-linecap="round"/>`],
+    renard:['Renard',`<path d="M9 9l10 7h10l10-7-2 17-13 14L11 26z" fill="${J}"/><path d="M11.5 26.500L19 26l5 8 5-8 7.5.500L24 40z" fill="${B}"/>${yeux(19,29,23)}<circle cx="24" cy="37.5" r="2.6" fill="${N}"/>`],
+    hibou:['Hibou',`<path d="M11 9c4 1 7 3 8 4h10c1-1 4-3 8-4-1 4 0 7 0 11v7a13 12 0 0 1-26 0v-7c0-4 1-7 0-11z" fill="${B}"/><circle cx="18" cy="23" r="6.5" fill="${J}"/><circle cx="30" cy="23" r="6.5" fill="${J}"/>${yeux(18,30,23,3)}<path d="M21.5 28h5L24 33z" fill="${N}"/>`],
+    ours:['Ours',`<circle cx="14" cy="15" r="5.5" fill="${B}"/><circle cx="34" cy="15" r="5.5" fill="${B}"/><circle cx="24" cy="26" r="14" fill="${B}"/><ellipse cx="24" cy="31" rx="6.5" ry="5" fill="${J}"/>${yeux(18.5,29.5,23)}<ellipse cx="24" cy="29" rx="2.8" ry="2" fill="${N}"/>`],
+    lapin:['Lapin',`<path d="M17 20C12 12 13 5 16 5s5 6 5 14zM31 20c5-8 4-15 1-15s-5 6-5 14z" fill="${B}"/><path d="M17 15c-1.5-3-1.5-6-.7-6s1.7 3 1.7 6zM31 15c1.5-3 1.5-6 .7-6s-1.7 3-1.7 6z" fill="${J}"/><circle cx="24" cy="29" r="12" fill="${B}"/>${yeux(19,29,27)}<path d="M22 31h4l-2 2.400z" fill="${J}"/><path d="M22 35h4v4h-4z" fill="${B}" stroke="${N}" stroke-width="1.2"/>`],
+    grenouille:['Grenouille',`<circle cx="15" cy="16" r="6" fill="${J}"/><circle cx="33" cy="16" r="6" fill="${J}"/><ellipse cx="24" cy="27" rx="16" ry="11.5" fill="${J}"/><circle cx="15" cy="16" r="3.6" fill="${B}"/><circle cx="33" cy="16" r="3.6" fill="${B}"/>${yeux(15,33,16,2)}<path d="M15 29c5 5 13 5 18 0" fill="none" stroke="${N}" stroke-width="2" stroke-linecap="round"/>`],
+    panda:['Panda',`<circle cx="13" cy="14" r="5.5" fill="${N}" stroke="${B}" stroke-width="1"/><circle cx="35" cy="14" r="5.5" fill="${N}" stroke="${B}" stroke-width="1"/><circle cx="24" cy="26" r="14" fill="${B}"/><ellipse cx="18" cy="24" rx="4" ry="5" fill="${N}" transform="rotate(25 18 24)"/><ellipse cx="30" cy="24" rx="4" ry="5" fill="${N}" transform="rotate(-25 30 24)"/><circle cx="18.6" cy="23.5" r="1.5" fill="${B}"/><circle cx="29.4" cy="23.5" r="1.5" fill="${B}"/><ellipse cx="24" cy="31" rx="2.8" ry="2" fill="${N}"/>`],
+    poussin:['Poussin',`<path d="M24 6c2 2 2 4 1 6M28 7c0 2-1 4-3 5" stroke="${J}" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle cx="24" cy="26" r="14" fill="${J}"/>${yeux(18,30,23,2.6)}<path d="M19.5 28h9L24 33.500z" fill="${B}"/>`],
+    pieuvre:['Pieuvre',`<path d="M11 23a13 13 0 0 1 26 0v12c0 4-4 4-4 1 0 4-5 4-5.5 0-.5 4-6.5 4-7 0-.5 4-5.5 4-5.5 0 0 3-4 3-4-1z" fill="${J}"/>${yeux(19,29,24,3)}<circle cx="20" cy="23" r="1" fill="${B}"/><circle cx="30" cy="23" r="1" fill="${B}"/><path d="M21 30c2 1.6 4 1.6 6 0" fill="none" stroke="${N}" stroke-width="1.8" stroke-linecap="round"/>`],
+    fantome:['Fantôme',`<path d="M11 23a13 14 0 0 1 26 0v17l-4.3-3.500L28.3 40 24 36.5 19.7 40l-4.4-3.500L11 40z" fill="${B}"/>${yeux(19,29,22,2.8)}<ellipse cx="24" cy="29" rx="2.6" ry="3.4" fill="${N}"/>`],
+    robot:['Robot',`<path d="M24 13V8" stroke="${B}" stroke-width="2.4"/><circle cx="24" cy="7" r="3" fill="${J}"/><rect x="10" y="13" width="28" height="25" rx="6" fill="${B}"/><rect x="14" y="18" width="20" height="9" rx="4.5" fill="${N}"/><circle cx="19.5" cy="22.5" r="2.3" fill="${J}"/><circle cx="28.5" cy="22.5" r="2.3" fill="${J}"/><path d="M18 32.500h12" stroke="${N}" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 4"/>`],
+    champignon:['Champignon',`<path d="M16 24h16v9c0 9-16 9-16 0z" fill="${B}"/><path d="M8 25C8 2 40 2 40 25c0 3-32 3-32 0z" fill="${J}"/><circle cx="16" cy="18" r="3" fill="${B}"/><circle cx="25" cy="13" r="3.2" fill="${B}"/><circle cx="33" cy="20" r="2.6" fill="${B}"/>${yeux(20.5,27.5,31,1.9)}`],
+  };
+  const read=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } };
+  const write=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const ok=x=>x&&DESSINS[x.a]&&FONDS[x.c]?{a:x.a,c:x.c}:null;
+  const nom=n=>String(n||'').replace(/[\u0000-\u001f\u007f<>&]/g,'').replace(/\s+/g,' ').trim().slice(0,20), key=n=>'n:'+nom(n).toLocaleLowerCase('fr');
+  const mine=()=>ok(read(KEY,null));
+  const set=(a,c)=>{ if(a) write(KEY,{a,c}); else { try{ localStorage.removeItem(KEY); }catch(e){} } };
+  const of=name=>ok(read(AMIS,{})[key(name)]);
+  function svg(av,name,w){
+    const n=nom(name); let h=0; for(const c of n.toLocaleLowerCase('fr')) h=(h*31+c.codePointAt(0))>>>0;
+    const fond=FONDS[av?av.c:h%7], in_=av?DESSINS[av.a][1]:`<text x="24" y="33" text-anchor="middle" font-family="Titre,Georgia,serif" font-weight="800" font-size="25" fill="${B}">${[...n.toLocaleUpperCase('fr')][0]||'?'}</text>`;
+    return `<svg class="avatar" width="${w}" height="${w}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="${fond}"/>${in_}</svg>`;
+  }
+  function receive(m,name){
+    const a=ok(m); if((!a&&m.a!=='')||!nom(name)) return;
+    const all=read(AMIS,{}); if(a) all[key(name)]=Object.assign(a,{t:Date.now()}); else delete all[key(name)]; write(AMIS,Object.fromEntries(Object.entries(all).sort((x,y)=>y[1].t-x[1].t).slice(0,60)));
+  }
+  // Dans un jeu : annonce mon avatar aux autres joueurs d'une partie en ligne quand il a changé.
+  function share(ready){
+    setInterval(()=>{
+      if(!ready()) return;
+      const x=mine(), sig=x?x.a+x.c:''; if(sig===(G.avaSent||'')) return;
+      G.avaSent=sig; post({t:'ava',a:x?x.a:'',c:x?x.c:0}); commit();
+    },2000);
+  }
+  return {DESSINS,FONDS,NOMS,mine,set,of,svg,receive,share};
+})();
+// ==== FIN avatar.js
 // ==== COMMUN qr.js
 // Générateur de QR code (mode octet, correction M, versions 1 à 10). Renvoie une matrice de booléens.
 function qrMatrix(text){
@@ -1077,15 +1273,19 @@ document.getElementById('notifNone').onclick=()=>notifChange(NOTIFS,false);
 function notifPrepare(){ notifRender(); document.getElementById('notifMsg').textContent=''; if(pushAble()) for(const n of NOTIFS) regOf(n.path).catch(()=>{}); }
 
 // ---------- Invitations ----------
-function propOpen(){
+function propOpen(nom){
   Amis.harvest();
   const who=document.getElementById('propWho'), game=document.getElementById('propGame'), people=Amis.people();
   who.textContent=''; game.textContent='';
   document.getElementById('propNone').hidden=people.length>0;
   document.getElementById('propGameTitle').hidden=true;
+  byId('propTour').hidden=true;
   const picked=[];
   const games=()=>{
     document.getElementById('propGameTitle').hidden=!picked.length; game.textContent='';
+    const seul=picked.length===1?picked[0].name:'', t=seul&&Tournoi.active(seul);
+    byId('propTour').hidden=!seul; byId('btnTour').textContent=t?'Voir le tournoi en cours':`Lancer un tournoi contre ${seul}`;
+    byId('btnTour').onclick=()=>{ byId('prop').hidden=true; if(!t) Tournoi.create(seul); ficheOpen(seul); };
     if(!picked.length) return;
     for(const [id,g] of Object.entries(Amis.GAMES)){
       if(picked.length===2&&!['skyjo','yams'].includes(id)) continue;   // seuls jeux à trois
@@ -1096,6 +1296,7 @@ function propOpen(){
   };
   for(const p of people){
     const b=document.createElement('button'); b.textContent=p.name; b.setAttribute('aria-pressed','false');
+    if(typeof nom==='string'&&Journal.same(p.name,nom)) setTimeout(()=>b.click());
     b.onclick=()=>{
       const i=picked.indexOf(p); if(i>=0) picked.splice(i,1); else { picked.push(p); if(picked.length>2) picked.shift(); }
       [...who.children].forEach((x,k)=>{ const on=picked.includes(people[k]); x.setAttribute('aria-pressed',on); x.textContent=(on?'✓ ':'')+people[k].name; });
@@ -1105,7 +1306,7 @@ function propOpen(){
   }
   document.getElementById('prop').hidden=false;
 }
-document.getElementById('btnProp').onclick=propOpen;
+document.getElementById('btnProp').onclick=()=>propOpen();
 
 // ---------- Bilan par adversaire : somme des statistiques de chaque jeu ----------
 function bilanData(){
@@ -1118,23 +1319,112 @@ function bilanData(){
   }
   return Object.values(by).sort((a,b)=>b.played-a.played);
 }
+// Tous les adversaires : ceux du bilan, les contacts et les joueurs d'un tournoi.
+function adversaires(){
+  const l=bilanData();
+  for(const n of [...Amis.people().map(p=>p.name),...Tournoi.list().map(t=>t.n)]) if(n&&!l.some(p=>Journal.same(p.name,n))) l.push({name:n,played:0,me:0,them:0,games:{}});
+  return l;
+}
+const pluriel=(n,w)=>`${n} ${w}${n>1?'s':''}`;
+const nomMoi=()=>cleanName(read('orapamine-pseudo'));
+const faceA=(p)=>p.me+p.them?`Vous ${p.me}, ${p.name} ${p.them}`:p.played?pluriel(p.played,'partie')+' ensemble':'Aucune partie terminée';
+function ligne(av,titre,sous,go){
+  const b=el('button','ligne'), t=el('span'); b.type='button'; b.insertAdjacentHTML('beforeend',av); t.append(el('b','',titre),el('small','',sous)); b.append(t); b.insertAdjacentHTML('beforeend','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'); b.onclick=go; return b;
+}
+const avatarDe=(n,w)=>Avatar.svg(Avatar.of(n),n,w);
 function bilanOpen(){
-  const box=document.getElementById('bilanList'), add=(tag,t,c)=>{ const n=document.createElement(tag); n.textContent=t; if(c) n.className=c; box.appendChild(n); };
-  box.textContent='';
-  const list=bilanData();
-  if(!list.length){ add('h2','Bilan'); add('p','Aucune partie terminée avec un adversaire qui a un pseudo.','muted'); }
-  for(const p of list){
-    add('h2',p.me+p.them?`Vous ${p.me}, ${p.name} ${p.them}`:p.name);
-    for(const [id,x] of Object.entries(p.games)){
-      const g=Amis.GAMES[id].name, d=x.draw?`, ${x.draw} égalité${x.draw>1?'s':''}`:'';
-      add('p',id==='codenames'?`${g}, ensemble : ${x.won} gagnée${x.won>1?'s':''} sur ${x.won+x.lost}`:`${g} : ${x.won} à ${x.lost}${d}`);
-    }
-  }
-  if(list.length) add('p','Une partie à trois compte séparément contre chacun. Les parties terminées et supprimées avant cette version ne sont pas comptées.','muted');
+  Amis.harvest();
+  const box=byId('bilanList'), list=adversaires(), tb=byId('tournois'), tl=Tournoi.list().filter(t=>!Tournoi.score(t).over);
+  box.textContent=''; box.append(el('h2','','Adversaires'));
+  if(!list.length) box.append(el('p','muted','Les joueurs de vos parties en ligne apparaîtront ici, à condition qu\'ils aient un pseudo.'));
+  for(const p of list) box.append(ligne(avatarDe(p.name,44),p.name,faceA(p),()=>ficheOpen(p.name)));
+  tb.hidden=!tl.length; tb.textContent=''; if(tl.length) tb.append(el('h2','','Tournois'));
+  for(const t of tl){ const s=Tournoi.score(t); tb.append(ligne(avatarDe(t.n,44),`Contre ${t.n}`,`Vous ${s.me}, ${t.n} ${s.them}. Reste ${Tournoi.names(s.left)}.`,()=>ficheOpen(t.n))); }
   partiesRender(); page('bilan');
 }
+
+// ---------- Fiche d'un adversaire ----------
+let ficheDe='';
+function ficheOpen(name){ ficheDe=name; ficheRender(); page('fiche'); }
+byId('ficheRetour').onclick=()=>bilanOpen();
+// Une partie du journal, en une phrase.
+function phrase(x){
+  const w=x.r==='won';
+  if(x.g==='codenames') return w?`Réussi ensemble, ${pluriel(x.s,'jeton')} de reste`:`Raté ensemble, ${pluriel(x.v,'mot')} sur 15`;
+  if(x.g==='orapa') return w?(x.s===null?'Gagné, deux solutions fausses en face':`Gagné en ${pluriel(x.s,'action')}`):(x.v===null?'Perdu, deux solutions fausses':`Perdu, mine trouvée en ${pluriel(x.v,'action')}`);
+  return `${w?'Gagné':x.r==='lost'?'Perdu':'Égalité'}, ${x.s} à ${x.v}`;
+}
+const jourFr=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+// La partie d'un tournoi déjà lancée sur ce téléphone pour un jeu donné.
+function partieDe(t,g){
+  const o=OTHERS.find(x=>x.id===g), l=(o?otherGames(o):games()).filter(r=>r.G.tour&&r.G.tour.id===t.id&&!r.G.round);
+  const r=l.sort((a,b)=>a.G.tour.at-b.G.tour.at)[0]; return r?allGames().find(x=>x.g===g&&x.gid===(r.G.gid||r.gid))||null:null;
+}
+function tournoiCarte(t){
+  const c=el('div','card'), s=Tournoi.score(t), contact=Amis.people().find(p=>Journal.same(p.name,t.n)); c.id='tournoi';
+  const h=el('div','tourTitre'); h.append(el('h2','',s.over?(s.res==='draw'?'Tournoi, égalité':s.res==='won'?'Tournoi gagné':'Tournoi perdu'):'Tournoi en cours'),el('b','',`${s.me} à ${s.them}`)); c.append(h);
+  for(const g of Tournoi.ORDER){
+    const d=el('div','manche'), i=el('i'), x=el('span'), leg=t.legs[g]; d.dataset.jeu=g; i.style.background=DESSIN[g][0]; i.innerHTML=dessin(g,26);
+    let sous='Pas encore jouée', bout=null;
+    if(leg){ const pts=g==='codenames'?(leg.r==='won'?[2,2]:[0,0]):leg.r==='won'?[3,0]:leg.r==='lost'?[0,3]:[1,1]; sous=phrase({g,r:leg.r,s:leg.s,v:leg.v}); bout=el('em','',`${pts[0]} à ${pts[1]}`); }
+    else {
+      const p=partieDe(t,g); bout=el('button',p&&p.turn||!p?'main':'',p?(p.turn?'Jouer':'Ouvrir'):'Lancer');
+      if(p){ sous=p.turn?'À vous de jouer':`En attente de ${t.n}`; bout.onclick=()=>{ location.href=GAMES.find(y=>y.id===g).path+location.search+'#ouvrir='+p.gid; }; }
+      else if(contact) bout.onclick=()=>{ location.href=GAMES.find(y=>y.id===g).path+location.search+'#inviter='+encodeURIComponent(contact.list[0].id)+'&tournoi='+t.id; };
+      else bout.disabled=true;
+    }
+    x.append(el('b','',Amis.GAMES[g].name),el('small','',sous)); d.append(i,x,bout); c.append(d);
+  }
+  c.append(el('p','muted',`Victoire : 3 points, égalité : 1. Codenames se joue ensemble : réussi, 2 points chacun. Seule la première partie de chaque jeu compte, pas la revanche.${contact||s.over?'':` Jouez d'abord une partie en ligne avec ${t.n} pour pouvoir l'inviter.`}`));
+  if(!s.over){ const b=el('button','','Retirer ce tournoi'); let sur=false; b.onclick=()=>{ if(sur){ Tournoi.drop(t.id); ficheRender(); return; } sur=true; b.textContent='Toucher encore pour retirer de ce téléphone'; setTimeout(()=>{ sur=false; b.textContent='Retirer ce tournoi'; },4000); }; c.append(b); }
+  return c;
+}
+function ficheRender(){
+  const box=byId('ficheCorps'), n=ficheDe, p=adversaires().find(x=>Journal.same(x.name,n))||{name:n,played:0,me:0,them:0,games:{}}, l=Journal.against(n), moi=nomMoi();
+  box.textContent=''; byId('ficheNom').textContent=p.name;
+  const carte=(titre,id)=>{ const c=el('div','card'); if(id) c.id=id; if(titre) c.append(el('h2','',titre)); box.append(c); return c; };
+  // Face à face
+  const d=carte('','duel'); d.classList.add('hero');
+  const cote=(av,nom)=>{ const x=el('div','cote'); x.innerHTML=av; x.append(el('span','',nom)); return x; };
+  const r=el('div','rang'), sc=el('div','sc'); sc.append(el('b','',`${p.me} à ${p.them}`)); r.append(cote(Avatar.svg(Avatar.mine(),moi,68),'Vous'),sc,cote(avatarDe(p.name,68),p.name));
+  d.append(r,el('p','heroText',!p.played?'Aucune partie terminée ensemble.':p.me+p.them===0?'Pas encore de duel départagé.':p.me===p.them?'Égalité parfaite.':p.me>p.them?'Vous menez.':`${p.name} mène.`));
+  const act=Tournoi.active(n), contact=Amis.people().some(x=>Journal.same(x.name,n)), b1=el('button','heroBtn','Proposer une partie'); b1.id='ficheProp'; b1.onclick=()=>propOpen(n); if(contact) d.append(b1);
+  if(!act&&contact){ const b=el('button','heroBtn clair','Lancer un tournoi'); b.id='ficheTour'; b.onclick=()=>{ Tournoi.create(p.name); ficheRender(); byId('tournoi').scrollIntoView({block:'start',behavior:'smooth'}); }; d.append(b); }
+  const finis=Tournoi.list(n).filter(t=>Tournoi.score(t).over), dernier=finis[finis.length-1];
+  if(act) box.append(tournoiCarte(act)); else if(dernier) box.append(tournoiCarte(dernier));
+  if(finis.length){ const w=k=>finis.filter(t=>Tournoi.score(t).res===k).length; box.lastChild.append(el('p','bilanT',`Tournois terminés : vous ${w('won')}, ${p.name} ${w('lost')}${w('draw')?`, égalité ${w('draw')}`:''}.`)); }
+  // Par jeu
+  const jeux=Object.entries(p.games);
+  if(jeux.length){
+    const c=carte('Par jeu');
+    for(const g of GAMES){ const x=p.games[g.id]; if(!x) continue;
+      const duo=g.id==='codenames', tot=x.won+x.lost+x.draw, q=el('div','jeu'), i=el('i'), t=el('span'), ba=el('span','part'); i.style.background=DESSIN[g.id][0]; i.innerHTML=dessin(g.id,26);
+      for(const [k,cl] of [[x.won,'moi'],[x.draw,'nul'],[x.lost,'eux']]) if(k){ const s=el('u',cl); s.style.flex=k; ba.append(s); } ba.setAttribute('aria-hidden','true');
+      t.append(el('b','',g.name),ba,el('small','',duo?`Ensemble : ${x.won} réussie${x.won>1?'s':''} sur ${tot}`:`Vous ${x.won}, ${p.name} ${x.lost}${x.draw?', égalité '+x.draw:''}`)); q.append(i,t); c.append(q); }
+    c.append(el('p','muted','Une partie à trois compte séparément contre chacun.'));
+  }
+  // Série et records
+  const s=Journal.streaks(l), rec=Journal.records(l), depuis=jourLong(Math.min(Journal.load().since,l.length?l[0].t:Infinity));
+  const c2=carte('Série et records');
+  c2.append(el('p','serie',s.n>1?`Série en cours : ${s.n} victoires pour ${s.who==='won'?'vous':p.name}.`:s.n===1?`Dernière victoire : ${s.who==='won'?'vous':p.name}.`:'Pas de série en cours.'));
+  if(rec.length){ const t=el('table','records'), h=el('tr'); h.append(el('th'),el('th','','Vous'),el('th','',p.name)); t.append(h); for(const [k,a,b] of rec){ const y=el('tr'); y.append(el('th','',k),el('td','',a===null?'–':String(a)),el('td','',b===null?'–':String(b))); t.append(y); } c2.append(t); }
+  c2.append(el('p','muted',`Comptés depuis le ${depuis}.`));
+  if(l.length){ const c=carte('Dernières parties'); for(const x of l.slice(-6).reverse()){ const q=el('div','jeu'), i=el('i'), t=el('span'); i.style.background=DESSIN[x.g][0]; i.innerHTML=dessin(x.g,26); t.append(el('b','',Amis.GAMES[x.g].name),el('small','',phrase(x))); q.append(i,t,el('time','',jourFr(x.t))); c.append(q); } }
+  const f=Trophees.friends().find(x=>Journal.same(x.name,n));
+  if(f){ const c=carte('Trophées'); c.append(el('p','',`${pluriel(f.l.length,'visible')}, ${pluriel(f.h,'caché')}.`)); const b=el('button','','Voir les trophées'); b.onclick=troOpen; c.append(b); }
+}
+const jourLong=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+
+// ---------- Mon avatar ----------
+function avaPick(){
+  const m=Avatar.mine(), c=m?m.c:0, a=byId('avaPick'), f=byId('avaFond'); a.textContent=''; f.textContent='';
+  const bouton=(box,svg,nom,on,go)=>{ const b=el('button'); b.type='button'; b.innerHTML=svg; b.title=nom; b.setAttribute('aria-label',nom); b.setAttribute('aria-pressed',on); if(on) b.append(el('span','coche','✓')); b.onclick=()=>{ go(); avaPick(); }; box.append(b); };
+  bouton(a,Avatar.svg(null,nomMoi(),46),'Initiale',!m,()=>Avatar.set(''));
+  for(const [k,[nom]] of Object.entries(Avatar.DESSINS)) bouton(a,Avatar.svg({a:k,c},'',46),nom,!!m&&m.a===k,()=>Avatar.set(k,c));
+  f.hidden=!m; if(m) Avatar.FONDS.forEach((col,i)=>bouton(f,`<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="${col}"/></svg>`,Avatar.NOMS[i],i===c,()=>Avatar.set(m.a,i)));
+}
 document.getElementById('btnBilan').onclick=bilanOpen;
-byId('btnProp2').onclick=propOpen;
+byId('btnProp2').onclick=()=>propOpen();
 
 // ---------- Trophées ----------
 function troOpen(){
@@ -1295,6 +1585,7 @@ function toursRender(){
   if(box.dataset.sig!==sig){ box.dataset.sig=sig; box.textContent=''; if(mine.length) box.append(...mine.map(x=>rowOf(x,true))); else { const p=el('p','',l.length?"Personne ne vous attend pour l'instant.":'Aucune partie en cours.'); p.id='rien'; box.append(p); } }
   byId('toursTitre').hidden=!mine.length;
   if(!byId('bilan').hidden) partiesRender();
+  if(!byId('fiche').hidden&&byId('tournoi')) ficheMaj();
 }
 function partiesRender(){
   const box=byId('parties'), l=allGames().sort((a,b)=>!!b.turn-!!a.turn); box.textContent='';
@@ -1423,6 +1714,12 @@ async function refresh(){
   }
   finally{ busy=false; }
 }
+// Le tournoi affiché suit les parties sans attendre qu'on rouvre la fiche.
+let ficheSig='';
+function ficheMaj(){ const sig=ficheDe+JSON.stringify(allGames())+JSON.stringify(Tournoi.list(ficheDe)); if(sig!==ficheSig){ const first=!ficheSig; ficheSig=sig; if(!first) ficheRender(); } }
+// Depuis la fin d'une partie de tournoi.
+function ouvreTournoi(){ const m=/^#tournoi=([a-z0-9]{8,24})$/.exec(location.hash), t=m&&Tournoi.get(m[1]); if(m) history.replaceState(null,'',location.pathname+location.search); if(t) ficheOpen(t.n); }
+addEventListener('hashchange',ouvreTournoi); ouvreTournoi();
 refresh(); setInterval(refresh,15000); MiseAJour.init();
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refresh(); });
 addEventListener('pageshow',e=>{ if(e.persisted){ applyTheme(); refresh(); } });

@@ -12,7 +12,7 @@ Réglage nécessaire : Settings, Pages, Source « GitHub Actions ». Les anciens
 
 Le fichier `origine.txt` de chaque dossier sert à vérifier que l'adresse du jeu vient bien de ce dépôt. Le serveur d'envoi des notifications reste dans le dépôt `orapa-push`.
 
-Quatre pages : Accueil (parties où l'on vous attend, puis les jeux), Parties (toutes les parties en ligne et le bilan par adversaire), Trophées, Profil (thème, couleur, notifications, partage, transfert, sauvegarde, aide).
+Quatre pages : Accueil (parties où l'on vous attend, puis les jeux), Parties (parties en ligne, tournois et adversaires), Trophées, Profil (avatar, thème, couleur, notifications, partage, transfert, sauvegarde, aide).
 
 Adresses inconnues : `404.html` mène au jeu dont l'adresse contient le nom (`/Yams`, `/orapa`), sinon au menu. Un code d'invitation suit.
 
@@ -46,7 +46,7 @@ Mise à jour du serveur d'envoi : Cloudflare > Workers > orapa-push > modifier l
 
 ## Raccourcis, bilan, transfert, partage
 - L'étiquette « Marie : à vous » ouvre directement la partie.
-- « Bilan » additionne les résultats par adversaire des quatre jeux. Codenames Duo, coopératif, est compté à part.
+- La page « Parties » liste les adversaires, avec les résultats additionnés des quatre jeux. Codenames Duo, coopératif, est compté à part. Un toucher ouvre la fiche.
 - « Proposer une partie » accepte deux personnes pour le Skyjo et le Yams.
 - Réglages, « Changer de téléphone » : un code à 12 caractères transfère les données de tous les jeux. Elles sont chiffrées sur le téléphone, gardées 24 h au plus et effacées après récupération.
 - Réglages, « Partager l'application » : QR code, lien et mode d'emploi d'installation.
@@ -54,3 +54,20 @@ Mise à jour du serveur d'envoi : Cloudflare > Workers > orapa-push > modifier l
 
 ## Trophées
 28 trophées, dont 12 cachés, affichés « ??? » tant qu'ils ne sont pas gagnés. Ils sont gardés sur le téléphone (clé menu-trophees), compris dans la sauvegarde et le transfert, et ne sont pas rétroactifs. La section « Vos adversaires » montre ceux des joueurs rencontrés en ligne, s'ils ont la même version. Définitions et conditions : common/trophees.js et la fonction recordEnd de chaque jeu.
+
+## Fiche d'un adversaire
+Page « Parties », toucher un nom : score face à face, résultats par jeu, série en cours, records, six dernières parties, trophées, et les boutons « Proposer une partie » et « Lancer un tournoi ».
+
+- Les victoires par jeu viennent des statistiques de chaque jeu, comme avant.
+- Série, records et dernières parties viennent du journal (clé menu-journal, 500 parties au plus), tenu depuis cette version. Les parties finies de Yams, Skyjo et Codenames encore gardées sur le téléphone y entrent à l'ouverture du jeu ; celles d'Orapa, non.
+- Avatar : choisi dans Profil, annoncé aux autres par les parties en ligne (message `ava`). Sans choix, c'est l'initiale du pseudo.
+
+## Tournoi à deux
+Une partie de chaque jeu contre la même personne, un score cumulé. Lancement depuis la fiche ou depuis « Proposer une partie ». Les quatre parties se jouent dans l'ordre voulu, même en parallèle, et chacun peut en lancer.
+
+- Orapa, Skyjo, Yams : victoire 3 points, égalité 1 point. Codenames se joue ensemble : réussi, 2 points pour chacun.
+- Seule la première partie compte, pas la revanche. Si la même manche est lancée deux fois, la première créée l'emporte.
+- Il n'y a pas de serveur de tournoi : chaque téléphone compte de son côté les mêmes parties, repérées par un message `tour`. Les deux joueurs doivent avoir cette version.
+- « Retirer ce tournoi » ne l'enlève que de ce téléphone.
+
+Code : common/journal.js (journal et tournois), common/avatar.js, common/recit.js (fin racontée).

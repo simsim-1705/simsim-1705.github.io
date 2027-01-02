@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="6d85e792">
+<meta name="build" content="0437806c">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f172a" id="themeColor">
 <meta name="mobile-web-app-capable" content="yes">
@@ -188,6 +188,20 @@ body.ingame main{padding-top:0;padding-bottom:0}
  button:active{transform:scale(.97)}button{transition:transform .08s}
 }
 @media (max-width:350px){.barre h1{font-size:19px}.scores>*{padding:0 10px;font-size:14px}}
+/* Fin de partie racontée */
+.recit svg{display:block;width:100%;height:auto;touch-action:pan-y;overflow:visible}
+.recit h2{margin-bottom:2px}.recit .reU,.recit .reLu{margin:0 0 6px;font-size:13.5px;color:var(--muted)}.recit .reLu{min-height:20px;margin:4px 0 0;font-weight:600}
+.recit polyline{fill:none;stroke-width:1;stroke:var(--line)}
+.recit .re-axe{stroke:var(--muted)}.recit .re-pivot,.recit .re-lu{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 3}.recit .re-lu{stroke:var(--text);stroke-dasharray:none}
+.recit .re-limite{stroke:var(--err);stroke-width:1.5;stroke-dasharray:4 4}
+.recit polyline.re-s0,.recit polyline.re-s1,.recit polyline.re-s2{stroke-linecap:round;stroke-linejoin:round;stroke-width:2.5}
+.recit polyline.re-s0{stroke:var(--accent);stroke-width:3.5}.recit polyline.re-s1{stroke:var(--muted)}.recit polyline.re-s2{stroke:color-mix(in srgb,var(--muted) 62%,var(--panel))}
+.recit circle{stroke:var(--panel);stroke-width:2}.recit circle.re-s0{fill:var(--accent)}.recit circle.re-s1{fill:var(--muted)}.recit circle.re-s2{fill:color-mix(in srgb,var(--muted) 62%,var(--panel))}
+.recit text{font:500 11px system-ui,-apple-system,sans-serif;fill:var(--muted)}.recit .re-nom{font-size:12.5px;font-weight:700;fill:var(--text)}.recit .re-val{font-size:12.5px;fill:var(--text)}
+.recit dl{margin:10px 0 0}.recit dt{font-weight:700;margin-top:8px}.recit dd{margin:0;line-height:1.4}
+.recit .rePart{width:100%;margin-top:14px}
+.tourFin{display:flex;align-items:center;gap:12px}.tourFin p{flex:1;margin:0;font-weight:600}.tourFin button{flex:none}
+svg.avatar{flex:none;display:block;border-radius:50%}
 /* ---------- Orapa Mine ---------- */
 :root{--j0:#2443B8;--jd0:#182F8C;--ok:#15803d;--ko:#b91c1c;--tabon:#DDE4FB;--tabonb:#2443B8;--scrim:rgba(10,12,22,.6)}
 /* Plateaux : la mine du créateur tire sur le bleu, l'autre sur le rouge. Clairs dans le thème clair. */
@@ -303,7 +317,7 @@ ol#log .sw{margin:0 5px;border-radius:50%}
 body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:grabbing}
 #boxCard summary{flex-wrap:wrap}#boxCodeIn{flex:1;min-width:0}
 .endGems,.gems{display:none}
-#endStreak{margin-top:8px}
+#endStreak{margin-top:8px}.card .flame svg{margin:0}
 .endBtns{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .endBtns[hidden],.endBtns:not(:has(button:not([hidden]))){display:none}
 .endBtns .heroBtn.ghost{margin-top:0}
@@ -619,6 +633,8 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     <div id="endChoice" class="endBtns" hidden><button class="heroBtn" id="btnHunt">Continuer à chercher</button><button class="heroBtn ghost" id="btnSolution">Voir la solution</button></div>
     <div class="endBtns" id="endBtns"><button class="heroBtn" id="btnNew" hidden>Revanche</button><button class="heroBtn" id="btnShare" hidden>Copier pour Slack</button><button class="heroBtn ghost" id="btnReview" hidden>Revoir les rayons</button></div>
   </div>
+  <div class="card tourFin" id="tourFin" hidden></div>
+  <div class="card recit" id="recit" hidden></div>
   <div class="layout" id="layoutBox">
     <div class="plateau">
       <div id="board" class="note-mode"></div>
@@ -1380,18 +1396,18 @@ const Amis=(()=>{
   // Branchement dans un jeu : arrivée depuis le menu ou une invitation, et invitations à l'accueil.
   function glue(o){
     const el=id=>document.getElementById(id);
-    let pending=null;
+    let pending=null, tour='';
     function readHash(){
-      let m=/^#inviter=(.+)$/.exec(location.hash);
+      let m=/^#inviter=([^&]+)(?:&tournoi=([a-z0-9]{8,24}))?$/.exec(location.hash);
       if(m){
         let ids=[]; try{ ids=decodeURIComponent(m[1]).split(',').slice(0,2); }catch(e){}
         history.replaceState(null,'',location.pathname+location.search);
         const all=people(), found=ids.map(id=>all.find(p=>p.list.some(c=>c.id===id))).filter(Boolean);
-        pending=found.length?found:null;
+        pending=found.length?found:null; tour=pending&&found.length===1&&Tournoi.get(m[2])?m[2]:'';
         if(pending){
           showPage('play'); showTab('online');
           const seats=document.querySelector(`input[name=seats][value="${found.length+1}"]`); if(seats) seats.checked=true;
-          o.msg(`Invitation pour ${names(pending)} : choisissez les options, puis touchez « Créer une partie ».`);
+          o.msg(`${tour?'Tournoi, invitation':'Invitation'} pour ${names(pending)} : choisissez les options, puis touchez « Créer une partie ».`);
         }
         return;
       }
@@ -1406,6 +1422,7 @@ const Amis=(()=>{
     async function created(code){
       if(!pending) return;
       const list=pending, told=[], mute=[], failed=[]; pending=null;
+      if(tour){ Tournoi.tag(tour,o.pseudo()); tour=''; }
       for(const p of list){ try{ (await send(o.url,p,o.game,code,o.pseudo())?told:mute).push(p); }catch(e){ failed.push(p); } }
       o.toast([told.length&&`Invitation envoyée à ${names(told)}.`,
         mute.length&&`Invitation déposée, mais pas de notification connue pour ${names(mute)} : prévenez de vive voix.`,
@@ -1750,10 +1767,244 @@ const Trophees=(()=>{
   return {LIST,GAMES,byId,load,win,hold,played,ended,victory,streak,mine,receive,share,friends};
 })();
 // ==== FIN trophees.js
+// ==== COMMUN journal.js
+// ---------- Journal des parties terminées (commun au menu et aux jeux) ----------
+// Une ligne par partie finie contre quelqu'un, gardée sur ce téléphone. Sert aux fiches des adversaires.
+const Journal=(()=>{
+  const KEY='menu-journal', MAX=500;
+  const read=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } };
+  const write=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f<>&]/g,'').replace(/\s+/g,' ').trim().slice(0,20);
+  const same=(a,b)=>clean(a).toLocaleLowerCase('fr')===clean(b).toLocaleLowerCase('fr');
+  const load=()=>{ const d=read(KEY,null); return d&&Array.isArray(d.l)?d:{since:Date.now(),l:[]}; };
+  // e : {id, g : jeu, t : heure de fin, s : mon résultat, c : variante, o : [{n : nom, s : son résultat, r : 'won', 'lost' ou 'draw'}]}
+  function add(e){
+    const o=(e.o||[]).map(p=>({n:clean(p.n),s:p.s===undefined?null:p.s,r:p.r})).filter(p=>p.n), d=load();
+    if(!o.length||d.l.some(y=>y.id===e.id)) return false;
+    d.l.push({id:e.id,g:e.g,t:e.t||Date.now(),s:e.s===undefined?null:e.s,c:e.c||'',o}); d.l=d.l.sort((a,b)=>a.t-b.t).slice(-MAX);
+    write(KEY,d); return true;
+  }
+  function drop(g){ const d=load(); d.l=d.l.filter(x=>x.g!==g); write(KEY,d); }
+  // Les parties contre une personne, de la plus ancienne à la plus récente : v est son résultat.
+  const against=name=>load().l.flatMap(x=>x.o.filter(p=>same(p.n,name)).map(p=>({id:x.id,g:x.g,t:x.t,s:x.s,c:x.c,v:p.s,r:p.r})));
+  // Victoires d'affilée : en cours, et la plus longue de chacun. Codenames, coopératif, n'y compte pas.
+  function streaks(l){
+    let n=0, who='', me=0, them=0;
+    for(const x of l){
+      if(x.g==='codenames') continue;
+      if(x.r==='draw'){ n=0; who=''; continue; }
+      if(who===x.r) n++; else { who=x.r; n=1; }
+      if(who==='won') me=Math.max(me,n); else them=Math.max(them,n);
+    }
+    return {n,who,me,them};
+  }
+  // Meilleurs résultats de chacun : [intitulé, le mien, le sien].
+  function records(l){
+    const out=[], best=(f,pick,sign)=>{ const a=l.filter(f).map(pick).filter(Number.isFinite); return a.length?sign*Math.max(...a.map(v=>sign*v)):null; };
+    const row=(label,f,sign)=>{ const a=best(x=>f(x),x=>x.s,sign), b=best(x=>f(x),x=>x.v,sign); if(a!==null||b!==null) out.push([label,a,b]); };
+    row('Yams, meilleur score',x=>x.g==='yams'&&!x.c,1);
+    row('Yams complet, meilleur score',x=>x.g==='yams'&&x.c==='c',1);
+    row('Skyjo, plus petit total',x=>x.g==='skyjo',-1);
+    row('Orapa, mine trouvée en (actions)',x=>x.g==='orapa',-1);
+    const s=streaks(l); if(s.me||s.them) out.push(['Victoires d\'affilée',s.me,s.them]);
+    const j=best(x=>x.g==='codenames'&&x.r==='won',x=>x.s,1); if(j!==null) out.push(['Codenames, jetons restants (ensemble)',j,j]);
+    return out;
+  }
+  return {KEY,read,write,clean,same,load,add,drop,against,streaks,records};
+})();
+// ---------- Tournois à deux : une partie de chaque jeu, un score cumulé ----------
+// Les deux téléphones comptent chacun de leur côté, à partir des mêmes parties. Une partie du tournoi en porte le repère (G.tour).
+const Tournoi=(()=>{
+  const KEY='menu-tournois', ORDER=['orapa','skyjo','yams','codenames'];
+  // Codenames se joue ensemble : gagné, il rapporte autant à chacun.
+  const POINTS={won:3,draw:1,lost:0}, ENSEMBLE={won:2,draw:0,lost:0};
+  const OK=/^[a-z0-9]{8,24}$/, {read,write,clean,same}=Journal;
+  const all=()=>{ const l=read(KEY,[]); return Array.isArray(l)?l:[]; };
+  const get=id=>all().find(t=>t.id===id)||null;
+  const put=t=>write(KEY,all().filter(x=>x.id!==t.id).concat(t).sort((a,b)=>a.at-b.at).slice(-40));
+  function create(name){
+    const a=crypto.getRandomValues(new Uint8Array(12)), t={id:[...a].map(x=>'abcdefghijklmnopqrstuvwxyz012345'[x&31]).join(''),n:clean(name),at:Date.now(),legs:{}};
+    put(t); return t;
+  }
+  function score(t){
+    let me=0, them=0; const done=ORDER.filter(g=>t.legs[g]);
+    for(const g of done){ const r=t.legs[g].r, p=g==='codenames'?ENSEMBLE:POINTS; me+=p[r]; them+=p[g==='codenames'?r:r==='won'?'lost':r==='lost'?'won':'draw']; }
+    const over=done.length===ORDER.length;
+    return {me,them,done,left:ORDER.filter(g=>!t.legs[g]),over,res:over?(me>them?'won':me<them?'lost':'draw'):''};
+  }
+  const list=name=>all().filter(t=>!t.off&&(!name||same(t.n,name)));
+  const active=name=>list(name).filter(t=>!score(t).over).pop()||null;
+  function drop(id){ const t=get(id); if(t) put(Object.assign(t,{off:1})); }
+  // Dans un jeu : la partie qui vient d'être créée compte pour ce tournoi, et l'autre téléphone en est informé.
+  function tag(id,pseudo){
+    const t=get(id); if(!t||G.seats===3) return;
+    G.tour={id,at:Date.now()}; post({t:'tour',id,at:G.tour.at,d:t.at,n:clean(pseudo)}); commit();
+  }
+  function receive(m){
+    if(!OK.test(m.id||'')||!Number.isFinite(m.at)||!Number.isFinite(m.d)||G.seats===3) return;
+    G.tour={id:m.id,at:m.at};
+    if(!get(m.id)) put({id:m.id,n:clean(m.n),at:Math.min(m.d,Date.now()),legs:{}});
+    if(clean(m.n)) showToast(`Cette partie compte pour un tournoi contre ${clean(m.n)}.`);
+  }
+  // Première manche seulement : une revanche ne compte pas. Deux parties du même jeu : la première créée l'emporte, sur les deux téléphones.
+  function end(game,e){
+    if(!G.tour||G.round) return;
+    const t=get(G.tour.id); if(!t) return;
+    const old=t.legs[game]; if(old&&old.at<=G.tour.at) return;
+    const o=e.o[0]||{}; t.legs[game]={at:G.tour.at,t:e.t||Date.now(),r:o.r,s:e.s===undefined?null:e.s,v:o.s===undefined?null:o.s}; if(!t.n) t.n=clean(o.n); put(t);
+  }
+  const names=l=>l.map(g=>Amis.GAMES[g].name).join(l.length>2?', ':' et ');
+  // Une phrase sur l'état du tournoi, pour la fin d'une partie.
+  function line(t){
+    const s=score(t), a=`vous ${s.me}, ${t.n} ${s.them}`;
+    return s.over?(s.res==='draw'?`Tournoi terminé à égalité, ${s.me} partout.`:`Tournoi ${s.res==='won'?'gagné':'perdu'} : ${a}.`):`Tournoi : ${a}. Reste ${names(s.left)}.`;
+  }
+  return {ORDER,all,get,create,score,list,active,drop,tag,receive,end,line,names};
+})();
+// ==== FIN journal.js
+// ==== COMMUN avatar.js
+// ---------- Avatars (commun au menu et aux jeux) ----------
+// Choisi dans le menu, annoncé aux autres joueurs par les parties en ligne. Sans choix : l'initiale du pseudo.
+const Avatar=(()=>{
+  const KEY='menu-avatar', AMIS='menu-avatars';
+  const FONDS=['#2443B8','#B33A1E','#0A6B72','#8F1838','#6B41B5','#1C7C43','#C4447F','#14202B'], NOMS=['Bleu','Brique','Canard','Grenat','Violet','Vert','Rose','Nuit'];
+  const B='#fff', J='#FFC21A', N='#14202B';
+  const yeux=(x1,x2,y,r)=>`<circle cx="${x1}" cy="${y}" r="${r||2.3}" fill="${N}"/><circle cx="${x2}" cy="${y}" r="${r||2.3}" fill="${N}"/>`;
+  const DESSINS={
+    chat:['Chat',`<path d="M11 10l8 6h10l8-6v17c0 7-6 12-13 12s-13-5-13-12z" fill="${B}"/>${yeux(19,29,25)}<path d="M21.5 30h5L24 33z" fill="${J}"/><path d="M9 28l6 1M9 33l6-1M39 28l-6 1M39 33l-6-1" stroke="${N}" stroke-width="1.5" stroke-linecap="round"/>`],
+    renard:['Renard',`<path d="M9 9l10 7h10l10-7-2 17-13 14L11 26z" fill="${J}"/><path d="M11.5 26.500L19 26l5 8 5-8 7.5.500L24 40z" fill="${B}"/>${yeux(19,29,23)}<circle cx="24" cy="37.5" r="2.6" fill="${N}"/>`],
+    hibou:['Hibou',`<path d="M11 9c4 1 7 3 8 4h10c1-1 4-3 8-4-1 4 0 7 0 11v7a13 12 0 0 1-26 0v-7c0-4 1-7 0-11z" fill="${B}"/><circle cx="18" cy="23" r="6.5" fill="${J}"/><circle cx="30" cy="23" r="6.5" fill="${J}"/>${yeux(18,30,23,3)}<path d="M21.5 28h5L24 33z" fill="${N}"/>`],
+    ours:['Ours',`<circle cx="14" cy="15" r="5.5" fill="${B}"/><circle cx="34" cy="15" r="5.5" fill="${B}"/><circle cx="24" cy="26" r="14" fill="${B}"/><ellipse cx="24" cy="31" rx="6.5" ry="5" fill="${J}"/>${yeux(18.5,29.5,23)}<ellipse cx="24" cy="29" rx="2.8" ry="2" fill="${N}"/>`],
+    lapin:['Lapin',`<path d="M17 20C12 12 13 5 16 5s5 6 5 14zM31 20c5-8 4-15 1-15s-5 6-5 14z" fill="${B}"/><path d="M17 15c-1.5-3-1.5-6-.7-6s1.7 3 1.7 6zM31 15c1.5-3 1.5-6 .7-6s-1.7 3-1.7 6z" fill="${J}"/><circle cx="24" cy="29" r="12" fill="${B}"/>${yeux(19,29,27)}<path d="M22 31h4l-2 2.400z" fill="${J}"/><path d="M22 35h4v4h-4z" fill="${B}" stroke="${N}" stroke-width="1.2"/>`],
+    grenouille:['Grenouille',`<circle cx="15" cy="16" r="6" fill="${J}"/><circle cx="33" cy="16" r="6" fill="${J}"/><ellipse cx="24" cy="27" rx="16" ry="11.5" fill="${J}"/><circle cx="15" cy="16" r="3.6" fill="${B}"/><circle cx="33" cy="16" r="3.6" fill="${B}"/>${yeux(15,33,16,2)}<path d="M15 29c5 5 13 5 18 0" fill="none" stroke="${N}" stroke-width="2" stroke-linecap="round"/>`],
+    panda:['Panda',`<circle cx="13" cy="14" r="5.5" fill="${N}" stroke="${B}" stroke-width="1"/><circle cx="35" cy="14" r="5.5" fill="${N}" stroke="${B}" stroke-width="1"/><circle cx="24" cy="26" r="14" fill="${B}"/><ellipse cx="18" cy="24" rx="4" ry="5" fill="${N}" transform="rotate(25 18 24)"/><ellipse cx="30" cy="24" rx="4" ry="5" fill="${N}" transform="rotate(-25 30 24)"/><circle cx="18.6" cy="23.5" r="1.5" fill="${B}"/><circle cx="29.4" cy="23.5" r="1.5" fill="${B}"/><ellipse cx="24" cy="31" rx="2.8" ry="2" fill="${N}"/>`],
+    poussin:['Poussin',`<path d="M24 6c2 2 2 4 1 6M28 7c0 2-1 4-3 5" stroke="${J}" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle cx="24" cy="26" r="14" fill="${J}"/>${yeux(18,30,23,2.6)}<path d="M19.5 28h9L24 33.500z" fill="${B}"/>`],
+    pieuvre:['Pieuvre',`<path d="M11 23a13 13 0 0 1 26 0v12c0 4-4 4-4 1 0 4-5 4-5.5 0-.5 4-6.5 4-7 0-.5 4-5.5 4-5.5 0 0 3-4 3-4-1z" fill="${J}"/>${yeux(19,29,24,3)}<circle cx="20" cy="23" r="1" fill="${B}"/><circle cx="30" cy="23" r="1" fill="${B}"/><path d="M21 30c2 1.6 4 1.6 6 0" fill="none" stroke="${N}" stroke-width="1.8" stroke-linecap="round"/>`],
+    fantome:['Fantôme',`<path d="M11 23a13 14 0 0 1 26 0v17l-4.3-3.500L28.3 40 24 36.5 19.7 40l-4.4-3.500L11 40z" fill="${B}"/>${yeux(19,29,22,2.8)}<ellipse cx="24" cy="29" rx="2.6" ry="3.4" fill="${N}"/>`],
+    robot:['Robot',`<path d="M24 13V8" stroke="${B}" stroke-width="2.4"/><circle cx="24" cy="7" r="3" fill="${J}"/><rect x="10" y="13" width="28" height="25" rx="6" fill="${B}"/><rect x="14" y="18" width="20" height="9" rx="4.5" fill="${N}"/><circle cx="19.5" cy="22.5" r="2.3" fill="${J}"/><circle cx="28.5" cy="22.5" r="2.3" fill="${J}"/><path d="M18 32.500h12" stroke="${N}" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 4"/>`],
+    champignon:['Champignon',`<path d="M16 24h16v9c0 9-16 9-16 0z" fill="${B}"/><path d="M8 25C8 2 40 2 40 25c0 3-32 3-32 0z" fill="${J}"/><circle cx="16" cy="18" r="3" fill="${B}"/><circle cx="25" cy="13" r="3.2" fill="${B}"/><circle cx="33" cy="20" r="2.6" fill="${B}"/>${yeux(20.5,27.5,31,1.9)}`],
+  };
+  const read=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } };
+  const write=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const ok=x=>x&&DESSINS[x.a]&&FONDS[x.c]?{a:x.a,c:x.c}:null;
+  const nom=n=>String(n||'').replace(/[\u0000-\u001f\u007f<>&]/g,'').replace(/\s+/g,' ').trim().slice(0,20), key=n=>'n:'+nom(n).toLocaleLowerCase('fr');
+  const mine=()=>ok(read(KEY,null));
+  const set=(a,c)=>{ if(a) write(KEY,{a,c}); else { try{ localStorage.removeItem(KEY); }catch(e){} } };
+  const of=name=>ok(read(AMIS,{})[key(name)]);
+  function svg(av,name,w){
+    const n=nom(name); let h=0; for(const c of n.toLocaleLowerCase('fr')) h=(h*31+c.codePointAt(0))>>>0;
+    const fond=FONDS[av?av.c:h%7], in_=av?DESSINS[av.a][1]:`<text x="24" y="33" text-anchor="middle" font-family="Titre,Georgia,serif" font-weight="800" font-size="25" fill="${B}">${[...n.toLocaleUpperCase('fr')][0]||'?'}</text>`;
+    return `<svg class="avatar" width="${w}" height="${w}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="${fond}"/>${in_}</svg>`;
+  }
+  function receive(m,name){
+    const a=ok(m); if((!a&&m.a!=='')||!nom(name)) return;
+    const all=read(AMIS,{}); if(a) all[key(name)]=Object.assign(a,{t:Date.now()}); else delete all[key(name)]; write(AMIS,Object.fromEntries(Object.entries(all).sort((x,y)=>y[1].t-x[1].t).slice(0,60)));
+  }
+  // Dans un jeu : annonce mon avatar aux autres joueurs d'une partie en ligne quand il a changé.
+  function share(ready){
+    setInterval(()=>{
+      if(!ready()) return;
+      const x=mine(), sig=x?x.a+x.c:''; if(sig===(G.avaSent||'')) return;
+      G.avaSent=sig; post({t:'ava',a:x?x.a:'',c:x?x.c:0}); commit();
+    },2000);
+  }
+  return {DESSINS,FONDS,NOMS,mine,set,of,svg,receive,share};
+})();
+// ==== FIN avatar.js
+// ==== COMMUN recit.js
+// ---------- Fin de partie racontée (commun aux jeux) : courbe, moments forts, image à partager ----------
+// d : {jeu, x : nom d'un pas, u : unité, bas : vrai si le plus petit gagne, lim, pivot, series:[{n,p:[valeurs]}], tete:[{n,v,on}], notes:[[titre,texte]], prive}
+const Recit=(()=>{
+  const TRAIT=['','7 5','1.5 5'];
+  const pas=(max,n)=>{ const r=max/n, p=10**Math.floor(Math.log10(r)); return [1,2,5,10].map(k=>k*p).find(k=>k>=r)||r; };
+  // Le dessin, sous forme de traits, points et textes : sert à la page (SVG) et à l'image (canvas).
+  function plan(d,W,H,f){
+    const out=[], n=Math.max(1,...d.series.map(s=>s.p.length-1)), all=d.series.flatMap(s=>s.p).concat(d.lim||0);
+    const hi=Math.max(1,d.max||0,...all), lo=Math.min(0,...all), st=hi-lo<=6?1:Math.max(1,pas(hi-lo,4)), top=Math.max(st,Math.ceil(hi/st)*st), bot=Math.floor(lo/st)*st;
+    const L=f*(String(top).length*.62+.7), R=f*(Math.max(...d.series.map(s=>Math.min(9,s.n.length)))*.6+1.2), T=f*.9, B=f*1.7, x=i=>L+(W-L-R)*i/n, y=v=>T+(H-T-B)*(1-(v-bot)/(top-bot));
+    for(let v=bot;v<=top;v+=st){ out.push({k:'l',c:v===0?'axe':'grille',p:[[L,y(v)],[W-R,y(v)]]},{k:'t',c:'petit',x:L-f*.5,y:y(v)+f*.34,a:'end',t:String(v)}); }
+    const sx=Math.max(1,Math.round(pas(n,5)));
+    for(let i=sx;i<=n;i+=sx) out.push({k:'t',c:'petit',x:x(i),y:H-f*.3,a:'middle',t:String(i)});
+    if(d.lim) out.push({k:'l',c:'limite',p:[[L,y(d.lim)],[W-R,y(d.lim)]]});
+    if(d.pivot) out.push({k:'l',c:'pivot',p:[[x(d.pivot),T],[x(d.pivot),H-B]]},{k:'t',c:'petit',x:x(d.pivot),y:T-f*.1,a:'middle',t:'▼'});
+    // Les autres d'abord, ma courbe par-dessus.
+    d.series.map((s,i)=>[s,i]).reverse().forEach(([s,i])=>{ const p=s.p.map((v,k)=>[x(k),y(v)]); out.push({k:'l',c:'s'+i,p},{k:'p',c:'s'+i,x:p[p.length-1][0],y:p[p.length-1][1]}); });
+    // Noms au bout des courbes, écartés s'ils se touchent.
+    const lab=d.series.map((s,i)=>({i,n:s.n,v:s.p[s.p.length-1],y:y(s.p[s.p.length-1])})).sort((a,b)=>a.y-b.y), gap=f*2.5;
+    for(let i=1;i<lab.length;i++) lab[i].y=Math.max(lab[i].y,lab[i-1].y+gap);
+    const over=lab[lab.length-1].y-(H-B-f*.4); if(over>0) for(let i=lab.length-1,m=H-B-f*.4;i>=0;i--){ lab[i].y=Math.min(lab[i].y,m); m=lab[i].y-gap; }
+    lab.forEach(l=>{ out.push({k:'t',c:'nom',x:W-R+f*.8,y:l.y,a:'start',t:l.n.length>9?l.n.slice(0,8)+'…':l.n},{k:'t',c:'val',x:W-R+f*.8,y:l.y+f*1.1,a:'start',t:String(l.v)}); });
+    return {out,x,n,L,R,T,B};
+  }
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const W=340, H=178, F=12;
+  const lire=(d,i)=>`${d.x} ${i} : `+d.series.map(s=>`${s.n==='Vous'?'vous':s.n} ${s.p[Math.min(i,s.p.length-1)]}`).join(', ')+'.';
+  function show(host,d,image){
+    if(!d||d.series.every(s=>s.p.length<2)){ host.hidden=true; host.dataset.sig=''; return; }
+    const sig=JSON.stringify(d); host.hidden=false; if(host.dataset.sig===sig) return; host.dataset.sig=sig;
+    const P=plan(d,W,H,F), pts=p=>p.map(a=>a.map(v=>v.toFixed(1)).join(',')).join(' ');
+    const svg=P.out.map(o=>o.k==='l'?`<polyline class="re-${o.c}" points="${pts(o.p)}"${/^s/.test(o.c)&&TRAIT[o.c[1]]?` stroke-dasharray="${TRAIT[o.c[1]]}"`:''}/>`:o.k==='p'?`<circle class="re-${o.c}" cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="4.5"/>`:`<text class="re-${o.c}" x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" style="text-anchor:${o.a}">${esc(o.t)}</text>`).join('');
+    const fin=d.series.map(s=>`${s.n} ${s.p[s.p.length-1]}`).join(', '), aide='Touchez la courbe pour le détail.';
+    host.innerHTML=`<h2>Le fil de la partie</h2><p class="reU">${esc(d.u)}${d.bas?', le plus bas gagne':''}</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(d.u)} par ${esc(d.x.toLowerCase())}. À la fin : ${esc(fin)}.">${svg}<line class="re-lu" y1="${P.T}" y2="${H-P.B}" x1="0" x2="0" visibility="hidden"/></svg><p class="reLu" role="status">${aide}</p><dl>${d.notes.map(([t,x])=>`<dt>${esc(t)}</dt><dd>${esc(x)}</dd>`).join('')}</dl>`;
+    const g=host.querySelector('svg'), lu=host.querySelector('.re-lu'), txt=host.querySelector('.reLu');
+    const at=e=>{ const r=g.getBoundingClientRect(), i=Math.max(0,Math.min(P.n,Math.round(((e.clientX-r.left)/r.width*W-P.x(0))/(P.x(1)-P.x(0))))); lu.setAttribute('x1',P.x(i)); lu.setAttribute('x2',P.x(i)); lu.setAttribute('visibility',i?'visible':'hidden'); txt.textContent=i?lire(d,i):aide; };
+    g.onpointerdown=at; g.onpointermove=at;
+    if(image&&!d.prive){ const b=document.createElement('button'); b.type='button'; b.className='rePart'; b.textContent='Partager en image'; b.onclick=()=>partage(image()); host.appendChild(b); }
+  }
+  // Image au format portrait, dessinée avec les couleurs du jeu.
+  function dessine(d){
+    const c=document.createElement('canvas'), w=c.width=1080, h=c.height=1350, k=c.getContext('2d'), css=getComputedStyle(document.documentElement), v=n=>css.getPropertyValue(n).trim();
+    const fond=v('--j0')||'#8F1838', nuit='#14202B', T='Titre,Georgia,serif', S='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+    const text=(t,x,y,font,col,a,max)=>{ k.font=font; k.fillStyle=col; k.textAlign=a||'left'; let s=String(t); if(max) while(k.measureText(s).width>max&&s.length>2) s=s.slice(0,-2)+'…'; k.fillText(s,x,y); };
+    const boite=(x,y,bw,bh,r,col)=>{ k.fillStyle=col; k.beginPath(); k.moveTo(x+r,y); k.arcTo(x+bw,y,x+bw,y+bh,r); k.arcTo(x+bw,y+bh,x,y+bh,r); k.arcTo(x,y+bh,x,y,r); k.arcTo(x,y,x+bw,y,r); k.closePath(); k.fill(); };
+    k.fillStyle=fond; k.fillRect(0,0,w,h);
+    text(d.jeu,64,128,`800 76px ${T}`,'#fff'); text(new Date(d.t||Date.now()).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),w-64,124,`500 32px ${S}`,'#fff','right');
+    const n=d.tete.length, bw=(w-128-24*(n-1))/n;
+    d.tete.forEach((t,i)=>{ const x=64+i*(bw+24), col=t.on?nuit:'#fff'; boite(x,180,bw,170,32,t.on?'#FFC21A':'rgba(0,0,0,.28)'); text(t.n,x+32,236,`600 36px ${S}`,col,'left',bw-64); text(t.v,x+32,318,`800 ${n>2?56:68}px ${T}`,col,'left',bw-64); });
+    boite(40,386,w-80,h-386-96,44,'#fff');
+    text('Le fil de la partie',84,466,`800 46px ${T}`,nuit); text(d.u+(d.bas?', le plus bas gagne':''),84,512,`500 29px ${S}`,'#5B6371');
+    const P=plan(d,w-168,370,29), COL={grille:'#E4E3EA',axe:'#9AA1AF',limite:'#B3261E',pivot:'#9AA1AF',s0:fond,s1:'#5B6371',s2:'#9AA1AF'};
+    k.save(); k.translate(84,540); k.lineJoin=k.lineCap='round';
+    for(const o of P.out){
+      if(o.k==='l'){ k.strokeStyle=COL[o.c]; k.lineWidth=o.c==='s0'?8:/^s/.test(o.c)?6:2.5; k.setLineDash(o.c==='s1'?[18,15]:o.c==='s2'?[2,14]:o.c==='pivot'||o.c==='limite'?[8,8]:[]); k.beginPath(); o.p.forEach(([x,y],i)=>i?k.lineTo(x,y):k.moveTo(x,y)); k.stroke(); k.setLineDash([]); }
+      else if(o.k==='p'){ k.fillStyle=COL[o.c]; k.strokeStyle='#fff'; k.lineWidth=5; k.beginPath(); k.arc(o.x,o.y,12,0,7); k.fill(); k.stroke(); }
+      else text(o.t,o.x,o.y,o.c==='nom'?`700 29px ${S}`:o.c==='val'?`500 29px ${S}`:`500 25px ${S}`,o.c==='petit'?'#5B6371':nuit,{end:'right',middle:'center',start:'left'}[o.a]);
+    }
+    k.restore();
+    let y=974; const bas=h-96-30;
+    for(const [t,x] of d.notes){
+      if(y+44>bas) break;
+      text(t,84,y,`700 32px ${S}`,nuit); y+=42; k.font=`400 31px ${S}`;
+      let l=''; for(const m of String(x).split(' ')){ const q=l?l+' '+m:m; if(k.measureText(q).width>w-168){ text(l,84,y,`400 31px ${S}`,'#3C4356'); y+=40; l=m; } else l=q; }
+      if(l){ text(l,84,y,`400 31px ${S}`,'#3C4356'); y+=58; }
+    }
+    text('Nos jeux',w/2,h-38,`800 34px ${T}`,'#fff','center');
+    return c;
+  }
+  // Fichier préparé sans attente : sur iPhone, le partage doit suivre le toucher.
+  async function partage(d){
+    const raw=atob(dessine(d).toDataURL('image/png').split(',')[1]), u=new Uint8Array(raw.length); for(let i=0;i<raw.length;i++) u[i]=raw.charCodeAt(i);
+    const x=new Date(d.t||Date.now()), name=`${d.jeu.toLowerCase().replace(/[^a-z]+/g,'-')}-${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}.png`, file=new File([u],name,{type:'image/png'});
+    try{ if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file]}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }
+  // Premier pas à partir duquel le gagnant reste en tête jusqu'au bout (0 : jamais).
+  function pivot(win,autres,bas){
+    let k=0; for(let i=win.length-1;i>0;i--){ const o=autres.map(p=>p[Math.min(i,p.length-1)]), ok=bas?win[i]<Math.min(...o):win[i]>Math.max(...o); if(!ok) break; k=i; } return k;
+  }
+  // Ligne sur le tournoi, sous la carte de fin.
+  function tournoi(host){
+    const t=G.tour&&!G.round?Tournoi.get(G.tour.id):null; host.hidden=!t; if(!t) return;
+    const l=Tournoi.line(t); if(host.dataset.sig===l) return; host.dataset.sig=l; host.textContent='';
+    const p=document.createElement('p'), b=document.createElement('button'); p.textContent=l; b.type='button'; b.textContent='Voir le tournoi'; b.onclick=()=>{ save(); location.href='/'+location.search+'#tournoi='+t.id; }; host.append(p,b);
+  }
+  return {show,dessine,partage,pivot,tournoi};
+})();
+// ==== FIN recit.js
 const $=id=>document.getElementById(id);
 let peer=null, conn=null, role=null;
 const other=r=>r==='host'?'guest':'host';
-const G={chat:[],chatNew:0,nudged:0,troSent:'',layout:null,notes:null,rays:[],log:[],turn:null,waiting:false,over:false,winner:null,
+const G={chat:[],chatNew:0,nudged:0,troSent:'',avaSent:'',tour:null,fil:null,layout:null,notes:null,rays:[],log:[],turn:null,waiting:false,over:false,winner:null,
   attempts:2,oppAttempts:2,mode:'note',sel:{col:'B',s:-1},oppLayout:null,showMine:false,reveal:false,
   phase:'rules',placed:GEMS.map(()=>null),selG:null,cur:null,hover:null,ready:false,oppReady:false,setupMsg:'',
   asks:[],oppRays:[],oppAskN:0,daily:null,statsDone:false,chk:{},myRematch:false,oppRematch:false,prevMine:false,prevOver:false,
@@ -1773,6 +2024,7 @@ const G={chat:[],chatNew:0,nudged:0,troSent:'',layout:null,notes:null,rays:[],lo
 
 function newGame(){
   G.notes=Array.from({length:ROWS},()=>Array(COLS).fill(null));
+  G.fil=[];   // chaque action dans l'ordre : [moi ou l'autre, rayon n] ou [moi ou l'autre, ligne, colonne]
 }
 // Numéro de version échangé à la connexion : évite de jouer avec deux fichiers différents.
 const VERSION='save-1';
@@ -1802,6 +2054,7 @@ function tryRules(){
 // Revanche : les deux joueurs doivent la demander, la connexion est conservée.
 function tryRematch(){
   if(!(G.myRematch&&G.oppRematch)) return;
+  G.tour=null;   // la revanche d'une partie de tournoi ne compte pas
   Object.assign(G,{layout:null,rays:[],oppRays:[],oppAskN:0,statsDone:false,asks:[],log:[],turn:null,waiting:false,over:false,winner:null,
     attempts:2,oppAttempts:2,mode:'note',oppLayout:null,showMine:false,reveal:false,
     phase:'rules',rulesOk:false,oppRulesOk:false,   // les choix d'extensions précédents restent cochés
@@ -1922,14 +2175,14 @@ function handleMsg(m){
     case 'ray': {
       const res=trace(G.layout,m.n);
       post({t:'rayRes',n:m.n,exit:res.exit,key:res.key,abs:!!res.absorbed});
-      G.oppRays.push(m.n);
+      G.oppRays.push(m.n); noter(1,m.n);
       addLog(`${oppCap()} : rayon ${lbl(m.n)}`); G.turn=role; break;
     }
     case 'rayRes':
-      G.rays.push({n:m.n,exit:m.exit,key:m.key,abs:!!m.abs});
+      G.rays.push({n:m.n,exit:m.exit,key:m.key,abs:!!m.abs}); noter(0,m.n);
       addLog(m.abs?`Rayon ${lbl(m.n)} : absorbé`:`Rayon ${lbl(m.n)} : sortie ${lbl(m.exit)}, ${MIX[m.key][0]}`); troAbs(); endMyAction(); break;
     case 'ask': {
-      G.oppAskN++;
+      G.oppAskN++; noter(1,m.r,m.c);
       const v=G.layout[m.r][m.c];
       post({t:'askRes',r:m.r,c:m.c,col:v?v.col:''});
       addLog(`${oppCap()} : question sur ${cellName(m.r,m.c)}`); G.turn=role; break;
@@ -1939,9 +2192,11 @@ function handleMsg(m){
     case 'hunt': G.oppHunt=Math.max(0,m.actions|0); addLog(`${oppCap()} : a fini par trouver (${pl(G.oppHunt,'action')})`); break;
     case 'chat': Chat.receive(m); break;
     case 'tro': Trophees.receive(m,G.oppName); break;
+    case 'ava': Avatar.receive(m,G.oppName); break;
+    case 'tour': Tournoi.receive(m); break;
     case 'push': G.oppKeys=m.k||null; G.oppPush=typeof m.ep==='string'&&m.ep.length<1000&&m.ep.startsWith('https://')?m.ep:''; break;
     case 'askRes': {
-      G.asks.push({r:m.r,c:m.c,col:m.col});
+      G.asks.push({r:m.r,c:m.c,col:m.col}); noter(0,m.r,m.c);
       addLog(`Case ${cellName(m.r,m.c)} : ${m.col?GEMNAME[m.col]:'vide'}`);
       if(!G.notes[m.r][m.c]) G.notes[m.r][m.c]=m.col?{col:m.col,s:4}:{col:'x',s:-1};
       endMyAction(); break;
@@ -2027,6 +2282,8 @@ function huntGuess(cells){
   } else { showToast('Ce n\'est pas encore ça. Essais illimités.'); addLog('Solution fausse (essais illimités)'); }
   render(); commit();
 }
+// Retient l'ordre des actions de chacun, pour raconter la partie.
+function noter(...x){ if(G.fil) G.fil.push(x); }
 // Trois rayons absorbés par le corps noir dans la même mine.
 const troAbs=()=>{ if(G.rays.filter(x=>x.abs).length>=3) Trophees.win('oC'); };
 function doRay(n){
@@ -2102,7 +2359,7 @@ function startSolo(ext,daily){
     chk:{},myRematch:false,oppRematch:false,prevMine:false,prevOver:false,sel:{col:'B',s:-1},
     myExt:Object.assign({},ext),oppExt:Object.assign({},ext),ext:Object.assign({},ext),rulesOk:true,oppRulesOk:true,
     gid:makeGid(),met:true,seqOut:0,lastRecv:0,outbox:[],online:true,lost:false,helloOk:true,
-    solo:true,hidden:serialize(grid),actions:0,seq:'',box:null,daily:day,statsDone:false,oppAskN:0});
+    solo:true,hidden:serialize(grid),actions:0,seq:'',tour:null,box:null,daily:day,statsDone:false,oppAskN:0});
   newGame();
   enterGame();
   buildPalette(); render();
@@ -2112,7 +2369,7 @@ function soloRay(n){
   const res=trace(soloGrid(),n);
   G.rays.push({n,exit:res.exit,key:res.key,abs:!!res.absorbed});
   addLog(res.absorbed?`Rayon ${lbl(n)} : absorbé`:`Rayon ${lbl(n)} : sortie ${lbl(res.exit)}, ${MIX[res.key][0]}`); troAbs();
-  G.actions++; G.seq+='r'; render();
+  G.actions++; G.seq+='r'; noter(0,n); render();
 }
 function soloAsk(r,c){
   if(G.asks.some(a=>a.r===r&&a.c===c)){ showToast('Vous avez déjà posé cette question.'); return; }
@@ -2120,7 +2377,7 @@ function soloAsk(r,c){
   G.asks.push({r,c,col});
   addLog(`Case ${cellName(r,c)} : ${col?GEMNAME[col]:'vide'}`);
   if(!G.notes[r][c]) G.notes[r][c]=col?{col,s:4}:{col:'x',s:-1};
-  G.actions++; G.seq+='q'; render();
+  G.actions++; G.seq+='q'; noter(0,r,c); render();
 }
 function soloGuess(cells){
   const mine=new Set(G.hidden.map(x=>x.join(',')));
@@ -2381,21 +2638,47 @@ function animateRay(bd){
   const mark=(k,cls,delay)=>{ const g=bd.querySelector(`[data-n="${k}"]`); if(g){ g.classList.add(cls); g.style.animationDelay=(delay-elapsed)+'ms'; } };
   mark(anim.n,'pulse-in',0); if(anim.exit) mark(anim.exit,'pulse-out',500);
 }
+// Sépare les gemmes d'une mine : les cases d'une même gemme se touchent par deux faces pleines, celles de deux gemmes jamais.
+function gemmes(list){
+  const g=Array.from({length:ROWS},()=>Array(COLS).fill(null)); let n=0;
+  list.forEach(([r,c,col,s])=>{ g[r][c]={col,s,g:-1}; });
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    if(!g[r][c]||g[r][c].g>=0) continue;
+    const todo=[[r,c]]; g[r][c].g=n;
+    while(todo.length){ const [a,b]=todo.pop(), v=g[a][b]; for(const d of gemSides(v)){ const x=a+DR[d], y=b+DC[d], o=inG(x,y)&&g[x][y]; if(o&&o.g<0&&o.col===v.col&&gemSides(o).includes((d+2)%4)){ o.g=n; todo.push([x,y]); } } }
+    n++;
+  }
+  return {g,n};
+}
+// Le fil de la partie : les gemmes touchées, action après action. Rien tant que le perdant cherche encore.
+function recit(moi){
+  if(!G.fil||!G.oppLayout||solutionHidden()||(!G.solo&&!G.layout)) return null;
+  const nom=w=>w?oppCap():moi, notes=[], suites=(G.solo?[0]:[0,1]).map(w=>{
+    const M=gemmes(w?serialize(G.layout):G.oppLayout), vu=new Set(), p=[0], l=[];
+    G.fil.filter(x=>x[0]===w).forEach(x=>{ const t=x.length===2?trace(M.g,x[1]):null, v=t?null:M.g[x[1]][x[2]], ids=t?[...t.gems]:v?[v.g]:[], neuf=ids.filter(i=>!vu.has(i)).length; ids.forEach(i=>vu.add(i)); p.push(vu.size); l.push({n:x[1],t,total:ids.length,neuf,k:p.length-1}); });
+    return {w,p,l,n:M.n,fin:p.indexOf(M.n)};
+  });
+  const g=G.solo||G.winner===role?0:1, top=suites[g].l.filter(x=>x.t&&x.total).reduce((a,x)=>!a||x.total>a.total||(x.total===a.total&&x.neuf>a.neuf)?x:a,null);
+  if(top) notes.push(['Le rayon le plus parlant',`${G.solo?'Action':nom(g)+', action'} ${top.k} : ${lbl(top.n)}${top.t.absorbed?', absorbé':` vers ${lbl(top.t.exit)}, ${MIX[top.t.key][0].toLowerCase()}`}, ${pl(top.total,'gemme')} touchée${top.total>1?'s':''}.`]);
+  const fini=suites.filter(s=>s.fin>0); if(fini.length) notes.push([`Les ${suites[0].n} gemmes touchées`,fini.map(s=>G.solo?`À l'action ${s.fin}`:`${nom(s.w)} à l'action ${s.fin}`).join(', ')+'.']);
+  if(!G.solo&&elimine()) notes.push(['La fin',`Deux solutions fausses pour ${nom(1-g)==='Vous'?'vous':nom(1-g)}.`]);
+  return {jeu:'Orapa Mine',x:'Action',u:'Gemmes touchées par un rayon ou une question',max:suites[0].n,series:suites.map(s=>({n:nom(s.w),p:s.p})),tete:suites.map(s=>({n:nom(s.w),v:pl(s.p.length-1,'action'),on:G.winner===(s.w?other(role):role)})),notes,prive:!!G.daily};
+}
 function renderEnd(){
   const card=$('endCard'), over=!!(G.over&&G.phase==='play'&&!G.lost);
   card.hidden=!over;
-  if(!over) return;
-  
+  if(!over){ $('tourFin').hidden=$('recit').hidden=true; return; }
+  Recit.tournoi($('tourFin')); Recit.show($('recit'),recit('Vous'),()=>recit(getPseudo()||'Moi'));
   const won=G.winner===role, mine=G.rays.length+G.asks.length, theirs=(G.oppRays||[]).length+(G.oppAskN||0);
   let title,text;
   if(G.solo){
     title=won?'Mine trouvée':G.winner==='abandon'?'Abandon':'Perdu';
     text=won?`En ${pl(G.actions,'action')}.`:'Voici la mine cachée.';
   } else if(won){
-    title=`Mine de ${oppLow()} trouvée`; text=`En ${pl(mine,'action')}, contre ${theirs} pour ${oppLow()}.`;
+    title=elimine()?`${oppCap()} a épuisé ses essais`:`Mine de ${oppLow()} trouvée`; text=elimine()?'Deux solutions fausses : vous gagnez.':`En ${pl(mine,'action')}, contre ${theirs} pour ${oppLow()}.`;
     if(G.oppHunt) text+=` ${oppCap()} a fini par trouver en ${pl(G.oppHunt,'action')}.`;
   } else {
-    title=`${oppCap()} a trouvé votre mine`;
+    title=elimine()?'Vos deux essais sont faux':`${oppCap()} a trouvé votre mine`;
     text=G.hunt==='on'?'La mine adverse reste cachée. Cherchez à votre rythme, essais illimités.'
       :G.hunt==='found'?`Vous avez trouvé la mine adverse en ${pl(G.huntScore,'action')}.`
       :G.hunt==='shown'?'Voici la mine adverse.':'La partie est perdue. Voulez-vous chercher quand même ?';
@@ -2435,7 +2718,7 @@ function renderView(){
     else { st.textContent=G.daily?`${G.ext.diamond?'Énigme corsée':'Énigme du jour'} du ${dateFr(G.daily)}`:'Énigme en solo'; sub.textContent=`Actions : ${G.actions}. Essais de solution restants : ${G.attempts}.`; }
   } else if(G.over){
     st.textContent=G.winner===role?'Victoire !':'Défaite';
-    sub.textContent=G.winner===role?'Vous avez trouvé la mine adverse.':(G.oppName?G.oppName+' a gagné.':'Votre adversaire a gagné.');
+    sub.textContent=G.winner===role?(elimine()?oppCap()+' a proposé deux solutions fausses.':'Vous avez trouvé la mine adverse.'):(G.oppName?G.oppName+' a gagné.':'Votre adversaire a gagné.');
     if(G.oppRematch&&!G.myRematch) sub.textContent+=" "+oppCap()+" propose une revanche.";
   } else if(G.waiting){ st.textContent='Réponse en attente…'; sub.textContent=G.box?oppCap()+" la verra à sa prochaine ouverture du jeu. Vous pouvez fermer la page.":''; }
   else if(G.turn===role){ st.textContent='À vous de jouer'; sub.textContent=`Essais de solution restants : ${G.attempts}`; }
@@ -2493,6 +2776,9 @@ function loadStats(){
   return emptyStats();
 }
 function saveStats(st){ try{ localStorage.setItem(STATS_KEY,JSON.stringify(st)); }catch(e){} }
+// La partie à deux s'est-elle finie par deux solutions fausses ? Sinon, qui a trouvé la mine : 0 moi, 1 l'autre.
+const elimine=()=>!G.solo&&(G.winner===role?G.oppAttempts<=0:G.attempts<=0);
+const trouvee=()=>elimine()?-1:G.winner===role?0:1;
 // Une partie terminée est comptée une seule fois (G.statsDone est sauvegardé avec la partie).
 function recordEnd(){
   if(!G.over||G.statsDone||G.lost||!G.notes||!role) return;
@@ -2513,12 +2799,13 @@ function recordEnd(){
     st.duo.played++; if(G.winner===role) st.duo.won++; else st.duo.lost++;
     st.duo.rays+=G.rays.length; st.duo.asks+=G.asks.length;
     const n=cleanName(G.oppName);
+    const fin={id:G.gid+'#'+Date.now(),g:'orapa',t:Date.now(),s:trouvee()===0?G.rays.length+G.asks.length:null,o:[{n,r:G.winner===role?'won':'lost',s:trouvee()===1?(G.oppRays||[]).length+(G.oppAskN||0):null}]}; Journal.add(fin); Tournoi.end('orapa',fin);
     if(n){ st.vs=st.vs||{}; const v=st.vs['n:'+n]=st.vs['n:'+n]||{played:0,won:0}; v.played++; if(G.winner===role) v.won++; }
   }
   saveStats(st);
   if(G.winner!=='abandon'){ Trophees.hold(true); plusOpen(2500).catch(()=>false).then(on=>{ if(!on) Trophees.hold(false); }); }
   if(G.winner===role){
-    if(!G.asks.length) Trophees.win('oA');
+    if(!G.asks.length&&!elimine()) Trophees.win('oA');
     if(G.solo&&G.actions<=8) Trophees.win('o4');
     if(G.daily){
       const n=Trophees.streak(k=>!!(st.daily[k]&&st.daily[k].solved));
@@ -2676,7 +2963,7 @@ $('btnDailyShare').onclick=()=>copyShare(todayStr());
 setInterval(()=>{ if(!document.hidden&&$('lobby').style.display!=='none') renderDaily(); },60000);
 $('btnStatsReset').onclick=async()=>{
   if(!(await askConfirm('Remettre toutes les statistiques à zéro ? Cela efface aussi les scores de l\'énigme du jour.','Remettre à zéro'))) return;
-  saveStats(emptyStats()); renderStats(); renderDaily();
+  saveStats(emptyStats()); Journal.drop('orapa'); renderStats(); renderDaily();
 };
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) renderDaily(); });
 
@@ -2820,7 +3107,7 @@ const SLOT=new URLSearchParams(location.search).get('slot')||'';
 const SAVE_KEY='orapamine-save'+(SLOT?'-'+SLOT:'');
 const PERSIST=['gid','met','seqOut','lastRecv','outbox','layout','notes','rays','asks','log','turn','waiting','over','winner',
   'myName','oppName','attempts','oppAttempts','oppLayout','reveal','phase','placed','ready','oppReady','myExt','oppExt','ext',
-  'rulesOk','oppRulesOk','myRematch','oppRematch','sel','solo','hidden','actions','box','oppRays','oppAskN','daily','statsDone','myPush','oppPush','myPushKeys','oppKeys','chat','chatNew','nudged','troSent','seq','hunt','huntScore','oppHunt'];
+  'rulesOk','oppRulesOk','myRematch','oppRematch','sel','solo','hidden','actions','box','oppRays','oppAskN','daily','statsDone','myPush','oppPush','myPushKeys','oppKeys','chat','chatNew','nudged','troSent','avaSent','tour','fil','seq','hunt','huntScore','oppHunt'];
 function save(){
   if(!role||!G.gid||G.lost||!G.notes) return;
   try{
@@ -2855,7 +3142,7 @@ async function okToStartNew(enLigne){
 }
 function restore(s){
   role=s.role;
-  Object.assign(G,{chat:[],chatNew:0,nudged:0,troSent:'',myName:'',oppName:'',solo:false,hidden:null,actions:0,box:null,oppRays:[],oppAskN:0,daily:null,statsDone:true,myPush:'',oppPush:'',seq:'',hunt:s.G.over?'shown':'',huntScore:0,oppHunt:0},s.G);   // statsDone:true pour les anciennes sauvegardes, déjà jouées avant les statistiques
+  Object.assign(G,{chat:[],chatNew:0,nudged:0,troSent:'',avaSent:'',tour:null,fil:null,myName:'',oppName:'',solo:false,hidden:null,actions:0,box:null,oppRays:[],oppAskN:0,daily:null,statsDone:true,myPush:'',oppPush:'',seq:'',hunt:s.G.over?'shown':'',huntScore:0,oppHunt:0},s.G);   // statsDone:true pour les anciennes sauvegardes, déjà jouées avant les statistiques
   setExtensions(G.ext);
   Object.assign(G,{selG:null,cur:null,hover:null,mode:G.solo?'ray':'note',showMine:false,chk:{},setupMsg:'',
     prevMine:false,prevOver:G.over,online:!!(G.solo||G.box),helloOk:!!(G.solo||G.box),lost:false});
@@ -3673,7 +3960,7 @@ async function boxHousekeeping(me){
 }
 function boxLobbyMsg(t){ $('boxLobbyMsg').textContent=t; }
 function boxEnter(code,rh){
-  G.chat=[]; G.chatNew=0; G.nudged=0; G.troSent=''; G.myPush=''; G.myPushKeys=false; G.oppPush=''; G.oppKeys=null; G.hunt=''; G.huntScore=0; G.oppHunt=0;
+  G.chat=[]; G.chatNew=0; G.nudged=0; G.troSent=''; G.avaSent=''; G.tour=null; G.myPush=''; G.myPushKeys=false; G.oppPush=''; G.oppKeys=null; G.hunt=''; G.huntScore=0; G.oppHunt=0;
   G.box={code,last:Date.now()}; G.gid='box-'+rh.slice(0,16); G.online=true; G.helloOk=true; G.met=true;
   newGame();
   enterGame();
@@ -4215,6 +4502,7 @@ Chat.init({pseudo:getPseudo});
 if(Trophees.load().x&&!Trophees.load().x.vu) plusShow(1000);
 try{ if(sessionStorage.getItem(TOUR_KEY)&&document.body.dataset.page==='set') setTimeout(()=>plusTour(1),400); }catch(e){}
 Trophees.share(()=>!G.solo&&$('game').style.display==='block'&&!!getPseudo()&&!G.lost&&!G.over&&(G.box?!G.box.gone:G.online));
+Avatar.share(()=>!G.solo&&$('game').style.display==='block'&&!!getPseudo()&&!G.lost&&!G.over&&(G.box?!G.box.gone:G.online));
 // À qui est-ce ? (même lecture que la liste des parties)
 const onMe=()=>{ const st=gameStatus({role,gid:G.gid,G},null); return !!st.mine; };
 Suivi.init({game:'orapa',url:PUSH_URL,pseudo:getPseudo,toast:showToast,games:loadGames,inGame:()=>$('game').style.display==='block',live:()=>G.online&&!G.solo,

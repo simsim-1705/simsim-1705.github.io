@@ -84,3 +84,8 @@ Une grille en solo par jour. Le dé tiré à un tour, un lancer et une position 
 
 ## Trophées
 Une partie des 28 trophées communs se gagne dans ce jeu ; la liste est dans le menu. Ils comptent à partir de la première ouverture de la version qui les apporte. Un bandeau les annonce. Dans une partie en ligne, l'autre joueur reçoit la liste de vos trophées visibles et le nombre de vos trophées cachés, jamais leur nom.
+
+## Fin de partie racontée, tournoi
+À la fin : une courbe (total après chaque tour, tour où le gagnant a pris la tête pour de bon, meilleur coup), à toucher pour lire les valeurs, et « Partager en image » (PNG, avec les pseudos). Un lancer fait rouler les dés (moins d'une seconde) ; les points proposés apparaissent une fois les dés posés. Sans animation si le téléphone demande de réduire les animations. Le défi du jour n'a pas d'image à partager, elle dévoilerait les dés.
+
+Une partie lancée depuis un tournoi du menu affiche le score du tournoi à la fin. Le détail est dans le README du menu.

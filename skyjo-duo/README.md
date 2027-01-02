@@ -92,3 +92,8 @@ Dans une partie en ligne avec code, le bouton bulle ouvre la conversation (300 c
 
 ## Trophées
 Une partie des 28 trophées communs se gagne dans ce jeu ; la liste est dans le menu. Ils comptent à partir de la première ouverture de la version qui les apporte. Un bandeau les annonce. Dans une partie en ligne, l'autre joueur reçoit la liste de vos trophées visibles et le nombre de vos trophées cachés, jamais leur nom.
+
+## Fin de partie racontée, tournoi
+À la fin : une courbe (totaux manche après manche, manche où le gagnant a pris la tête pour de bon, meilleure et plus lourde manche), à toucher pour lire les valeurs, et « Partager en image » (PNG, avec les pseudos). Les cartes volent de la pioche à la main, de la main à la grille et de la grille à la défausse, et se retournent en route ; les coups de l'autre se voient de la même façon. Sans animation si le téléphone demande de réduire les animations.
+
+Une partie lancée depuis un tournoi du menu affiche le score du tournoi à la fin. Le détail est dans le README du menu.

@@ -202,3 +202,8 @@ Le samedi et le dimanche, l'énigme du jour se joue avec le diamant et le corps 
 
 ## Trophées
 Une partie des 28 trophées communs se gagne dans ce jeu ; la liste est dans le menu. Ils comptent à partir de la première ouverture de la version qui les apporte. Un bandeau les annonce. Dans une partie en ligne, l'autre joueur reçoit la liste de vos trophées visibles et le nombre de vos trophées cachés, jamais leur nom.
+
+## Fin de partie racontée, tournoi
+À la fin : une courbe (gemmes touchées par les rayons et les questions, action après action, et rayon le plus parlant), à toucher pour lire les valeurs, et « Partager en image » (PNG, avec les pseudos). La courbe n'apparaît pas tant que le perdant peut encore chercher la mine, ni pour une partie commencée avant cette version. L'énigme du jour n'a pas d'image à partager. Une partie gagnée parce que l'autre a proposé deux solutions fausses est annoncée comme telle.
+
+Une partie lancée depuis un tournoi du menu affiche le score du tournoi à la fin. Le détail est dans le README du menu.
